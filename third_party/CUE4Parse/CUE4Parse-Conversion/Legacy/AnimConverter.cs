@@ -529,7 +529,10 @@ namespace CUE4Parse_Conversion.Animations
             // read scale keys
             if (scaleOffset == -1)
             {
-                track.KeyScale = [FVector.OneVector];
+                // no scale track: "unchanged" is 1 for absolute poses but 0 for additive
+                // ones, whose scale is stored as a delta (UE accumulates Base * (1 + delta));
+                // the ACL path above already uses default scale 0 for additive sequences
+                track.KeyScale = [animSequence.IsValidAdditive() ? FVector.ZeroVector : FVector.OneVector];
             }
             else
             {

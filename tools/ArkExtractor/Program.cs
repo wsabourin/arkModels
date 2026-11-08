@@ -428,6 +428,158 @@ public static class Program
         // decode each clip against the skeleton ref pose and write the GLBs
         int MeshBone(int skelIdx) => skelIdx >= 0 && skelIdx < skelToMesh.Length ? skelToMesh[skelIdx] : -1;
 
+        // Additive clips are deltas authored against a base pose: a frame of another
+        // sequence (ABPT_AnimFrame), that sequence time-scaled to the clip
+        // (ABPT_AnimScaled), or the ref pose. Absolute clips decode first so their
+        // poses are available as bases; each additive is then rebuilt as
+        // base(t) (+) delta(t) on every bone, as the engine composes it.
+        var absolutePoses = new Dictionary<string, FTransform[]?[]>(StringComparer.OrdinalIgnoreCase);
+        var suspects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var layers = new Dictionary<string, (FTransform[]?[] Locals, float[] Times)>(StringComparer.OrdinalIgnoreCase);
+        var stats = new Dictionary<string, (double RootTravel, bool Seamless)>(StringComparer.OrdinalIgnoreCase);
+
+        void FinishClip(string stem, UAnimSequence seq, AnimGlbWriter.ClipData clip, FTransform[]?[] locals, float[] times)
+        {
+            if (seq.AdditiveAnimType == EAdditiveAnimationType.AAT_None)
+            {
+                absolutePoses[stem] = locals;
+            }
+            FTransform[]?[]? layer = null;
+            if (seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None)
+                layer = ComposeAdditive(stem, seq, locals, times.Length);
+            var suspect = PlausibilityProblem(locals, meshPose, boneNodes, boneNames);
+            if (suspect != null)
+            {
+                suspects[stem] = suspect;
+                warnings.Add($"{stem}: SUSPECT {suspect}");
+            }
+            // RateScale is the game's playback speed for the sequence: bake it into the
+            // key times so the clip plays as long in Blender as it does in game
+            var rate = Math.Abs(seq.RateScale) > 1e-4f ? Math.Abs(seq.RateScale) : 1f;
+            if (seq.RateScale < 0) warnings.Add($"{stem}: negative RateScale {seq.RateScale} (reverse playback) not applied");
+            var playTimes = rate == 1f ? times : times.Select(t => t / rate).ToArray();
+            EmitClipSamplers(clip, locals, playTimes, boneNodes);
+            if (layer != null) layers[stem] = (layer, playTimes);
+            stats[stem] = ClipStats(locals, boneNodes);
+        }
+        loaded = loaded.OrderBy(x => x.Seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None).ToList();
+
+        // Rebuilds an additive clip as an absolute one, the way the engine composes it.
+        // Every additive kind and base-pose type is handled explicitly; an unknown one
+        // throws rather than being treated as some other kind (treating mesh-space
+        // offsets as local-space ones is how the Aim/Call clips once came out crumpled).
+        //   AAT_LocalSpaceBase:          local[b] = delta[b] (+) base[b]
+        //   AAT_RotationOffsetMeshSpace: base rotations -> mesh space (rotation only),
+        //                                ms'[b] = delta[b].R * ms[b], back to local;
+        //                                translation and scale still accumulate locally
+        //   (FAnimationRuntime::AccumulateLocalSpaceAdditivePose /
+        //    AccumulateMeshSpaceRotationAdditiveToLocalPose)
+        // Returns, for local-space additives, a "layer" form for Blender's NLA Combine
+        // mode (null for mesh-space ones, which Blender cannot layer). Combine evaluates
+        // basis = lower x upper in each bone's rest frame, while UE applies the delta
+        // before the base in parent space; the layer is therefore expressed relative to
+        // the authored base, Y = base^-1 * delta * base, keyed as local = rest * Y. It is
+        // exact over the authored base pose and approximate over other bases.
+        FTransform[]?[]? ComposeAdditive(string stem, UAnimSequence seq, FTransform[]?[] locals, int n)
+        {
+            var kind = seq.AdditiveAnimType;
+            if (kind is not (EAdditiveAnimationType.AAT_LocalSpaceBase or EAdditiveAnimationType.AAT_RotationOffsetMeshSpace))
+                throw new NotSupportedException($"additive kind {kind} is not implemented");
+
+            var baseName = seq.RefPoseSeq?.Name.Text;
+            FTransform[]?[]? basePoses = null;
+            switch (seq.RefPoseType)
+            {
+                case EAdditiveBasePoseType.ABPT_RefPose:
+                    break;
+                case EAdditiveBasePoseType.ABPT_AnimFrame:
+                case EAdditiveBasePoseType.ABPT_AnimScaled:
+                    if (baseName != null && !baseName.Equals(stem, StringComparison.OrdinalIgnoreCase) && absolutePoses.TryGetValue(baseName, out var bp))
+                        basePoses = bp;
+                    else
+                        warnings.Add($"{stem}: additive base {seq.RefPoseType} '{baseName}' is not an absolute clip in this set (the pre-additive source is not shipped); composed onto the reference pose");
+                    break;
+                case EAdditiveBasePoseType.ABPT_LocalAnimFrame:
+                    warnings.Add($"{stem}: additive base is a frame of its own pre-additive source (not shipped); composed onto the reference pose");
+                    break;
+                default:
+                    throw new NotSupportedException($"additive base pose type {seq.RefPoseType} is not implemented");
+            }
+
+            FTransform BaseAt(int b, int f)
+            {
+                var keys = basePoses?[b];
+                if (keys == null) return meshPose[b];
+                var bf = seq.RefPoseType == EAdditiveBasePoseType.ABPT_AnimScaled
+                    ? (n > 1 ? (int)Math.Round(f * (keys.Length - 1) / (double)(n - 1)) : 0)
+                    : Math.Clamp(seq.RefFrameIndex, 0, keys.Length - 1);
+                return keys[bf];
+            }
+
+            var count = locals.Length;
+            FTransform[]?[]? layer = null;
+            if (kind == EAdditiveAnimationType.AAT_LocalSpaceBase)
+            {
+                layer = new FTransform[]?[count];
+                for (var b = 0; b < count; b++)
+                {
+                    if (locals[b] is not { } deltas) continue;
+                    var keys = new FTransform[n];
+                    for (var f = 0; f < n; f++)
+                    {
+                        var basePose = BaseAt(b, f);
+                        var d = deltas[f];
+                        var y = basePose.Rotation.Inverse() * d.Rotation * basePose.Rotation;
+                        var r = meshPose[b].Rotation * y;
+                        r.Normalize();
+                        keys[f] = new FTransform
+                        {
+                            Rotation = r,
+                            Translation = meshPose[b].Translation + d.Translation,
+                            Scale3D = new FVector(
+                                meshPose[b].Scale3D.X * (1 + d.Scale3D.X),
+                                meshPose[b].Scale3D.Y * (1 + d.Scale3D.Y),
+                                meshPose[b].Scale3D.Z * (1 + d.Scale3D.Z)),
+                        };
+                    }
+                    layer[b] = keys;
+                }
+            }
+            var result = new FTransform[count][];
+            for (var b = 0; b < count; b++) result[b] = new FTransform[n];
+            var msBase = new FQuat[count];
+            var msNew = new FQuat[count];
+            for (var f = 0; f < n; f++)
+            {
+                for (var b = 0; b < count; b++) // parents precede children
+                {
+                    var basePose = BaseAt(b, f);
+                    var delta = locals[b]?[f] ?? AdditiveIdentity;
+                    if (kind == EAdditiveAnimationType.AAT_LocalSpaceBase)
+                    {
+                        result[b][f] = ApplyAdditive(basePose, delta);
+                        continue;
+                    }
+                    var parent = boneNodes[b].ParentIndex;
+                    msBase[b] = parent >= 0 ? msBase[parent] * basePose.Rotation : basePose.Rotation;
+                    msNew[b] = delta.Rotation * msBase[b];
+                    var rot = parent >= 0 ? msNew[parent].Inverse() * msNew[b] : msNew[b];
+                    rot.Normalize();
+                    result[b][f] = new FTransform
+                    {
+                        Rotation = rot,
+                        Translation = basePose.Translation + delta.Translation,
+                        Scale3D = new FVector(
+                            basePose.Scale3D.X * (1 + delta.Scale3D.X),
+                            basePose.Scale3D.Y * (1 + delta.Scale3D.Y),
+                            basePose.Scale3D.Z * (1 + delta.Scale3D.Z)),
+                    };
+                }
+            }
+            for (var b = 0; b < count; b++) locals[b] = result[b];
+            return layer;
+        }
+
         var done = 0;
         foreach (var (stem, animSeq) in loaded)
         {
@@ -465,11 +617,11 @@ public static class Program
                             if (boneIdx < 0) continue;
                             var arr = new FTransform[numKeys];
                             for (var f = 0; f < numSamples; f++)
-                                arr[f] = additive ? ApplyAdditive(meshPose[boneIdx], atomKeys[t * numSamples + f]) : atomKeys[t * numSamples + f];
+                                arr[f] = atomKeys[t * numSamples + f];
                             if (loops) arr[numSamples] = arr[0];
                             locals[boneIdx] = arr;
                         }
-                        EmitClipSamplers(clip, locals, times, boneNodes);
+                        FinishClip(stem, animSeq, clip, locals, times);
                         break;
                     }
                     case FUECompressedAnimData ueData:
@@ -482,6 +634,7 @@ public static class Program
                         // the same instants.
                         using var reader = new FByteArchive("CompressedByteStream", ueData.CompressedByteStream);
                         var trackList = new List<(int Bone, CAnimTrack Track)>();
+                        var maxKeys = 0;
                         for (var t = 0; t < trackMap.Length; t++)
                         {
                             var track = new CAnimTrack();
@@ -489,13 +642,16 @@ public static class Program
 
                             var boneIdx = MeshBone(trackMap[t].BoneTreeIndex);
                             if (boneIdx < 0) continue;
-                            frames = Math.Max(frames, Math.Max(track.KeyPos.Length, track.KeyQuat.Length));
+                            maxKeys = Math.Max(maxKeys, Math.Max(track.KeyPos.Length, track.KeyQuat.Length));
                             if (track.KeyPos.Length > 0 || track.KeyQuat.Length > 0)
                                 trackList.Add((boneIdx, track));
                         }
-                        if (frames < 2) frames = 2;
-                        // the uniform grid must span the full duration; the key-count
-                        // derived rate is authoritative over the sequence header's fps
+                        // The grid is the sequence's own frame count. Key-reduced tracks carry
+                        // fewer keys than frames (key times are frame indices), so a grid sized
+                        // from the longest track drops frames whenever every track is reduced.
+                        frames = Math.Max(animSeq.NumFrames, 2);
+                        if (maxKeys > frames)
+                            warnings.Add($"{stem}: a track has {maxKeys} keys for {frames} frames");
                         var fpsNative = fps;
                         fps = (frames - 1) / dur;
                         var times = Enumerable.Range(0, frames).Select(i => i / fps).ToArray();
@@ -503,11 +659,13 @@ public static class Program
                         var locals = new FTransform[]?[boneNodes.Length];
                         foreach (var (boneIdx, track) in trackList)
                         {
-                            var keys = ResampleTrack(track, meshPose[boneIdx], times, fpsNative);
-                            if (additive) keys = keys.Select(k => ApplyAdditive(meshPose[boneIdx], k)).ToArray();
-                            locals[boneIdx] = keys;
+                            // channels a track has no keys for take the value that means "no
+                            // change": the ref pose for absolute clips, the additive identity
+                            // (no rotation, zero offset, zero scale delta) for additive ones —
+                            // a ref-pose fallback there would be added onto the ref pose again
+                            locals[boneIdx] = ResampleTrack(track, additive ? AdditiveIdentity : meshPose[boneIdx], times, fpsNative);
                         }
-                        EmitClipSamplers(clip, locals, times, boneNodes);
+                        FinishClip(stem, animSeq, clip, locals, times);
                         break;
                     }
                     default:
@@ -523,6 +681,18 @@ public static class Program
 
                 var outPath = Path.Combine(animDir, $"{stem}.glb");
                 new AnimGlbWriter(armatureName, boneNodes, baseSkin).Write(outPath, [clip]);
+                string? layerFile = null;
+                if (layers.TryGetValue(stem, out var lay))
+                {
+                    var layerClip = new AnimGlbWriter.ClipData($"{stem} [layer]");
+                    EmitClipSamplers(layerClip, lay.Locals, lay.Times, boneNodes);
+                    var layerDir = Path.Combine(animDir, "layers");
+                    Directory.CreateDirectory(layerDir);
+                    var layerPath = Path.Combine(layerDir, $"{stem}.glb");
+                    new AnimGlbWriter(armatureName, boneNodes, baseSkin).Write(layerPath, [layerClip]);
+                    layerFile = Path.GetRelativePath(NameDir(p), layerPath);
+                }
+                var st = stats.GetValueOrDefault(stem);
 
                 report.Add(new
                 {
@@ -531,11 +701,33 @@ public static class Program
                     frames,
                     fps = (float)Math.Round(fps, 3),
                     duration = (float)Math.Round(dur, 3),
+                    playbackDuration = (float)Math.Round(dur / (Math.Abs(animSeq.RateScale) > 1e-4f ? Math.Abs(animSeq.RateScale) : 1f), 3),
                     bonesAnimated = clip.Samplers.Select(s => s.BoneName).Distinct().Count(),
                     additive,
                     loops,
+                    assetFrames = animSeq.NumFrames,
+                    layer = layerFile,
+                    rootTravel = (float)Math.Round(st.RootTravel, 3),
+                    seamlessLoop = st.Seamless,
+                    rateScale = animSeq.RateScale,
+                    suspect = suspects.GetValueOrDefault(stem),
+                    additiveBase = additive
+                        ? new
+                        {
+                            kind = animSeq.AdditiveAnimType.ToString(),
+                            type = animSeq.RefPoseType.ToString(),
+                            sequence = animSeq.RefPoseSeq?.Name.Text,
+                            frame = animSeq.RefFrameIndex,
+                        }
+                        : null,
+                    codec = animSeq.CompressedDataStructure switch
+                    {
+                        FACLCompressedAnimData => "acl",
+                        FUECompressedAnimData => "legacy",
+                        _ => "unknown",
+                    },
                 });
-                if (additive) warnings.Add($"{stem}: additive animation, layered onto the reference pose");
+
             }
             catch (Exception ex)
             {
@@ -650,6 +842,68 @@ public static class Program
             throw new InvalidDataException($"{path}: expected one reference skeleton in the export bytes, found {hits.Count}");
         return hits[0];
     }
+
+    /// <summary>
+    /// Physical plausibility of a decoded clip. Creature animation does not scale bones
+    /// or stretch them, so either one means a decode error (the additive-scale and
+    /// additive-base bugs both showed up exactly this way). Root and its direct children
+    /// carry root motion / pelvis travel and are exempt from the length test.
+    /// </summary>
+    private static string? PlausibilityProblem(FTransform[]?[] locals, FTransform[] rest, AnimGlbWriter.BoneNode[] bones, string[] names)
+    {
+        for (var b = 0; b < locals.Length; b++)
+        {
+            if (locals[b] is not { } keys) continue;
+            foreach (var k in keys)
+            {
+                var s = k.Scale3D;
+                if (Math.Max(Math.Abs(s.X - 1), Math.Max(Math.Abs(s.Y - 1), Math.Abs(s.Z - 1))) > 0.25f)
+                    return $"bone {names[b]} scaled to ({s.X:0.##}, {s.Y:0.##}, {s.Z:0.##})";
+                var parent = bones[b].ParentIndex;
+                if (parent < 0 || bones[parent].ParentIndex < 0) continue;
+                var restLen = rest[b].Translation.Size();
+                if (restLen < 1f) continue; // < 1 cm: ratios meaningless
+                var ratio = k.Translation.Size() / restLen;
+                if (ratio > 2f || ratio < 0.5f)
+                    return $"bone {names[b]} length x{ratio:0.##} of rest";
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Chaining facts about a finished (absolute) clip: how far the root and the bones
+    /// directly under it travel from the first frame (metres; deaths, pounces and jumps
+    /// move the whole creature), and whether the last frame matches the first (a clip
+    /// that can repeat without a pop).
+    /// </summary>
+    private static (double RootTravel, bool Seamless) ClipStats(FTransform[]?[] locals, AnimGlbWriter.BoneNode[] bones)
+    {
+        double travel = 0;
+        var seamless = true;
+        for (var b = 0; b < locals.Length; b++)
+        {
+            if (locals[b] is not { Length: > 1 } keys) continue;
+            var parent = bones[b].ParentIndex;
+            if (parent < 0 || bones[parent].ParentIndex < 0)
+                foreach (var k in keys)
+                    travel = Math.Max(travel, (k.Translation - keys[0].Translation).Size() * UnitScale);
+            var a = keys[0];
+            var z = keys[^1];
+            var dot = Math.Abs((double)a.Rotation.X * z.Rotation.X + a.Rotation.Y * z.Rotation.Y + a.Rotation.Z * z.Rotation.Z + a.Rotation.W * z.Rotation.W);
+            if (2 * Math.Acos(Math.Min(1.0, dot)) > 2 * Math.PI / 180 || (a.Translation - z.Translation).Size() > 1f)
+                seamless = false;
+        }
+        return (travel, seamless);
+    }
+
+    /// <summary>The additive delta that changes nothing (UE stores additive scale as a delta from 1).</summary>
+    private static readonly FTransform AdditiveIdentity = new()
+    {
+        Rotation = FQuat.Identity,
+        Translation = FVector.ZeroVector,
+        Scale3D = FVector.ZeroVector,
+    };
 
     /// <summary>Local-space additive delta layered onto a base pose (UE AAT_LocalSpaceBase accumulate).</summary>
     private static FTransform ApplyAdditive(FTransform basePose, FTransform delta)
