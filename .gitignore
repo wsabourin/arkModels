@@ -5,8 +5,9 @@ obj/
 # Blender backup files
 *.blend1
 
-# intermediate exporter output (duplicated into output/<name>/)
-output/**/_raw/
 
 # stale output written before ARK_OUT_DIR was introduced
 tools/ArkExtractor/output/
+
+# extracted dino assets: local evidence for manual verification, regenerated from the game
+output/
