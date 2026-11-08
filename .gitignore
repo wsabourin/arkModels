@@ -1,0 +1,12 @@
+# build artifacts
+bin/
+obj/
+
+# Blender backup files
+*.blend1
+
+# intermediate exporter output (duplicated into output/<name>/)
+output/**/_raw/
+
+# stale output written before ARK_OUT_DIR was introduced
+tools/ArkExtractor/output/

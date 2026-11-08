@@ -1,0 +1,32 @@
+{
+  "name": "raptor",
+  "root": "ShooterGame/Content/PrimalEarth/Dinos/Raptor",
+  "mesh": "Raptor_new/Raptor_new",
+  "skeleton": "Raptor_Skeleton",
+  "animations": {
+    "dir": "Animations",
+    "include": ["Raptor-*"],
+    "exclude": ["*Montage", "*BlendSpace", "*_Montage"]
+  },
+  "textures": [
+    {
+      "dir": "Raptor_new",
+      "include": [
+        "Raptor_L",
+        "Raptor_N",
+        "Raptor_emissive",
+        "Raptor_Fur_Atlas_D",
+        "Raptor_Fur_Atlas_N",
+        "Raptor_Fur_Atlas_OP",
+        "Raptor_Fur_Atlas_PDO",
+        "Raptor_colorized_D"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "dir": "Raptor_new",
+      "include": ["AB_Raptor_new_MIC", "Raptor_colorized_M", "MI_Raptor_Eye_Refractive"]
+    }
+  ]
+}
