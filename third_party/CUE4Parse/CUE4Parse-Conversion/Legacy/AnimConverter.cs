@@ -492,7 +492,7 @@ namespace CUE4Parse_Conversion.Animations
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void ReadPerTrackData(FArchive reader, UAnimSequence animSequence, CAnimTrack track, int trackIndex)
+        public static void ReadPerTrackData(FArchive reader, UAnimSequence animSequence, CAnimTrack track, int trackIndex)
         {
             var compressedData = (FUECompressedAnimData) animSequence.CompressedDataStructure;
 
@@ -539,7 +539,7 @@ namespace CUE4Parse_Conversion.Animations
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void ReadKeyLerpData(FArchive reader, UAnimSequence animSequence, CAnimTrack track, int trackIndex, bool hasTimeTracks)
+        public static void ReadKeyLerpData(FArchive reader, UAnimSequence animSequence, CAnimTrack track, int trackIndex, bool hasTimeTracks)
         {
             var compressedData = (FUECompressedAnimData) animSequence.CompressedDataStructure;
             var transOffset = compressedData.CompressedTrackOffsets[trackIndex * 4];

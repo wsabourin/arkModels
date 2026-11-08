@@ -1,18 +1,23 @@
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CUE4Parse.ACL;
 using CUE4Parse.Compression;
 using CUE4Parse.FileProvider;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets.Exports.Animation;
+using CUE4Parse.UE4.Assets.Exports.Animation.ACL;
 using CUE4Parse.UE4.Assets.Exports.Material;
 using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Objects.Core.Math;
+using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse_Conversion;
 using CUE4Parse_Conversion.Animations;
 using CUE4Parse_Conversion.Dto;
 using CUE4Parse_Conversion.Options;
+using CUE4Parse_Conversion.Writers.ActorX.Structs.Animations;
 using Serilog;
 
 namespace ArkExtractor;
@@ -296,17 +301,11 @@ public static class Program
         var baseSkin = GlbReader.ReadFirstSkin(baseGlb);
         Console.WriteLine($"base skin: {baseSkin.JointNames.Length} joints");
 
-        var skelPath = $"{p.Root}/{p.Skeleton}";
-        if (!provider.TryLoadPackageObject<USkeleton>(skelPath, out var skeleton))
-            throw new InvalidDataException($"Skeleton not found: {skelPath}");
-        var bones = new SkeletonDto(skeleton, GltfOptions).Bones;
-
-        var boneNodes = bones.Select(b => new AnimGlbWriter.BoneNode(
-            b.Name,
-            b.ParentIndex,
-            ConvT(b.Transform.Translation),
-            ConvR(b.Transform.Rotation),
-            ConvS(b.Transform.Scale3D))).ToArray();
+        if (!provider.TryLoadPackageObject<USkeletalMesh>($"{p.Root}/{p.Mesh}", out var mesh))
+            throw new InvalidDataException($"Mesh not found: {p.Root}/{p.Mesh} — run the mesh step first");
+        var refSkel = mesh.ReferenceSkeleton;
+        var meshPose = refSkel.FinalRefBonePose;
+        var boneNames = refSkel.FinalRefBoneInfo.Select(i => i.Name.Text).ToArray();
 
         var armatureName = $"{Path.GetFileName(p.Mesh)}.ao"; // mirrors CUE4Parse's glTF armature node naming
 
@@ -327,66 +326,147 @@ public static class Program
 
         var report = new List<object>();
         var warnings = new List<string>();
-        var done = 0;
+
+        var loaded = new List<(string Stem, UAnimSequence Seq)>();
         foreach (var (key, stem) in candidates)
         {
-            Console.Write($"\r  anim {++done}/{candidates.Count}  {stem,-40}");
+            Console.Write($"\r  load {loaded.Count + 1}/{candidates.Count}  {stem,-40}");
+            if (!provider.TryLoadPackageObject<UAnimSequence>(key[..^".uasset".Length], out var animSeq))
+            {
+                warnings.Add($"{stem}: not a UAnimSequence, skipped");
+                continue;
+            }
+            if (animSeq.GetTrackMap().Length == 0)
+            {
+                warnings.Add($"{stem}: no bone tracks, skipped");
+                continue;
+            }
+            loaded.Add((stem, animSeq));
+        }
+
+        // Track→bone mapping. Each clip's track map indexes the USkeleton's bone
+        // tree, which is NOT the mesh's order (the skeleton has extra eye bones
+        // and puts the eyelids last). The USkeleton export does not deserialize
+        // (property-schema drift), so its FReferenceSkeleton is read from the raw
+        // export bytes; that also gives the exact ref pose ACL fills stripped
+        // (default) subtracks from.
+        var skel = ReadSkeletonRef(provider, $"{p.Root}/{p.Skeleton}");
+        var meshIndex = boneNames.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
+        var skelToMesh = skel.Names.Select(n => meshIndex.TryGetValue(n, out var m) ? m : -1).ToArray();
+        var unmatched = boneNames.Where(n => !skel.Names.Contains(n)).ToList();
+        if (unmatched.Count > 0) throw new InvalidDataException($"mesh bones missing from {p.Skeleton}: {string.Join(", ", unmatched)}");
+        Console.WriteLine($"skeleton {p.Skeleton}: {skel.Names.Length} bones, {skelToMesh.Count(m => m >= 0)} on the mesh, {skelToMesh.Select((m, s) => m >= 0 && m != s).Count(x => x)} reordered");
+        var poseDiff = skelToMesh.Select((m, s) => m >= 0 && !SamePose(skel.Pose[s], meshPose[m]) ? skel.Names[s] : null).Where(x => x != null).ToList();
+        if (poseDiff.Count > 0) warnings.Add($"skeleton ref pose differs from mesh bind on: {string.Join(", ", poseDiff)}");
+
+        // the GLB rest pose is the mesh's own bind pose — what the base file and
+        // the inverse bind matrices are (and stay) built from
+        var boneNodes = new AnimGlbWriter.BoneNode[boneNames.Length];
+        for (var b = 0; b < boneNodes.Length; b++)
+        {
+            boneNodes[b] = new AnimGlbWriter.BoneNode(
+                boneNames[b],
+                refSkel.FinalRefBoneInfo[b].ParentIndex,
+                ConvT(meshPose[b].Translation),
+                ConvR(meshPose[b].Rotation),
+                ConvS(meshPose[b].Scale3D));
+        }
+
+        // decode each clip against the skeleton ref pose and write the GLBs
+        int MeshBone(int skelIdx) => skelIdx >= 0 && skelIdx < skelToMesh.Length ? skelToMesh[skelIdx] : -1;
+
+        var done = 0;
+        foreach (var (stem, animSeq) in loaded)
+        {
+            Console.Write($"\r  anim {++done}/{loaded.Count}  {stem,-40}");
             try
             {
-                if (!provider.TryLoadPackageObject<UAnimSequence>(
-                        key[..^".uasset".Length], out var animSeq))
+                var additive = animSeq.AdditiveAnimType != EAdditiveAnimationType.AAT_None;
+                var trackMap = animSeq.GetTrackMap();
+                var dur = animSeq.SequenceLength > 0 ? animSeq.SequenceLength : Math.Max(animSeq.NumFrames - 1, 1) / 30f;
+                var fps = dur > 0 ? Math.Max(animSeq.NumFrames - 1, 1) / dur : 30f;
+
+                var clip = new AnimGlbWriter.ClipData(stem);
+                var frames = 0;
+                var loops = false;
+
+                switch (animSeq.CompressedDataStructure)
                 {
-                    warnings.Add($"{stem}: not a UAnimSequence, skipped");
+                    case FACLCompressedAnimData aclData:
+                    {
+                        var atomKeys = DecodeAclAtoms(aclData, skel.Pose, trackMap, animSeq.IsValidAdditive(), out var numSamples, out var wrapOptimized);
+                        if (numSamples <= 0) break;
+
+                        // ACL drops the trailing sample of a looping clip (it duplicates the first)
+                        loops = wrapOptimized;
+                        var numKeys = loops ? numSamples + 1 : numSamples;
+                        var clipFps = numKeys > 1 ? (numKeys - 1) / dur : 30f;
+                        fps = clipFps;
+                        frames = numKeys;
+                        var times = Enumerable.Range(0, numKeys).Select(i => i / clipFps).ToArray();
+
+                        var locals = new FTransform[]?[boneNodes.Length];
+                        for (var t = 0; t < trackMap.Length; t++)
+                        {
+                            var boneIdx = MeshBone(trackMap[t].BoneTreeIndex);
+                            if (boneIdx < 0) continue;
+                            var arr = new FTransform[numKeys];
+                            for (var f = 0; f < numSamples; f++)
+                                arr[f] = additive ? ApplyAdditive(meshPose[boneIdx], atomKeys[t * numSamples + f]) : atomKeys[t * numSamples + f];
+                            if (loops) arr[numSamples] = arr[0];
+                            locals[boneIdx] = arr;
+                        }
+                        EmitClipSamplers(clip, locals, times, boneNodes);
+                        break;
+                    }
+                    case FUECompressedAnimData ueData:
+                    {
+                        // legacy UE key compression: the stream is consecutive per-track segments in
+                        // track order, so every track must be read even when it maps to a bone this
+                        // skeleton lacks (skipping one would desync all following reads). Per-track
+                        // key times differ, so all channels are resampled onto one uniform frame
+                        // grid — the per-frame hierarchy chain needs parent and child values at
+                        // the same instants.
+                        using var reader = new FByteArchive("CompressedByteStream", ueData.CompressedByteStream);
+                        var trackList = new List<(int Bone, CAnimTrack Track)>();
+                        for (var t = 0; t < trackMap.Length; t++)
+                        {
+                            var track = new CAnimTrack();
+                            ReadUeTrack(reader, animSeq, ueData, track, t);
+
+                            var boneIdx = MeshBone(trackMap[t].BoneTreeIndex);
+                            if (boneIdx < 0) continue;
+                            frames = Math.Max(frames, Math.Max(track.KeyPos.Length, track.KeyQuat.Length));
+                            if (track.KeyPos.Length > 0 || track.KeyQuat.Length > 0)
+                                trackList.Add((boneIdx, track));
+                        }
+                        if (frames < 2) frames = 2;
+                        // the uniform grid must span the full duration; the key-count
+                        // derived rate is authoritative over the sequence header's fps
+                        var fpsNative = fps;
+                        fps = (frames - 1) / dur;
+                        var times = Enumerable.Range(0, frames).Select(i => i / fps).ToArray();
+
+                        var locals = new FTransform[]?[boneNodes.Length];
+                        foreach (var (boneIdx, track) in trackList)
+                        {
+                            var keys = ResampleTrack(track, meshPose[boneIdx], times, fpsNative);
+                            if (additive) keys = keys.Select(k => ApplyAdditive(meshPose[boneIdx], k)).ToArray();
+                            locals[boneIdx] = keys;
+                        }
+                        EmitClipSamplers(clip, locals, times, boneNodes);
+                        break;
+                    }
+                    default:
+                        warnings.Add($"{stem}: bone codec {animSeq.CompressedDataStructure?.GetType().Name ?? "none"} unsupported, skipped");
+                        continue;
+                }
+
+                if (clip.Samplers.Count == 0)
+                {
+                    warnings.Add($"{stem}: no tracks for bones in this mesh's skeleton, skipped");
                     continue;
                 }
-
-                var animSet = animSeq.ConvertAnims();
-                if (animSet.Sequences.Count == 0) { warnings.Add($"{stem}: no sequences, skipped"); continue; }
-                var seq = animSet.Sequences[0];
-
-                var fps = seq.FramesPerSecond is > 0 and < 1000 ? seq.FramesPerSecond : 30f;
-                var dur = seq.AnimEndTime > 0 ? seq.AnimEndTime : seq.NumFrames / fps;
-                var frames = Math.Max(2, (int)MathF.Ceiling(dur * fps));
-
-                var clip = new AnimGlbWriter.ClipData(stem,
-                    Enumerable.Range(0, frames).Select(i => i / fps).ToArray());
-
-                for (var b = 0; b < bones.Length; b++)
-                {
-                    var bone = bones[b];
-                    var hasTrack = b < seq.Tracks.Count && seq.OriginalSequence.FindTrackForBoneIndex(b) >= 0;
-                    if (!hasTrack) continue;
-
-                    var tRows = new float[frames][];
-                    var rRows = new float[frames][];
-                    var sRows = new float[frames][];
-                    var nonUnitScale = false;
-
-                    for (var f = 0; f < frames; f++)
-                    {
-                        var q = bone.Transform.Rotation;
-                        var pPos = bone.Transform.Translation;
-                        var s = bone.Transform.Scale3D;
-
-                        var localFrame = dur > 0 ? f * (seq.NumFrames / dur) : 0f;
-                        seq.Tracks[b].GetBoneTransform(localFrame, seq.NumFrames, ref q, ref pPos, ref s);
-
-                        tRows[f] = ConvT(pPos);
-                        rRows[f] = ConvR(q);
-                        sRows[f] = ConvS(s);
-                        if (MathF.Abs(s.X - 1) > 1e-4 || MathF.Abs(s.Y - 1) > 1e-4 || MathF.Abs(s.Z - 1) > 1e-4)
-                            nonUnitScale = true;
-                    }
-
-                    clip.Channels.Add(new AnimGlbWriter.BoneChannel(bone.Name)
-                    {
-                        Translation = tRows,
-                        Rotation = rRows,
-                        Scale = nonUnitScale ? sRows : null,
-                    });
-                }
-
-                if (clip.Channels.Count == 0) { warnings.Add($"{stem}: no animating bones, skipped"); continue; }
 
                 var outPath = Path.Combine(animDir, $"{stem}.glb");
                 new AnimGlbWriter(armatureName, boneNodes, baseSkin).Write(outPath, [clip]);
@@ -398,10 +478,11 @@ public static class Program
                     frames,
                     fps = (float)Math.Round(fps, 3),
                     duration = (float)Math.Round(dur, 3),
-                    bonesAnimated = clip.Channels.Count,
-                    additive = seq.IsAdditive,
+                    bonesAnimated = clip.Samplers.Select(s => s.BoneName).Distinct().Count(),
+                    additive,
+                    loops,
                 });
-                if (seq.IsAdditive) warnings.Add($"{stem}: additive animation — bake before use if it looks offset");
+                if (additive) warnings.Add($"{stem}: additive animation, layered onto the reference pose");
             }
             catch (Exception ex)
             {
@@ -409,6 +490,29 @@ public static class Program
             }
         }
         Console.WriteLine();
+
+        // debug dump: the mesh bind pose the GLBs are built from, plus the
+        // USkeleton bone order and ref pose the clips are indexed against
+        WriteJson(Path.Combine(NameDir(p), "json", $"{p.Name}_rest.json"), new
+        {
+            bind = boneNodes.Select(n => (object)new
+            {
+                name = n.Name,
+                parent = n.ParentIndex,
+                translation = n.Translation,
+                rotation = n.Rotation,
+                scale = n.Scale,
+            }).ToArray(),
+            skeleton = Enumerable.Range(0, skel.Names.Length).Select(i => (object)new
+            {
+                name = skel.Names[i],
+                parent = skel.Parents[i],
+                meshIndex = skelToMesh[i],
+                translation = ConvT(skel.Pose[i].Translation),
+                rotation = ConvR(skel.Pose[i].Rotation),
+                scale = ConvS(skel.Pose[i].Scale3D),
+            }).ToArray(),
+        });
 
         WriteJson(Path.Combine(NameDir(p), "json", $"{p.Name}_report.json"), new
         {
@@ -423,9 +527,144 @@ public static class Program
         return 0;
     }
 
+    // ------------------------------------------------------- skeleton reference
+
+    private const float RestPosTol = 0.5f; // cm
+    private const double RestRotTol = Math.PI / 180.0;
+
+    private static bool SamePose(FTransform a, FTransform b)
+    {
+        var dx = a.Translation.X - b.Translation.X; var dy = a.Translation.Y - b.Translation.Y; var dz = a.Translation.Z - b.Translation.Z;
+        if (dx * dx + dy * dy + dz * dz > RestPosTol * RestPosTol) return false;
+        var dot = Math.Abs((double)a.Rotation.X * b.Rotation.X + a.Rotation.Y * b.Rotation.Y +
+                           a.Rotation.Z * b.Rotation.Z + a.Rotation.W * b.Rotation.W);
+        return 2 * Math.Acos(Math.Min(1.0, dot)) <= RestRotTol;
+    }
+
+    private sealed record SkeletonRef(string[] Names, int[] Parents, FTransform[] Pose);
+
+    /// <summary>
+    /// Reads a USkeleton's FReferenceSkeleton straight from the package bytes.
+    /// The export's tagged properties fail to parse (unversioned schema gap), so
+    /// the native tail is located by its shape instead:
+    ///     int32 N, N × {FName(int32 nameIdx, int32 number), int32 parent},
+    ///     int32 N, N × FTransform(double rot[4], trans[3], scale[3])
+    /// with parent = -1 only at bone 0 and every other parent below its child.
+    /// Exactly one match is required.
+    /// </summary>
+    private static SkeletonRef ReadSkeletonRef(DefaultFileProvider provider, string path)
+    {
+        var pkg = (CUE4Parse.UE4.Assets.AbstractUePackage)provider.LoadPackage($"{path}.uasset");
+        var names = pkg.NameMap.Select(n => n.Name).ToArray();
+        var data = provider.Files.First(kv => kv.Key.Equals($"{path}.uasset", StringComparison.OrdinalIgnoreCase)).Value.Read();
+        int I(int o) => BitConverter.ToInt32(data, o);
+        double D(int o) => BitConverter.ToDouble(data, o);
+
+        var hits = new List<SkeletonRef>();
+        for (var o = 0; o + 4 <= data.Length; o++)
+        {
+            var n = I(o);
+            if (n < 2 || n > 2048) continue;
+            var poseAt = o + 4 + n * 12;
+            if (poseAt + 4 + n * 80 > data.Length || I(poseAt) != n) continue;
+            var ok = true;
+            for (var i = 0; i < n && ok; i++)
+            {
+                var b = o + 4 + i * 12;
+                int ni = I(b), num = I(b + 4), par = I(b + 8);
+                ok = ni >= 0 && ni < names.Length && num >= 0 && par >= -1 && par < i && (i == 0) == (par == -1);
+            }
+            if (!ok) continue;
+            var boneNames = new string[n];
+            var parents = new int[n];
+            var pose = new FTransform[n];
+            for (var i = 0; i < n; i++)
+            {
+                var b = o + 4 + i * 12;
+                boneNames[i] = I(b + 4) > 0 ? $"{names[I(b)]}_{I(b + 4) - 1}" : names[I(b)];
+                parents[i] = I(b + 8);
+                var t = poseAt + 4 + i * 80;
+                pose[i] = new FTransform
+                {
+                    Rotation = new FQuat((float)D(t), (float)D(t + 8), (float)D(t + 16), (float)D(t + 24)),
+                    Translation = new FVector((float)D(t + 32), (float)D(t + 40), (float)D(t + 48)),
+                    Scale3D = new FVector((float)D(t + 56), (float)D(t + 64), (float)D(t + 72)),
+                };
+            }
+            hits.Add(new SkeletonRef(boneNames, parents, pose));
+        }
+        if (hits.Count != 1)
+            throw new InvalidDataException($"{path}: expected one reference skeleton in the export bytes, found {hits.Count}");
+        return hits[0];
+    }
+
+    /// <summary>Local-space additive delta layered onto a base pose (UE AAT_LocalSpaceBase accumulate).</summary>
+    private static FTransform ApplyAdditive(FTransform basePose, FTransform delta)
+    {
+        // additive scale is stored as a delta from 1 (0 = unchanged)
+        return new FTransform
+        {
+            Rotation = delta.Rotation * basePose.Rotation,
+            Translation = basePose.Translation + delta.Translation,
+            Scale3D = new FVector(
+                basePose.Scale3D.X * (1 + delta.Scale3D.X),
+                basePose.Scale3D.Y * (1 + delta.Scale3D.Y),
+                basePose.Scale3D.Z * (1 + delta.Scale3D.Z)),
+        };
+    }
+
+    /// <summary>
+    /// Decodes an ACL stream into absolute local atom transforms, one block of
+    /// numSamples per track (atomKeys[track * numSamples + sample]). The ref pose
+    /// is padded so tracks authored against bones this mesh lacks (the live rig
+    /// has extra face bones) never make the native code read out of bounds; those
+    /// tracks decode to garbage and callers filter them on the bone count.
+    /// </summary>
+    private static FTransform[] DecodeAclAtoms(FACLCompressedAnimData aclData, FTransform[] refPose, FTrackToSkeletonMap[] trackMap, bool zeroDefaultScale, out int numSamples, out bool wrapOptimized)
+    {
+        using var tracks = aclData.GetCompressedTracks();
+        var header = tracks.GetTracksHeader();
+        numSamples = (int)header.NumSamples;
+        wrapOptimized = header.GetIsWrapOptimized();
+        if (numSamples <= 0) return [];
+        // default scale 0 switches the native writer to constant-default mode:
+        // additive streams read it as "no scale change", and un-animated subtracks
+        // then emit the stream's stored defaults instead of the handed-in ref pose
+        if (zeroDefaultScale) tracks.SetDefaultScale(0);
+
+        var pose = refPose;
+        var maxBone = trackMap.Length > 0 ? trackMap.Max(m => m.BoneTreeIndex) : -1;
+        if (maxBone >= pose.Length) Array.Resize(ref pose, maxBone + 1);
+
+        var atomKeys = new FTransform[Math.Max(trackMap.Length, (int)header.NumTracks) * numSamples];
+        unsafe
+        {
+            fixed (FTransform* refPosePtr = pose)
+            fixed (FTrackToSkeletonMap* trackMapPtr = trackMap)
+            fixed (FTransform* atomKeysPtr = atomKeys)
+            {
+                nReadACLData(tracks.Handle, refPosePtr, trackMapPtr, atomKeysPtr);
+            }
+        }
+        return atomKeys;
+    }
+
+    private static void ReadUeTrack(FByteArchive reader, UAnimSequence animSeq, FUECompressedAnimData ueData, CAnimTrack track, int trackIndex)
+    {
+        if (ueData.KeyEncodingFormat == AnimationKeyFormat.AKF_PerTrackCompression)
+            AnimConverter.ReadPerTrackData(reader, animSeq, track, trackIndex);
+        else
+            AnimConverter.ReadKeyLerpData(reader, animSeq, track, trackIndex, ueData.KeyEncodingFormat == AnimationKeyFormat.AKF_VariableKeyLerp);
+    }
+
     // ---------------------------------------------------------------- conversions
     // Same axis convention as CUE4Parse's glTF writer (SwapYZ), so animation
     // GLBs and the base mesh GLB share one coordinate space.
+
+    // Fills atomKeys[track * numSamples + sample] with decoded local transforms
+    // (same entry point CUE4Parse's legacy anim converter uses).
+    [DllImport(ACLNative.LIB_NAME)]
+    private static unsafe extern void nReadACLData(IntPtr compressedTracks, FTransform* inRefPoses, FTrackToSkeletonMap* inTrackToSkeletonMap, FTransform* outAtom);
 
     private static float[] ConvT(FVector v) => [v.X * UnitScale, v.Z * UnitScale, v.Y * UnitScale];
 
@@ -437,6 +676,100 @@ public static class Program
     }
 
     private static float[] ConvS(FVector s) => [s.X, s.Z, s.Y];
+
+    /// <summary>
+    /// Emits decoded local transforms as glTF channels, converted to glTF space.
+    /// The engine skins with these locals against the mesh's own inverse bind
+    /// matrices, which is exactly what a glTF viewer does with the base rig.
+    /// Bones without a track keep the rest pose (no channel).
+    /// </summary>
+    private static void EmitClipSamplers(AnimGlbWriter.ClipData clip, FTransform[]?[] locals, float[] times, AnimGlbWriter.BoneNode[] bones)
+    {
+        for (var b = 0; b < bones.Length; b++)
+        {
+            if (locals[b] is not { } keys) continue;
+            var tRows = keys.Select(k => ConvT(k.Translation)).ToArray();
+            var rRows = new float[keys.Length][];
+            for (var f = 0; f < keys.Length; f++)
+            {
+                var q = ConvR(keys[f].Rotation);
+                // keep consecutive quaternions in one hemisphere so linear interpolation takes the short arc
+                if (f > 0 && q[0] * rRows[f - 1][0] + q[1] * rRows[f - 1][1] + q[2] * rRows[f - 1][2] + q[3] * rRows[f - 1][3] < 0)
+                    q = [-q[0], -q[1], -q[2], -q[3]];
+                rRows[f] = q;
+            }
+            var sRows = keys.Select(k => ConvS(k.Scale3D)).ToArray();
+            clip.Samplers.Add(new AnimGlbWriter.BoneSampler(bones[b].Name, "translation", times, tRows));
+            clip.Samplers.Add(new AnimGlbWriter.BoneSampler(bones[b].Name, "rotation", times, rRows));
+            if (sRows.Any(s => MathF.Abs(s[0] - 1) > 1e-4f || MathF.Abs(s[1] - 1) > 1e-4f || MathF.Abs(s[2] - 1) > 1e-4f))
+                clip.Samplers.Add(new AnimGlbWriter.BoneSampler(bones[b].Name, "scale", times, sRows));
+        }
+    }
+
+    /// <summary>Legacy key track sampled onto the clip's uniform frame grid (UE decompression interpolates the same way).</summary>
+    private static FTransform[] ResampleTrack(CAnimTrack track, FTransform fallback, float[] times, float fps)
+    {
+        var result = new FTransform[times.Length];
+        var posT = ToSeconds(track.KeyPosTime, track.KeyPos.Length, fps, times[^1]);
+        var quatT = ToSeconds(track.KeyQuatTime, track.KeyQuat.Length, fps, times[^1]);
+        var scaleT = ToSeconds(track.KeyScaleTime, track.KeyScale.Length, fps, times[^1]);
+        for (var f = 0; f < times.Length; f++)
+        {
+            var pose = fallback;
+            if (track.KeyPos.Length > 0) pose.Translation = SampleLerp(track.KeyPos, posT, times[f], pose.Translation);
+            if (track.KeyQuat.Length > 0) pose.Rotation = SampleSlerp(track.KeyQuat, quatT, times[f], pose.Rotation);
+            if (track.KeyScale.Length > 0) pose.Scale3D = SampleLerp(track.KeyScale, scaleT, times[f], pose.Scale3D);
+            result[f] = pose;
+        }
+        return result;
+    }
+
+    /// <summary>Legacy key times are frame indices; convert to seconds at the stream's rate.
+    /// Tracks without usable times (absent or all zero) spread uniformly over the duration.</summary>
+    private static float[] ToSeconds(float[]? keyTimes, int count, float fps, float dur)
+    {
+        if (keyTimes is { Length: > 0 } && keyTimes.Length == count && keyTimes.Any(x => x > 0f))
+            return keyTimes.Select(x => x / fps).ToArray();
+        return count > 1
+            ? Enumerable.Range(0, count).Select(i => dur * i / (count - 1)).ToArray()
+            : [0f];
+    }
+
+    private static FVector SampleLerp(FVector[] values, float[]? keyTimes, float t, FVector fallback)
+    {
+        if (values.Length == 0 || keyTimes is not { Length: > 0 } || keyTimes.Length != values.Length) return fallback;
+        if (t <= keyTimes[0]) return values[0];
+        if (t >= keyTimes[^1]) return values[^1];
+        var i = Array.BinarySearch(keyTimes, t);
+        if (i >= 0) return values[i];
+        i = ~i;
+        var a = values[i - 1];
+        var b = values[i];
+        var w = (t - keyTimes[i - 1]) / (keyTimes[i] - keyTimes[i - 1]);
+        return new FVector(a.X + (b.X - a.X) * w, a.Y + (b.Y - a.Y) * w, a.Z + (b.Z - a.Z) * w);
+    }
+
+    private static FQuat SampleSlerp(FQuat[] values, float[]? keyTimes, float t, FQuat fallback)
+    {
+        if (values.Length == 0 || keyTimes is not { Length: > 0 } || keyTimes.Length != values.Length) return fallback;
+        if (t <= keyTimes[0]) return values[0];
+        if (t >= keyTimes[^1]) return values[^1];
+        var i = Array.BinarySearch(keyTimes, t);
+        if (i >= 0) return values[i];
+        i = ~i;
+        var a = values[i - 1];
+        var b = values[i];
+        var w = (t - keyTimes[i - 1]) / (keyTimes[i] - keyTimes[i - 1]);
+        var dot = (double)a.X * b.X + a.Y * b.Y + a.Z * b.Z + a.W * b.W;
+        var sign = dot < 0 ? -1f : 1f;
+        // nlerp: within a fraction of a degree of the true slerp at these key densities
+        var x = a.X + (sign * b.X - a.X) * w;
+        var y = a.Y + (sign * b.Y - a.Y) * w;
+        var z = a.Z + (sign * b.Z - a.Z) * w;
+        var q = a.W + (sign * b.W - a.W) * w;
+        var len = MathF.Sqrt(x * x + y * y + z * z + q * q);
+        return new FQuat(x / len, y / len, z / len, q / len);
+    }
 
     // ---------------------------------------------------------------- helpers
 

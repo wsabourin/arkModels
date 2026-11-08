@@ -59,9 +59,13 @@ if (MSVC)
             DESTINATION "${PROJECT_SOURCE_DIR}/bin/Debug/" OPTIONAL) 
 endif()
 
+# Linux .so files are LIBRARY artifacts; RUNTIME alone would fall back to
+# CMAKE_INSTALL_PREFIX/lib (/usr/local), so both destinations are set
 install(TARGETS CUE4Parse-Natives
         CONFIGURATIONS Debug
-        RUNTIME DESTINATION "${PROJECT_SOURCE_DIR}/bin/Debug/")
+        RUNTIME DESTINATION "${PROJECT_SOURCE_DIR}/bin/Debug/"
+        LIBRARY DESTINATION "${PROJECT_SOURCE_DIR}/bin/Debug/")
 install(TARGETS CUE4Parse-Natives
         CONFIGURATIONS Release
-        RUNTIME DESTINATION "${PROJECT_SOURCE_DIR}/bin/Release/")
+        RUNTIME DESTINATION "${PROJECT_SOURCE_DIR}/bin/Release/"
+        LIBRARY DESTINATION "${PROJECT_SOURCE_DIR}/bin/Release/")
