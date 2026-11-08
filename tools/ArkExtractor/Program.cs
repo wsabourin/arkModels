@@ -52,17 +52,24 @@ public static class Program
         }
 
         if (args.Length < 2) { Usage(); return 2; }
-        var profile = DinoProfile.Load(args[1]);
+        if (verb == "discover")
+        {
+            using var provider = BuildProvider();
+            var manifest = Discovery.Discover(provider, args[1]);
+            Console.WriteLine(JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            return 0;
+        }
         _outRoot = Environment.GetEnvironmentVariable("ARK_OUT_DIR") ?? _outRoot;
 
         try
         {
+            var plan = ResolvePlan(args[1]);
             return verb switch
             {
-                "dino" => await RunDino(profile),
-                "mesh" => await RunMesh(profile, texturesAndMaterials: false),
-                "textures" => await RunTexturesOnly(profile),
-                "anims" => await RunAnims(profile),
+                "extract" or "dino" => await RunDino(plan),
+                "mesh" => await RunMesh(plan, texturesAndMaterials: false),
+                "textures" => await RunTexturesOnly(plan),
+                "anims" => await RunAnims(plan),
                 _ => Usage(),
             };
         }
@@ -78,10 +85,12 @@ public static class Program
     {
         Console.Error.WriteLine("""
             usage: ArkExtractor <verb> [args]
-              dino      <profile.json>    full extraction: mesh + textures + materials + animations
-              mesh      <profile.json>    skeletal mesh -> glb (textures/materials included)
-              textures  <profile.json>    standalone texture PNGs
-              anims     <profile.json>    animation clips -> per-clip glb (requires mesh step first)
+              discover  <dino>            print the discovered asset manifest (no files written)
+              extract   <dino>            full extraction: manifest + mesh + textures + materials + animations
+              mesh      <dino>            skeletal mesh -> glb
+              textures  <dino>            mesh + every texture/material the mesh's materials import
+              anims     <dino>            animation clips -> per-clip glb (requires mesh step first)
+              <dino> is a name ("Dodo"), a Character BP / package path, or a legacy profile .json
               search    <substring> [n]   list matching package paths
             env: ARK_GAME_DIR, ARK_OUT_DIR, ARK_USMAP
             """);
@@ -175,21 +184,78 @@ public static class Program
         socketFormat: ESocketFormat.Bone,
         exportMaterials: true);
 
-    private static string NameDir(DinoProfile p) => Path.Combine(_outRoot, p.Name);
+    private static string NameDir(ExtractPlan p) => Path.Combine(_outRoot, p.Name);
+
+    /// <summary>
+    /// A dino name or package path goes through discovery (and writes the
+    /// manifest with provenance); a .json argument is a legacy hand-written profile.
+    /// </summary>
+    private static ExtractPlan ResolvePlan(string arg)
+    {
+        using var provider = BuildProvider();
+        if (arg.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            return ProfileToPlan(provider, DinoProfile.Load(arg));
+
+        var manifest = Discovery.Discover(provider, arg);
+        foreach (var w in manifest.Warnings) Console.WriteLine($"  discover: {w}");
+        var plan = Discovery.ToPlan(manifest);
+        Console.WriteLine($"discovered {manifest.Name}: mesh {Discovery.Stem(plan.MeshPath)}, skeleton {Discovery.Stem(plan.SkeletonPath)}, " +
+                          $"{plan.MaterialPaths.Count} materials, {plan.TexturePaths.Count} textures, {plan.AnimationPaths.Count} clips");
+
+        var colors = Colors.Read(provider, manifest.ColorSet, Path.Combine(NameDir(plan), "source"));
+        foreach (var w in colors.Warnings) Console.WriteLine($"  colors: {w}");
+        WriteJson(Path.Combine(NameDir(plan), "json", $"{plan.Name}_colors.json"), colors);
+        Console.WriteLine($"colors: {colors.Regions.Count} regions ({string.Join(", ", colors.Regions.Select(r => $"{r.Index} {r.Name}"))}), " +
+                          $"unused [{string.Join(",", colors.UnusedRegions)}], table {colors.Table.Count} colours");
+
+        var gameDir = Environment.GetEnvironmentVariable("ARK_GAME_DIR") ?? DefaultGameDir;
+        var sources = new[] { manifest.CharacterBp, plan.MeshPath, plan.SkeletonPath }
+            .Concat(manifest.ColorSet is { } cs ? [cs] : [])
+            .Concat(plan.MaterialPaths).Concat(plan.TexturePaths).Concat(plan.AnimationPaths)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(x => x, x => Discovery.Sha256(provider, x));
+        WriteJson(Path.Combine(NameDir(plan), "json", $"{plan.Name}_manifest.json"), new
+        {
+            manifest,
+            provenance = new
+            {
+                extractedUtc = DateTime.UtcNow.ToString("O"),
+                gameDir,
+                steamBuildId = Discovery.SteamBuildId(gameDir),
+                packageSha256 = sources,
+            },
+        });
+        return plan;
+    }
+
+    /// <summary>Legacy profile: root-relative dirs + include globs, resolved to explicit paths.</summary>
+    private static ExtractPlan ProfileToPlan(DefaultFileProvider provider, DinoProfile p)
+    {
+        IEnumerable<string> Paths(IEnumerable<DinoProfile.AssetSection> sections) => sections.SelectMany(sec =>
+            ResolveAssetStems(provider, p, sec.Dir, sec.Include)
+                .Select(stem => $"{p.Root}/{(string.IsNullOrEmpty(sec.Dir) ? "" : sec.Dir + "/")}{stem}"));
+        var anims = p.Animations is { } a
+            ? ResolveAssetStems(provider, p, a.Dir, a.Include)
+                .Where(stem => !DinoProfile.Matches(stem, a.Exclude))
+                .Select(stem => $"{p.Root}/{a.Dir}/{stem}").ToList()
+            : [];
+        return new ExtractPlan(p.Name, $"{p.Root}/{p.Mesh}", $"{p.Root}/{p.Skeleton}",
+            Paths(p.Textures).ToList(), Paths(p.Materials).ToList(), anims);
+    }
 
     // ---------------------------------------------------------------- mesh
 
-    private static async Task<int> RunDino(DinoProfile p)
+    private static async Task<int> RunDino(ExtractPlan p)
     {
         var rc = await RunMesh(p, texturesAndMaterials: true);
         if (rc != 0) return rc;
         return await RunAnims(p);
     }
 
-    private static async Task<int> RunMesh(DinoProfile p, bool texturesAndMaterials)
+    private static async Task<int> RunMesh(ExtractPlan p, bool texturesAndMaterials)
     {
         using var provider = BuildProvider();
-        var meshPath = $"{p.Root}/{p.Mesh}"; // no extension: the loader parses a trailing ".x" as an export name
+        var meshPath = p.MeshPath; // no extension: the loader parses a trailing ".x" as an export name
 
         USkeletalMesh mesh;
         try
@@ -210,28 +276,24 @@ public static class Program
         var textureNames = new List<string>();
         if (texturesAndMaterials)
         {
-            foreach (var section in p.Textures)
-                foreach (var stem in ResolveAssetStems(provider, p, section.Dir, section.Include))
+            foreach (var ap in p.TexturePaths)
+            {
+                if (provider.TryLoadPackageObject<UTexture2D>(ap, out var tex))
                 {
-                    var ap = $"{p.Root}/{(string.IsNullOrEmpty(section.Dir) ? "" : section.Dir + "/")}{stem}";
-                    if (provider.TryLoadPackageObject<UTexture2D>(ap, out var tex))
-                    {
-                        session.Add(tex);
-                        textureNames.Add(stem);
-                    }
-                    else Console.Error.WriteLine($"  texture not found: {ap}");
+                    session.Add(tex);
+                    textureNames.Add(Discovery.Stem(ap));
                 }
+                else Console.Error.WriteLine($"  texture not found: {ap}");
+            }
 
-            foreach (var section in p.Materials)
-                foreach (var stem in ResolveAssetStems(provider, p, section.Dir, section.Include))
-                {
-                    var ap = $"{p.Root}/{(string.IsNullOrEmpty(section.Dir) ? "" : section.Dir + "/")}{stem}";
-                    if (provider.TryLoadPackageObject<UMaterialInterface>(ap, out var mat))
-                        session.Add(mat);
-                }
+            foreach (var ap in p.MaterialPaths)
+                if (provider.TryLoadPackageObject<UMaterialInterface>(ap, out var mat))
+                    session.Add(mat);
+                else Console.Error.WriteLine($"  material not loadable (kept in manifest only): {ap}");
         }
 
-        var rawDir = Path.Combine(NameDir(p), "_raw");
+        // untouched exporter output (mesh glb, material JSON, texture PNGs): kept as evidence
+        var rawDir = Path.Combine(NameDir(p), "source");
         Directory.CreateDirectory(rawDir);
 
         var progress = new Progress<ExportProgress>(pr =>
@@ -275,14 +337,14 @@ public static class Program
             {
                 if (!f.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
                 var dest = Path.Combine(texOutDir, Path.GetFileName(f));
-                if (!File.Exists(dest)) { File.Copy(f, dest); pngCount++; }
+                File.Copy(f, dest, overwrite: true); pngCount++;
             }
         }
         Console.WriteLine($"textures -> textures/*.png ({pngCount})");
         return 0;
     }
 
-    private static async Task<int> RunTexturesOnly(DinoProfile p)
+    private static async Task<int> RunTexturesOnly(ExtractPlan p)
     {
         var rc = await RunMesh(p, texturesAndMaterials: true);
         Console.WriteLine("(textures are exported as part of the mesh run; see output/<name>/textures/)");
@@ -291,7 +353,7 @@ public static class Program
 
     // ---------------------------------------------------------------- animations
 
-    private static async Task<int> RunAnims(DinoProfile p)
+    private static async Task<int> RunAnims(ExtractPlan p)
     {
         using var provider = BuildProvider();
 
@@ -301,24 +363,15 @@ public static class Program
         var baseSkin = GlbReader.ReadFirstSkin(baseGlb);
         Console.WriteLine($"base skin: {baseSkin.JointNames.Length} joints");
 
-        if (!provider.TryLoadPackageObject<USkeletalMesh>($"{p.Root}/{p.Mesh}", out var mesh))
-            throw new InvalidDataException($"Mesh not found: {p.Root}/{p.Mesh} — run the mesh step first");
+        if (!provider.TryLoadPackageObject<USkeletalMesh>(p.MeshPath, out var mesh))
+            throw new InvalidDataException($"Mesh not found: {p.MeshPath} — run the mesh step first");
         var refSkel = mesh.ReferenceSkeleton;
         var meshPose = refSkel.FinalRefBonePose;
         var boneNames = refSkel.FinalRefBoneInfo.Select(i => i.Name.Text).ToArray();
 
-        var armatureName = $"{Path.GetFileName(p.Mesh)}.ao"; // mirrors CUE4Parse's glTF armature node naming
+        var armatureName = $"{Discovery.Stem(p.MeshPath)}.ao"; // mirrors CUE4Parse's glTF armature node naming
 
-        // enumerate candidate animation packages
-        var animCfg = p.Animations ?? throw new InvalidDataException("profile has no animations section");
-        var animPrefix = $"{p.Root}/{animCfg.Dir}/".ToLowerInvariant();
-        var candidates = provider.Files.Keys
-            .Where(k => k.StartsWith(animPrefix, StringComparison.OrdinalIgnoreCase)
-                        && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
-            .Select(k => (Key: k, Stem: Path.GetFileNameWithoutExtension(k)))
-            .Where(x => DinoProfile.Matches(x.Stem, animCfg.Include) && !DinoProfile.Matches(x.Stem, animCfg.Exclude))
-            .OrderBy(x => x.Stem, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        var candidates = p.AnimationPaths.Select(a => (Key: a, Stem: Discovery.Stem(a))).ToList();
         Console.WriteLine($"{candidates.Count} animation candidates");
 
         var animDir = Path.Combine(NameDir(p), "anims");
@@ -331,7 +384,7 @@ public static class Program
         foreach (var (key, stem) in candidates)
         {
             Console.Write($"\r  load {loaded.Count + 1}/{candidates.Count}  {stem,-40}");
-            if (!provider.TryLoadPackageObject<UAnimSequence>(key[..^".uasset".Length], out var animSeq))
+            if (!provider.TryLoadPackageObject<UAnimSequence>(key, out var animSeq))
             {
                 warnings.Add($"{stem}: not a UAnimSequence, skipped");
                 continue;
@@ -350,12 +403,12 @@ public static class Program
         // (property-schema drift), so its FReferenceSkeleton is read from the raw
         // export bytes; that also gives the exact ref pose ACL fills stripped
         // (default) subtracks from.
-        var skel = ReadSkeletonRef(provider, $"{p.Root}/{p.Skeleton}");
+        var skel = ReadSkeletonRef(provider, p.SkeletonPath);
         var meshIndex = boneNames.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
         var skelToMesh = skel.Names.Select(n => meshIndex.TryGetValue(n, out var m) ? m : -1).ToArray();
         var unmatched = boneNames.Where(n => !skel.Names.Contains(n)).ToList();
-        if (unmatched.Count > 0) throw new InvalidDataException($"mesh bones missing from {p.Skeleton}: {string.Join(", ", unmatched)}");
-        Console.WriteLine($"skeleton {p.Skeleton}: {skel.Names.Length} bones, {skelToMesh.Count(m => m >= 0)} on the mesh, {skelToMesh.Select((m, s) => m >= 0 && m != s).Count(x => x)} reordered");
+        if (unmatched.Count > 0) throw new InvalidDataException($"mesh bones missing from {Discovery.Stem(p.SkeletonPath)}: {string.Join(", ", unmatched)}");
+        Console.WriteLine($"skeleton {Discovery.Stem(p.SkeletonPath)}: {skel.Names.Length} bones, {skelToMesh.Count(m => m >= 0)} on the mesh, {skelToMesh.Select((m, s) => m >= 0 && m != s).Count(x => x)} reordered");
         var poseDiff = skelToMesh.Select((m, s) => m >= 0 && !SamePose(skel.Pose[s], meshPose[m]) ? skel.Names[s] : null).Where(x => x != null).ToList();
         if (poseDiff.Count > 0) warnings.Add($"skeleton ref pose differs from mesh bind on: {string.Join(", ", poseDiff)}");
 

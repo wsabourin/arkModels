@@ -62,6 +62,9 @@ public sealed class IoPackage : AbstractUePackage
         get => _realms.Length > 1 ? _realms[1] : null;
     }
 
+    /// <summary>Ids of the packages the base realm imports (cheap dependency test without loading them).</summary>
+    public FPackageId[] ImportedPackageIds => BaseRealm.ImportedPackageIds;
+
     /// <summary>Whether an optional segment has been merged into this package.</summary>
     public bool HasOptionalSegment => OptionalRealm is not null;
 
