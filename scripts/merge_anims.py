@@ -1,12 +1,12 @@
-# Merge the base raptor GLB with all per-clip animation GLBs into one
-# raptor_animated.glb: same mesh/skin/textures, plus every clip as a glTF animation.
+# Merge a dino's base GLB with all per-clip animation GLBs into one
+# <name>_animated.glb: same mesh/skin/textures, plus every clip as a glTF animation.
 #
 # Pure container surgery: the per-clip files' sampler data is appended to the base
 # buffer and its accessors/animations entries spliced into the base JSON, with
 # bufferView offsets and channel target nodes remapped (targets resolve by node
 # name, which the anim files share with the base skin's joints).
 #
-# usage: python3 merge_anims.py <raptor_dir>
+# usage: python3 merge_anims.py <output/<name>>
 import json
 import os
 import struct
@@ -44,9 +44,10 @@ def write_glb(path, g, bin_data):
 
 
 def main() -> int:
-    root = sys.argv[1]
-    base_path = os.path.join(root, "raptor.glb")
-    out_path = os.path.join(root, "raptor_animated.glb")
+    root = sys.argv[1].rstrip("/")
+    name = os.path.basename(root)  # output/<name>/ holds <name>.glb
+    base_path = os.path.join(root, f"{name}.glb")
+    out_path = os.path.join(root, f"{name}_animated.glb")
     anim_dir = os.path.join(root, "anims")
 
     g, bin_data = read_glb(base_path)
@@ -55,6 +56,10 @@ def main() -> int:
         node_by_name.setdefault(n.get("name"), i)
 
     files = sorted(f for f in os.listdir(anim_dir) if f.endswith(".glb"))
+    # NLA layer forms of local-space additive clips (anims/layers/<clip>.glb, named "<clip> [layer]")
+    layer_dir = os.path.join(anim_dir, "layers")
+    if os.path.isdir(layer_dir):
+        files += sorted(os.path.join("layers", f) for f in os.listdir(layer_dir) if f.endswith(".glb"))
     for f in files:
         ag, abin = read_glb(os.path.join(anim_dir, f))
         view_base = len(g["bufferViews"])

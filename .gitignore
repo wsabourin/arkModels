@@ -11,3 +11,6 @@ tools/ArkExtractor/output/
 
 # extracted dino assets: local evidence for manual verification, regenerated from the game
 output/
+
+# packaged Blender add-on (built by: blender --command extension build)
+dist/

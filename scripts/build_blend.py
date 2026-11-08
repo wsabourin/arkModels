@@ -1,0 +1,531 @@
+# Assemble output/<name>/<name>.blend from an extracted dino folder.
+# blender -b --python build_blend.py -- <output/<name>> [--preview]
+#
+# Reads only the folder's own files: json/<name>_manifest.json (materials,
+# texture roles, blend modes), json/<name>_colors.json (regions + palettes),
+# json/<name>_report.json (clip timing) and <name>_animated.glb (mesh, skin,
+# every clip). No dino names in code. Exported originals are never modified.
+#
+# Region colours (ARK's six dye regions) are driven by custom properties on the
+# mesh object, read in the shader through Attribute (Object) nodes. One edit
+# recolours every material on the dino; the ark_colors add-on gives a panel with
+# the game's palette per region, but the properties work without it too:
+#   ark_region_<i>_color     linear RGB
+#   ark_region_<i>_on        0/1 (undefined regions start off = base colour only)
+#   ark_region_<i>_strength  0..1
+#   ark_tint_mode            0 multiply, 1 overlay, 2 colour
+#   ark_base_brightness      multiplier on the base texture before tinting
+#
+# The game's master material graph is not recoverable from cooked data, so the
+# tint is an approximation tuned against ark.wiki.gg region images; the mode and
+# brightness controls exist so it can be matched by eye.
+import json
+import os
+import sys
+
+import bpy
+
+# region index -> hue in the _M mask (master material params name these masks
+# RED/GREEN/BLUE/CYAN/YELLOW/MAGENTA; black = untinted)
+REGION_HUES = ["red", "green", "blue", "cyan", "yellow", "magenta"]
+
+args = sys.argv[sys.argv.index("--") + 1:]
+root = os.path.abspath(args[0].rstrip("/"))
+want_preview = "--preview" in args
+name = os.path.basename(root)
+
+
+# C# records serialize PascalCase; normalise record field names to camelCase but
+# keep data-keyed dictionaries (material scalar parameter names) verbatim
+VERBATIM = {"Scalars", "PackageSha256"}
+
+
+def lower_keys(o):
+    if isinstance(o, dict):
+        return {k[:1].lower() + k[1:]: (v if k in VERBATIM else lower_keys(v)) for k, v in o.items()}
+    if isinstance(o, list):
+        return [lower_keys(v) for v in o]
+    return o
+
+
+def load_json(rel):
+    with open(os.path.join(root, "json", rel)) as f:
+        return lower_keys(json.load(f))
+
+
+manifest = load_json(f"{name}_manifest.json")["manifest"]
+colors = load_json(f"{name}_colors.json")
+report = load_json(f"{name}_report.json")
+
+# ------------------------------------------------------------------ import
+
+bpy.ops.wm.read_homefile(use_empty=True)
+# ARK clips are authored at 30 fps; importing at 30 puts every game frame on a
+# Blender frame (Idle's 91 frames = 0..90) instead of between frames at 24
+bpy.context.scene.render.fps = 30
+bpy.context.scene.render.fps_base = 1.0
+bpy.ops.import_scene.gltf(filepath=os.path.join(root, f"{name}_animated.glb"))
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+skinned = [o for o in bpy.data.objects
+           if o.type == "MESH" and any(md.type == "ARMATURE" and md.object == arm for md in o.modifiers)]
+if len(skinned) != 1:
+    raise SystemExit(f"expected one skinned mesh, found {[o.name for o in skinned]}")
+dino = skinned[0]
+
+# the importer's bone-shape placeholder (icosphere in a hidden collection) is unused
+for o in [o for o in bpy.data.objects if o.type == "MESH" and o is not dino]:
+    if not any(b.custom_shape == o for b in arm.pose.bones):
+        bpy.data.objects.remove(o, do_unlink=True)
+for c in [c for c in bpy.data.collections if not c.objects and not c.children]:
+    bpy.data.collections.remove(c)
+
+# ------------------------------------------------------------------ colour properties
+
+regions = {r["index"]: r for r in colors["regions"]}
+for i in range(6):
+    r = regions.get(i)
+    default = r["default"]["linear"] if r and r.get("default") else [1.0, 1.0, 1.0]
+    dino[f"ark_region_{i}_color"] = list(default)
+    dino.id_properties_ui(f"ark_region_{i}_color").update(subtype="COLOR", min=0.0, soft_max=1.0, max=10.0,
+                                                          description=f"Region {i} ({r['name'] if r else 'unused'}) colour, linear")
+    dino[f"ark_region_{i}_on"] = 1.0 if r else 0.0
+    dino.id_properties_ui(f"ark_region_{i}_on").update(min=0.0, max=1.0, description="1 = tint this region, 0 = base colour only")
+    dino[f"ark_region_{i}_strength"] = 1.0
+    dino.id_properties_ui(f"ark_region_{i}_strength").update(min=0.0, max=1.0, subtype="FACTOR")
+dino["ark_tint_mode"] = 0.0
+dino.id_properties_ui("ark_tint_mode").update(min=0.0, max=2.0, step=100, description="0 multiply, 1 overlay, 2 colour")
+dino["ark_base_brightness"] = 1.0
+dino.id_properties_ui("ark_base_brightness").update(min=0.0, soft_max=3.0, max=10.0)
+# palette metadata for the ark_colors add-on (region names, allowed colours with IDs)
+dino["ark_dino"] = name
+bpy.context.scene["ark_sync_range"] = 1  # read by the ark_colors add-on: timeline follows the active clip
+dino["ark_colors_json"] = json.dumps({
+    "colorSet": colors.get("colorSet"),
+    "regions": [{"index": r["index"], "name": r["name"],
+                 "default": r["default"]["id"] if r.get("default") else None,
+                 "palette": [{"id": c["id"], "name": c["name"], "linear": c["linear"], "hex": c["srgbHex"]} for c in r["palette"]]}
+                for r in colors["regions"]],
+    "unused": colors["unusedRegions"],
+})
+
+# ------------------------------------------------------------------ node helpers
+
+
+def sock(sockets, identifier):
+    return next(s for s in sockets if s.identifier == identifier)
+
+
+def mix_rgb(nt, blend, fac=None, a=None, b=None):
+    n = nt.nodes.new("ShaderNodeMix")
+    n.data_type = "RGBA"
+    n.blend_type = blend
+    n.clamp_result = False
+    if isinstance(fac, (int, float)):
+        sock(n.inputs, "Factor_Float").default_value = fac
+    elif fac is not None:
+        nt.links.new(fac, sock(n.inputs, "Factor_Float"))
+    if a is not None:
+        nt.links.new(a, sock(n.inputs, "A_Color"))
+    if b is not None:
+        nt.links.new(b, sock(n.inputs, "B_Color"))
+    return sock(n.outputs, "Result_Color")
+
+
+def math(nt, op, a, b=None):
+    n = nt.nodes.new("ShaderNodeMath")
+    n.operation = op
+    for idx, v in ((0, a), (1, b)):
+        if v is None:
+            continue
+        if isinstance(v, (int, float)):
+            n.inputs[idx].default_value = v
+        else:
+            nt.links.new(v, n.inputs[idx])
+    return n.outputs[0]
+
+
+def attr(nt, prop, output):
+    n = nt.nodes.new("ShaderNodeAttribute")
+    n.attribute_type = "OBJECT"
+    n.attribute_name = prop
+    return n.outputs[output]
+
+
+def build_colorize_group():
+    """ARK Colorize: (Base, Mask, Pow, Gain) -> tinted base.
+    Pow/Gain are per material (the instance's own "Base Color Pow" / "Brightness
+    Factor"); region colours come from the object's ark_* properties."""
+    g = bpy.data.node_groups.new("ARK Colorize", "ShaderNodeTree")
+    g.interface.new_socket("Base", in_out="INPUT", socket_type="NodeSocketColor")
+    g.interface.new_socket("Mask", in_out="INPUT", socket_type="NodeSocketColor")
+    s_pow = g.interface.new_socket("Pow", in_out="INPUT", socket_type="NodeSocketFloat")
+    s_pow.default_value, s_pow.min_value = 1.0, 0.01
+    s_gain = g.interface.new_socket("Gain", in_out="INPUT", socket_type="NodeSocketFloat")
+    s_gain.default_value, s_gain.min_value = 1.0, 0.0
+    g.interface.new_socket("Color", in_out="OUTPUT", socket_type="NodeSocketColor")
+    gi = g.nodes.new("NodeGroupInput")
+    go = g.nodes.new("NodeGroupOutput")
+
+    sep = g.nodes.new("ShaderNodeSeparateColor")
+    g.links.new(gi.outputs["Mask"], sep.inputs[0])
+    r, gr, b = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+    # pure-hue decomposition: primaries exceed both others, secondaries are the
+    # shared minimum of two channels above the third; black weighs zero everywhere
+    weights = {
+        "red": math(g, "SUBTRACT", r, math(g, "MAXIMUM", gr, b)),
+        "green": math(g, "SUBTRACT", gr, math(g, "MAXIMUM", r, b)),
+        "blue": math(g, "SUBTRACT", b, math(g, "MAXIMUM", r, gr)),
+        "cyan": math(g, "SUBTRACT", math(g, "MINIMUM", gr, b), r),
+        "yellow": math(g, "SUBTRACT", math(g, "MINIMUM", r, gr), b),
+        "magenta": math(g, "SUBTRACT", math(g, "MINIMUM", r, b), gr),
+    }
+    weights = {k: math(g, "MAXIMUM", v, 0.0) for k, v in weights.items()}
+
+    brightness = math(g, "MULTIPLY", attr(g, "ark_base_brightness", "Fac"), gi.outputs["Gain"])
+    gamma = g.nodes.new("ShaderNodeGamma")
+    g.links.new(gi.outputs["Base"], gamma.inputs["Color"])
+    g.links.new(gi.outputs["Pow"], gamma.inputs["Gamma"])
+    base = mix_rgb(g, "MULTIPLY", 1.0, gamma.outputs[0], None)
+    bnode = base.node
+    bright_rgb = g.nodes.new("ShaderNodeCombineColor")
+    for k in range(3):
+        g.links.new(brightness, bright_rgb.inputs[k])
+    g.links.new(bright_rgb.outputs[0], sock(bnode.inputs, "B_Color"))
+
+    mode = attr(g, "ark_tint_mode", "Fac")
+    is_overlay = math(g, "GREATER_THAN", mode, 0.5)
+    is_color = math(g, "GREATER_THAN", mode, 1.5)
+
+    acc = base
+    for i, hue in enumerate(REGION_HUES):
+        col = attr(g, f"ark_region_{i}_color", "Color")
+        tinted = mix_rgb(g, "MULTIPLY", 1.0, base, col)
+        tinted = mix_rgb(g, "MIX", is_overlay, tinted, mix_rgb(g, "OVERLAY", 1.0, base, col))
+        tinted = mix_rgb(g, "MIX", is_color, tinted, mix_rgb(g, "COLOR", 1.0, base, col))
+        fac = math(g, "MULTIPLY", weights[hue],
+                   math(g, "MULTIPLY", attr(g, f"ark_region_{i}_on", "Fac"), attr(g, f"ark_region_{i}_strength", "Fac")))
+        acc = mix_rgb(g, "MIX", math(g, "MINIMUM", fac, 1.0), acc, tinted)
+    g.links.new(acc, go.inputs["Color"])
+    return g
+
+
+COLORIZE = build_colorize_group()
+
+# ------------------------------------------------------------------ materials
+
+tex_dir = os.path.join(root, "textures")
+
+
+def image(stem, non_color):
+    path = os.path.join(tex_dir, f"{stem}.png")
+    img = bpy.data.images.load(path, check_existing=True)
+    img.filepath = bpy.path.relpath(path, start=root)  # resolved against the saved blend's folder
+    img.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
+    return img
+
+
+def tex_node(nt, stem, uv_index, non_color=False, tiling=1.0):
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = image(stem, non_color)
+    t.label = stem
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = dino.data.uv_layers[uv_index].name
+    src = uv.outputs[0]
+    if tiling != 1.0:
+        # the material samples at UV * Tiling in Unreal's top-left UV space; the
+        # glTF import flipped V, so scale about the top edge (v' = T*v + 1 - T)
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (tiling, tiling, 1.0)
+        mp.inputs["Location"].default_value = (0.0, 1.0 - tiling, 0.0)
+        nt.links.new(src, mp.inputs["Vector"])
+        src = mp.outputs[0]
+    nt.links.new(src, t.inputs[0])
+    return t
+
+
+HUE_RGB = {"red": (1, 0, 0), "green": (0, 1, 0), "blue": (0, 0, 1),
+           "cyan": (0, 1, 1), "yellow": (1, 1, 0), "magenta": (1, 0, 1)}
+
+
+def root_tip_mask(nt, root_region, tip_region, uv_index=0):
+    """Synthetic region mask for root/tip feathers: the root region's hue blending to
+    the tip region's hue along each atlas card (root at the bottom of a tile, tip at
+    the top; in Blender UV space that is frac(v) of the card UV)."""
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = dino.data.uv_layers[uv_index].name
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(uv.outputs[0], sep.inputs[0])
+    along = math(nt, "FRACT", sep.outputs[1])
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.interpolation_type = "SMOOTHSTEP"
+    ramp.inputs["From Min"].default_value = 0.55
+    ramp.inputs["From Max"].default_value = 0.8
+    nt.links.new(along, ramp.inputs["Value"])
+    root_rgb = nt.nodes.new("ShaderNodeRGB")
+    root_rgb.outputs[0].default_value = (*HUE_RGB[REGION_HUES[root_region]], 1)
+    tip_rgb = nt.nodes.new("ShaderNodeRGB")
+    tip_rgb.outputs[0].default_value = (*HUE_RGB[REGION_HUES[tip_region]], 1)
+    return mix_rgb(nt, "MIX", ramp.outputs[0], root_rgb.outputs[0], tip_rgb.outputs[0])
+
+
+def uv_varies(index):
+    """True when UV set `index` carries real coordinates on any face (unused sets are a constant)."""
+    if index >= len(dino.data.uv_layers):
+        return False
+    data = dino.data.uv_layers[index].data
+    first = tuple(data[0].uv)
+    return any(tuple(d.uv) != first for d in data[:5000])
+
+
+def common_prefix(a, b):
+    n = 0
+    while n < min(len(a), len(b)) and a[n].lower() == b[n].lower():
+        n += 1
+    return n
+
+
+def pick(textures, role, near=None):
+    cands = [t["name"] for t in textures if t["role"] == role]
+    if not cands:
+        return None
+    if near:
+        cands.sort(key=lambda s: -common_prefix(s, near))
+    return cands[0]
+
+
+def normal_chain(nt, stem, uv_index, tiling=1.0):
+    t = tex_node(nt, stem, uv_index, non_color=True, tiling=tiling)
+    # Unreal normal maps are DirectX-style (green down); Blender expects OpenGL (green up)
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(t.outputs["Color"], sep.inputs[0])
+    comb = nt.nodes.new("ShaderNodeCombineColor")
+    nt.links.new(sep.outputs[0], comb.inputs[0])
+    nt.links.new(math(nt, "SUBTRACT", 1.0, sep.outputs[1]), comb.inputs[1])
+    nt.links.new(sep.outputs[2], comb.inputs[2])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.uv_map = dino.data.uv_layers[uv_index].name
+    nt.links.new(comb.outputs[0], nm.inputs["Color"])
+    return nm.outputs["Normal"]
+
+
+# Exposure calibration. The game gives a "Brightness Factor" only on some
+# instances (Dodo feathers: 5.15 with Base Color Pow 0.65, which puts the
+# tinted area's mean at ~1.6 and matches the wiki's near-white albino renders).
+# Materials without one are normalised to that same level. This is an
+# approximation of the unrecoverable master shader and is recorded as such.
+REFERENCE_LEVEL = 1.6
+gains = {}
+
+
+def _pixels(stem, size=256):
+    import numpy as np
+    img = bpy.data.images.load(os.path.join(tex_dir, f"{stem}.png"), check_existing=False)
+    img.scale(size, size)
+    px = np.empty(size * size * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    return px.reshape(-1, 4)
+
+
+def normalized_gain(base, mask, opacity, pow_):
+    import numpy as np
+    srgb = _pixels(base)[:, :3]
+    lin = np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4).mean(axis=1)
+    sel = np.ones(len(lin), dtype=bool)
+    if mask:
+        sel = _pixels(mask)[:, :3].max(axis=1) > 0.2
+    if opacity:
+        sel = _pixels(opacity)[:, 0] > 0.5
+    level = float((lin[sel] ** pow_).mean()) if sel.any() else 0.0
+    return (REFERENCE_LEVEL / level if level > 1e-4 else 1.0), f"normalised to {REFERENCE_LEVEL} (level {level:.3f})"
+
+
+body_base = None
+for m in manifest["materials"]:
+    if m["blendMode"] == "opaque":
+        body_base = pick(m["textures"], "base") or body_base
+
+built = []
+for m in manifest["materials"]:
+    mat = bpy.data.materials.get(m["name"])
+    if mat is None:
+        print(f"WARN material {m['name']} not on the mesh")
+        continue
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.7
+    nt.links.new(bsdf.outputs[0], out.inputs["Surface"])
+    texs = m["textures"]
+    mode = m["blendMode"]
+
+    if mode == "eye":
+        # placeholder until custom eyes: the iris the body texture paints, via UV2 when the mesh maps it
+        if body_base and uv_varies(2):
+            nt.links.new(tex_node(nt, body_base, 2).outputs["Color"], bsdf.inputs["Base Color"])
+        else:
+            bsdf.inputs["Base Color"].default_value = (0.05, 0.03, 0.02, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.15
+        built.append((m["name"], "eye placeholder"))
+        continue
+
+    opacity = pick(texs, "opacity")
+    base = pick(texs, "base", near=opacity) if mode == "masked" else pick(texs, "base")
+    normal = pick(texs, "normal", near=base)
+    mask = pick(texs, "regionMask")
+    # feathers: atlas cards on UV0; UV2 maps each card back onto the body texture,
+    # which is where its colour region is painted
+    mask_uv = 2 if mode == "masked" and uv_varies(2) else 0
+    scalars = m.get("scalars", {})
+    tiling = scalars.get("Tiling", 1.0) if mode == "masked" else 1.0
+    # Feather instances name the regions they use as ColorN parameters. When that is
+    # exactly a "...tip..." region plus one other (Raptor: feathers + feather tips),
+    # the feathers are coloured root -> tip instead of by the projected body mask
+    # (inferred: the projected mask does not reproduce the wiki's feather regions there).
+    used = sorted(int(k[5:]) for k in scalars if len(k) == 6 and k.startswith("Color") and k[5].isdigit())
+    tips = [i for i in used if "tip" in regions.get(i, {}).get("name", "").lower()]
+    root_tip = None
+    if mode == "masked" and len(used) == 2 and len(tips) == 1:
+        root_tip = (next(i for i in used if i != tips[0]), tips[0])
+
+    colorize = nt.nodes.new("ShaderNodeGroup")
+    colorize.node_tree = COLORIZE
+    colorize.inputs["Pow"].default_value = scalars.get("Base Color Pow", 1.0)
+    if "Brightness Factor" in scalars:
+        gain, gain_src = scalars["Brightness Factor"], "game Brightness Factor"
+    else:
+        gain, gain_src = normalized_gain(base, mask if mode == "opaque" else None,
+                                         opacity if mode == "masked" else None, colorize.inputs["Pow"].default_value)
+    colorize.inputs["Gain"].default_value = gain
+    gains[m["name"]] = (round(gain, 3), gain_src)
+    nt.links.new(tex_node(nt, base, 0, tiling=tiling).outputs["Color"], colorize.inputs["Base"])
+    if root_tip:
+        nt.links.new(root_tip_mask(nt, *root_tip), colorize.inputs["Mask"])
+    elif mask:
+        nt.links.new(tex_node(nt, mask, mask_uv, non_color=True).outputs["Color"], colorize.inputs["Mask"])
+    else:
+        colorize.inputs["Mask"].default_value = (0, 0, 0, 1)
+    nt.links.new(colorize.outputs["Color"], bsdf.inputs["Base Color"])
+    if normal:
+        nt.links.new(normal_chain(nt, normal, 0, tiling), bsdf.inputs["Normal"])
+    if mode == "masked" and opacity:
+        op = tex_node(nt, opacity, 0, non_color=True, tiling=tiling)
+        nt.links.new(math(nt, "GREATER_THAN", op.outputs["Color"], 0.5), bsdf.inputs["Alpha"])
+        mat.surface_render_method = "DITHERED"
+    region_src = f"root/tip regions {root_tip}" if root_tip else f"mask {mask} (UV{mask_uv})"
+    built.append((m["name"], f"{mode}: base {base}, {region_src}, tiling {tiling}, normal {normal}, opacity {opacity}"))
+
+# ------------------------------------------------------------------ actions
+
+# Make every action self-contained: Blender leaves channels an action does not key at
+# whatever the previously played action set, so a clip that keys scale would leak
+# into every clip played after it. Each action gets constant rest-pose keys
+# (identity in pose space) for every bone channel it does not animate.
+REST = {"location": (0.0, 0.0, 0.0), "rotation_quaternion": (1.0, 0.0, 0.0, 0.0), "scale": (1.0, 1.0, 1.0)}
+filled = 0
+for a in bpy.data.actions:
+    bag = a.layers[0].strips[0].channelbags[0]
+    have = {(fc.data_path, fc.array_index) for fc in bag.fcurves}
+    lo, hi = a.frame_range
+    for pb in arm.pose.bones:
+        for prop, values in REST.items():
+            path = f'pose.bones["{pb.name}"].{prop}'
+            for idx, v in enumerate(values):
+                if (path, idx) in have:
+                    continue
+                fc = bag.fcurves.new(path, index=idx, group_name=pb.name)
+                fc.keyframe_points.add(2)
+                fc.keyframe_points.foreach_set("co", [lo, v, hi, v])
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "CONSTANT"
+                filled += 1
+print(f"FILLED {filled} rest channels across {len(bpy.data.actions)} actions")
+
+clips = {c["name"]: c for c in report["clips"]}
+# chaining metadata on every action (Object/Action custom properties, readable in the
+# Action editor's sidebar and by scripts): what kind of clip it is and how it is meant
+# to be combined with others
+for a in bpy.data.actions:
+    a.use_fake_user = True
+    a.use_frame_range = True
+    lo, hi = a.frame_range
+    a.frame_start, a.frame_end = lo, hi
+    is_layer = a.name.endswith(" [layer]")
+    c = clips.get(a.name[:-len(" [layer]")] if is_layer else a.name)
+    if c is None:
+        continue
+    base = c.get("additiveBase") or {}
+    if is_layer:
+        kind = "layer"
+        note = (f"NLA layer: put on a track above a full clip with blend mode Combine. Exact over its authored "
+                f"base ({base.get('sequence')}), approximate over other poses (Blender applies it in bone space).")
+    elif c.get("additive"):
+        kind = "additive (pre-combined)"
+        note = f"Additive clip shown on its authored base ({base.get('sequence')}); for other bases use the [layer] action" + (
+            "" if c.get("layer") else " (mesh-space additives have no layer form: Blender cannot compose them)")
+    else:
+        kind = "full"
+        note = "Complete pose every frame; chain directly (crossfade strips for transitions)"
+    a["ark_kind"] = kind
+    a["ark_note"] = note
+    if c.get("additive"):
+        a["ark_additive_space"] = "mesh-space" if base.get("kind") == "AAT_RotationOffsetMeshSpace" else "local-space"
+        a["ark_additive_base"] = f"{base.get('sequence')} ({base.get('type')}, frame {base.get('frame')})"
+    a["ark_seamless_loop"] = bool(c.get("seamlessLoop") or c.get("loops"))  # repeats without a pop; whether the game loops it is AnimBP logic, not in the clip
+    a["ark_root_travel_m"] = c.get("rootTravel", 0.0)
+    a["ark_root_motion"] = c.get("rootTravel", 0.0) > 0.25
+    a["ark_game_speed"] = c.get("rateScale", 1.0)
+    a["ark_game_frames"] = c.get("assetFrames", 0)
+    a["ark_codec"] = c.get("codec", "")
+    a.use_cyclic = a["ark_seamless_loop"] and kind != "layer"
+
+idle = next((a for a in bpy.data.actions if a.name.lower().endswith("-idle")), bpy.data.actions[0])
+arm.animation_data.action = idle
+if idle.slots:
+    arm.animation_data.action_slot = idle.slots[0]
+scene = bpy.context.scene
+scene.frame_start, scene.frame_end = int(idle.frame_start), int(idle.frame_end)
+scene.render.engine = "BLENDER_EEVEE"
+scene.view_settings.view_transform = "Standard"
+
+# default light rig: sun 1.5 + grey world 0.12 is the exposure at which the game's
+# own Dodo feather Brightness Factor reproduces the wiki reference renders
+from mathutils import Vector  # noqa: E402
+
+sun = bpy.data.objects.new("ARK Sun", bpy.data.lights.new("ARK Sun", "SUN"))
+sun.data.energy = 1.5
+sun.rotation_euler = (0.9, 0.0, 0.8)
+scene.collection.objects.link(sun)
+world = bpy.data.worlds.new("ARK World")
+world.use_nodes = True
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.12, 0.12, 0.12, 1)
+scene.world = world
+# frame the posed (Idle) dino from the front three-quarter, facing its head
+scene.frame_set(scene.frame_start)
+ev = dino.evaluated_get(bpy.context.evaluated_depsgraph_get())
+pts = [ev.matrix_world @ v.co for v in ev.to_mesh().vertices]
+ev.to_mesh_clear()
+lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+center, size = (lo + hi) / 2, (hi - lo).length
+head = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+fwd = (arm.matrix_world @ head.head - arm.matrix_world @ arm.pose.bones[0].head) if head else Vector((1, 0, 0))
+fwd.z = 0
+fwd.normalize()
+view = (fwd * 0.77 + Vector((-fwd.y, fwd.x, 0)) * 0.64).normalized()
+cam = bpy.data.objects.new("ARK Camera", bpy.data.cameras.new("ARK Camera"))
+cam.data.lens = 50
+cam.location = center + view * size * 1.8 + Vector((0, 0, size * 0.25))
+cam.rotation_euler = (center - cam.location).to_track_quat("-Z", "Y").to_euler()
+scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+scene.collection.objects.link(cam)
+scene.camera = cam
+
+out_blend = os.path.join(root, f"{name}.blend")
+bpy.ops.wm.save_as_mainfile(filepath=out_blend, relative_remap=True)
+for n, desc in built:
+    print(f"MATERIAL {n}: {desc}; gain {gains.get(n)}")
+print(f"BLEND {out_blend}: {len(bpy.data.actions)} actions, active {idle.name} ({scene.frame_start}-{scene.frame_end}), "
+      f"regions on {[i for i in range(6) if dino[f'ark_region_{i}_on']]}")

@@ -33,7 +33,7 @@ public static class Discovery
 
     public sealed record TextureInfo(string Name, string Path, string Role);
 
-    public sealed record MaterialInfo(string Name, string Path, string? Master, string BlendMode, List<TextureInfo> Textures);
+    public sealed record MaterialInfo(string Name, string Path, string? Master, string BlendMode, List<TextureInfo> Textures, Dictionary<string, float> Scalars);
 
     public sealed record Manifest(
         string Name,
@@ -148,7 +148,7 @@ public static class Discovery
         if (pkg == null)
         {
             warnings.Add($"material {Stem(path)}: package unreadable");
-            return new MaterialInfo(Stem(path), path, null, "opaque", []);
+            return new MaterialInfo(Stem(path), path, null, "opaque", [], []);
         }
         var imports = Imports(pkg);
         var master = imports.Where(i => i.Classes.Any(c => c.StartsWith("MaterialInstance") || c == "Material"))
@@ -161,7 +161,31 @@ public static class Discovery
         var blend = Regex.IsMatch(tag, "eye", RegexOptions.IgnoreCase) ? "eye"
                   : Regex.IsMatch(tag, "feather|fur|hair", RegexOptions.IgnoreCase) && textures.Any(t => t.Role == "opacity") ? "masked"
                   : "opaque";
-        return new MaterialInfo(Stem(path), path, master, blend, textures);
+        return new MaterialInfo(Stem(path), path, master, blend, textures, ReadScalarParameters(provider, path, pkg));
+    }
+
+    /// <summary>
+    /// Scalar parameter overrides of a material instance (e.g. "Base Color Pow"), read
+    /// from the raw export bytes: the property parse mislabels ScalarParameterValues and
+    /// drops the values. Each record is FMaterialParameterInfo {FName Name, uint8
+    /// Association, int32 Index} followed by the float value; global parameters carry
+    /// Association 2 and Index -1, which anchors the match.
+    /// </summary>
+    public static Dictionary<string, float> ReadScalarParameters(DefaultFileProvider provider, string path, IoPackage pkg)
+    {
+        var result = new Dictionary<string, float>();
+        var names = pkg.NameMap.Select(n => n.Name).ToArray();
+        var data = provider.Files[$"{path}.uasset"].Read();
+        for (var o = 0; o + 17 <= data.Length; o++)
+        {
+            if (data[o + 8] != 2 || BitConverter.ToInt32(data, o + 9) != -1 || BitConverter.ToInt32(data, o + 4) != 0) continue;
+            var ni = BitConverter.ToInt32(data, o);
+            if (ni < 0 || ni >= names.Length) continue;
+            var v = BitConverter.ToSingle(data, o + 13);
+            if (!float.IsFinite(v) || Math.Abs(v) > 1e6) continue;
+            result.TryAdd(names[ni], v);
+        }
+        return result;
     }
 
     /// <summary>Texture role from the ARK naming suffix.</summary>

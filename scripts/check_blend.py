@@ -1,0 +1,190 @@
+# Gates for an assembled dino blend.
+# blender -b <output/<name>/<name>.blend> --python check_blend.py -- <work_dir>
+#   actions : every action, assigned on its own, moves the rig between its first and middle frame,
+#             and switching actions leaks nothing (the start pose is identical after playing all)
+#   colours : recolouring one region changes pixels only where that region's mask is
+#             (render diff; the changed area of each region must not overlap another region's)
+#   textures: every image the materials use is found and loaded
+#   extent  : no clip poses the mesh beyond 3x its rest size (catches bad scale / doubled offsets)
+#   aim     : Aim-Up/Dwn/Lft/Rit move the head the named way relative to Aim-Center
+import os
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+work = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
+os.makedirs(work, exist_ok=True)
+scene = bpy.context.scene
+dino = next(o for o in scene.objects if "ark_dino" in o)
+arm = dino.find_armature()
+failures = []
+
+# ---- textures
+for img in bpy.data.images:
+    if img.source == "FILE" and (not img.has_data and not img.reload() and img.size[0] == 0):
+        failures.append(f"texture {img.name} not loaded ({img.filepath})")
+missing = [i.name for i in bpy.data.images if i.source == "FILE" and i.size[0] == 0]
+print(f"TEXTURES {len(bpy.data.images)} images, unloaded {missing}")
+failures += [f"texture {m} unloaded" for m in missing]
+
+# ---- actions
+original = (arm.animation_data.action, arm.animation_data.action_slot, scene.frame_current)
+
+
+def pose_now():
+    return np.array([list(pb.matrix.translation) + list(pb.matrix.to_quaternion()) + list(pb.matrix.to_scale())
+                     for pb in arm.pose.bones])
+
+
+scene.frame_set(original[2])
+pose_before = pose_now()
+static, moving, exploded = [], 0, []
+
+
+def posed_extent():
+    ev = dino.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    co = np.empty(len(me.vertices) * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", co)
+    ev.to_mesh_clear()
+    co = co.reshape(-1, 3)
+    return float(np.linalg.norm(co.max(axis=0) - co.min(axis=0)))
+
+
+rest_extent = float(np.linalg.norm(np.ptp(np.array([v.co for v in dino.data.vertices]), axis=0)))
+for a in bpy.data.actions:
+    arm.animation_data.action = a
+    if a.slots:
+        arm.animation_data.action_slot = a.slots[0]
+    lo, hi = int(a.frame_start), int(a.frame_end)
+    poses = []
+    for f in (lo, (lo + hi) // 2):
+        scene.frame_set(f)
+        poses.append(np.array([list(pb.matrix.translation) + list(pb.matrix.to_quaternion()) for pb in arm.pose.bones]))
+    # posed size: a clip that blows the mesh up (bad scale / doubled offsets) fails here
+    for f in (lo, (lo + hi) // 2, hi):
+        scene.frame_set(f)
+        ext = posed_extent()
+        if ext > 3 * rest_extent:
+            exploded.append(f"{a.name}@{f} x{ext / rest_extent:.1f}")
+            break
+    if np.abs(poses[0] - poses[1]).max() > 1e-4:
+        moving += 1
+    else:
+        static.append(a.name)
+print(f"ACTIONS {moving}/{len(bpy.data.actions)} move; static (single-pose or subtle clips): {static}")
+print(f"EXTENT rest {rest_extent:.2f} m; clips over 3x rest size: {exploded or 'none'}")
+failures += [f"clip explodes: {e}" for e in exploded]
+
+
+# ---- aim semantics: the aim offsets have known meanings, so check the head goes the
+# named way relative to Aim-Center (a structurally valid but wrongly composed clip,
+# e.g. mesh-space offsets applied as local-space, buries the head and fails here)
+def head_pos(action):
+    """Centroid of the posed head geometry (vertices weighted mostly to the head bone).
+    Unlike the head joint, it follows head turns as well as head shifts."""
+    arm.animation_data.action = action
+    if action.slots:
+        arm.animation_data.action_slot = action.slots[0]
+    scene.frame_set(int(action.frame_start))
+    hb = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+    vg = dino.vertex_groups.get(hb.name) if hb else None
+    if vg is None:
+        return arm.matrix_world @ hb.head if hb else None
+    idx = [v.index for v in dino.data.vertices if any(g.group == vg.index and g.weight > 0.5 for g in v.groups)]
+    ev = dino.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    p = sum((ev.matrix_world @ me.vertices[i].co for i in idx), Vector()) / max(1, len(idx))
+    ev.to_mesh_clear()
+    return p
+
+
+aims = {a.name.rsplit("-Aim-", 1)[1]: a for a in bpy.data.actions if "-Aim-" in a.name}
+if {"Center", "Up", "Dwn", "Lft", "Rit"} <= aims.keys():
+    c, up, dn, lf, rt = (head_pos(aims[k]) for k in ("Center", "Up", "Dwn", "Lft", "Rit"))
+    fwd = c - arm.matrix_world @ arm.pose.bones[0].head
+    fwd.z = 0
+    fwd.normalize()
+    side = Vector((-fwd.y, fwd.x, 0))
+    checks = {
+        "Up above Center": up.z > c.z + 0.01,
+        "Dwn below Center": dn.z < c.z - 0.01,
+        "Lft and Rit on opposite sides": (lf - c).dot(side) * (rt - c).dot(side) < 0,
+    }
+    print("AIM " + ", ".join(f"{k}: {'ok' if v else 'FAIL'}" for k, v in checks.items()))
+    failures += [f"aim semantics: {k} violated" for k, v in checks.items() if not v]
+else:
+    print("AIM no full aim set, skipped")
+
+arm.animation_data.action, arm.animation_data.action_slot = original[0], original[1]
+scene.frame_set(original[2])
+leak = float(np.abs(pose_now() - pose_before).max())
+print(f"SWITCH after playing every clip, {original[0].name} pose differs by {leak:.2e}")
+if leak > 1e-4:
+    failures.append(f"switching actions leaks channels (pose differs by {leak:.3g})")
+
+# ---- colours: one region at a time to a vivid colour vs all-grey baseline
+scene.render.engine = "BLENDER_EEVEE"
+scene.render.resolution_x = scene.render.resolution_y = 320
+cam = bpy.data.objects.new("GateCam", bpy.data.cameras.new("GateCam"))
+scene.collection.objects.link(cam)
+scene.camera = cam
+from mathutils import Vector  # noqa: E402
+
+deps = bpy.context.evaluated_depsgraph_get()
+ev = dino.evaluated_get(deps)
+pts = [ev.matrix_world @ v.co for v in ev.to_mesh().vertices]
+ev.to_mesh_clear()
+lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+c, size = (lo + hi) / 2, (hi - lo).length
+# front three-quarter view, facing the head (same convention as render_regions.py)
+head = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+fwd = (arm.matrix_world @ head.head - arm.matrix_world @ arm.pose.bones[0].head) if head else Vector((1, 0, 0))
+fwd.z = 0
+fwd.normalize()
+view = (fwd * 0.77 + Vector((-fwd.y, fwd.x, 0)) * 0.64).normalized()
+cam.location = c + view * size * 1.6 + Vector((0, 0, size * 0.25))
+cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def render(name):
+    path = os.path.join(work, f"{name}.png")
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(path)
+    px = np.array(img.pixels[:]).reshape(img.size[1], img.size[0], 4)[..., :3]
+    bpy.data.images.remove(img)
+    return px
+
+
+defined = [i for i in range(6) if dino[f"ark_region_{i}_on"] > 0]
+saved = {k: dino[k] for k in dino.keys() if k.startswith("ark_")}
+for i in range(6):
+    dino[f"ark_region_{i}_color"] = [0.5, 0.5, 0.5]
+dino.update_tag()
+base = render("gate_base")
+changed, strong = {}, {}
+for i in defined:
+    dino[f"ark_region_{i}_color"] = [0.0, 0.9, 0.0] if i % 2 else [0.9, 0.0, 0.9]
+    dino.update_tag()
+    diff = np.abs(render(f"gate_r{i}") - base).max(axis=2)
+    changed[i] = diff > 0.05
+    strong[i] = diff > 0.25  # soft blends (feather root -> tip) share weakly changed pixels by design
+    dino[f"ark_region_{i}_color"] = [0.5, 0.5, 0.5]
+for i in defined:
+    area = changed[i].mean()
+    if area == 0:
+        failures.append(f"region {i}: recolouring changed no pixels")
+    for j in defined:
+        if j > i:
+            both = (strong[i] & strong[j]).sum() / max(1, min(strong[i].sum(), strong[j].sum()))
+            if both > 0.25:
+                failures.append(f"regions {i} and {j} overlap on {both:.0%} of their changed pixels")
+print("COLOURS changed-area per region: " + ", ".join(f"R{i} {changed[i].mean():.1%}" for i in defined))
+for k, v in saved.items():
+    dino[k] = v
+
+print("GATE " + ("PASS" if not failures else "FAIL: " + "; ".join(failures)))

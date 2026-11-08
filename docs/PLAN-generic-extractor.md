@@ -38,6 +38,73 @@ must slot in through a `--mesh`/`--variant` override without redesign.
 - **Second packed map** (`Raptor_L`, `Dodo_Layered`): role unknown, likely AO/cavity/detail. Export and keep it; don't wire it until its role is known.
 - **Already generic and proven on Raptor + Dodo:** skeleton raw-scan + track remap, mesh, anims.
 
+## Phase 3 findings (verified against ark.wiki.gg ASA region images, Dodo + Raptor)
+
+- **Region order confirmed:** `_M` hues are R, G, B, C, Y, M = regions 0–5. Every defined region lands where the wiki's `PaintRegion<N>_ASA` shows it.
+- **MIC scalar parameters are readable from raw bytes** (record = FName, `02 FF FF FF FF`, float). Discovery stores them per material: `Base Color Pow`, `Brightness Factor`, `Tiling`, `ColorN` (the regions the instance uses), eye parameters, and more.
+- **Tint model:** `pow(base, Base Color Pow) × gain`, multiplied by the region colour, blended by mask weight.
+  - gain = the instance's `Brightness Factor` when present (Dodo feathers 5.15).
+  - otherwise normalised to the same level (mean 1.6 over the tinted area). This is an approximation.
+  - Exposure: sun 1.5 + world 0.12 reproduces the wiki renders at the game-given factor.
+- **Feathers:**
+  - Atlas sampled at UV0 × `Tiling` (0.5 = one feather per card).
+  - Region either projected from the body `_M` through UV2 (Dodo), or root → tip (Raptor: the instance names exactly a "tips" region plus one other). The root/tip mode is inferred from data and verified on the wiki.
+- **Actions** get constant rest keys for every channel they don't animate, otherwise channels leak between clips when switching actions.
+- **Static clips are single poses, blended at runtime by game logic (AnimBP), not motions:**
+  - Blink = one "eyes closed" pose (Raptor eyelids rotate 9–11° and shift ~2 cm; Dodo `l/r_upper/lowerEye` move 0.8–1.4 cm). The game fades it in and out on a timer.
+  - Aim-* = 9 directional head poses blended toward a look target.
+  - Pupil placement is material-driven (`DinoPupilOffsetU/V`, `Iris UV Radius`, `PupilScale` on the eye instances).
+- **Wiki R2 for the Raptor** shows a Tek raptor (region unused); only defined regions are compared.
+
+## Animation defect: broken additive clips (fixed 2026-11-08)
+
+**Symptom:** Raptor-Pounce-Attack, Raptor-Torpid-Eat and Raptor-Blink (and Dodo-Attack-Bite_Additive and Dodo-Torpid-Eat) rendered as giant, exploded meshes.
+
+**Root causes.** The broken clips were exactly those that are both additive and legacy-compressed.
+1. **Additive scale default.** CUE4Parse's legacy per-track reader filled a missing scale track with 1.0. Additive scale is a delta (UE: `base × (1 + delta)`), so "no change" is 0, and 1.0 doubled every bone's scale. Fixed in `AnimConverter.cs`: 0 for additive sequences, matching its own ACL path. Our resampler's fallback for channels with no keys likewise uses the additive identity, not the ref pose.
+2. **Additive base pose.** Each additive records its base (`RefPoseType` / `RefPoseSeq` / `RefFrameIndex`), e.g. Pounce-Attack → frame 0 of Pounce-Idle, Torpid-Eat → Raptor-Torpid, Attack → Raptor-Idle time-scaled. The extractor now decodes absolute clips first and rebuilds each additive as `base(t) ⊕ delta(t)` on every bone. A clip whose base is unavailable (Hurt-Big names itself) falls back to the ref pose with a warning.
+
+`FQuat` multiplication was verified to equal UE's Hamilton order (`delta × base`).
+
+**Guards** (both proven to fire with the scale fix reverted):
+- **Extractor plausibility check:** a bone scaled beyond ±25% or a bone length outside 0.5–2× rest (root and pelvis exempt) marks the clip `suspect` in the report and in a warning.
+- **`check_blend.py` extent gate:** fails if any clip poses the mesh beyond 3× its rest size.
+- **The report** records each clip's `codec` (acl/legacy) and `additiveBase`, so additive and legacy clips are visible.
+- **`render_clips.py`** writes `preview/clips.png`, a mid-frame contact sheet of every clip for visual review. Clips with large root motion (deaths, pounce leaps) leave the fixed frame by design.
+
+## Animation defect: mesh-space additives (fixed 2026-11-08)
+
+**Symptom:** Raptor-Call, all Aim-* poses and Eat-Additive (Raptor and Dodo) had a crumpled head and neck.
+
+**Root cause.** UE has two additive kinds and the code applied one method to both, without reading `AdditiveAnimType`:
+- `AAT_LocalSpaceBase` (Attack, Pounce-Attack, Torpid-Eat, Blink, Hurt-Big): the delta applies per bone in parent space. Correct.
+- `AAT_RotationOffsetMeshSpace` (Aim-*, Call, Eat-Additive): the delta rotation applies in mesh space. Base rotations are accumulated to mesh space (rotation only), `ms' = delta.R × ms`, then converted back to local; translation and scale still accumulate locally (`FAnimationRuntime::AccumulateMeshSpaceRotationAdditiveToLocalPose`). Applied as local-space, the offsets compound down the neck chain.
+
+Bone lengths and overall size stay intact under this bug, so the scale, length and size checks could not see it.
+
+**Fix and guards:**
+- `ComposeAdditive` handles each additive kind and each base-pose type explicitly. An unknown one throws, so metadata that changes how a clip is interpreted is never silently ignored again.
+- `ABPT_LocalAnimFrame` and self-referencing bases (Hurt-Big) use the ref pose with a warning, because the pre-additive source isn't shipped.
+- `check_blend.py` aim check: Aim-Up / Dwn / Lft / Rit must move the head geometry (centroid of head-weighted vertices, which follows turns as well as shifts) the named way relative to Aim-Center. It fails on the reverted build, but only on Dwn, so it's a narrow net. Explicit type handling is the primary guard.
+- **Process:** review `preview/clips.png` clip by clip against the clip names, not just for explosions. The crumple was visible in an earlier sheet and was missed.
+
+## Chaining support (added 2026-11-08)
+
+- **Two kinds of clip:**
+  - Full clips are complete poses and chain directly (crossfade strips for transitions).
+  - Additive clips are layers authored against a base. In the blend they appear pre-combined on that base.
+- **Layer actions** `<clip> [layer]` exist for local-space additives (from `anims/layers/<clip>.glb`; merged into `<name>_animated.glb`), for stacking on any full clip in the NLA with blend mode Combine.
+  - Blender's Combine computes `lower × upper` in bone space, while UE applies `delta × base` in parent space. The layer is therefore keyed relative to its authored base: exact over that base (verified: Pounce-Attack layer over Pounce-Idle frame 0 matches the pre-combined clip to 0.07 mm) and approximate over other poses (Attack over Move-Fwd looks right).
+  - Mesh-space additives (Aim-*, Call, Eat-Additive) have no layer form; re-baking them onto another base is deferred (item 3).
+- **Action metadata** (custom properties, also shown in the ARK panel): `ark_kind` (full / additive (pre-combined) / layer), `ark_additive_space`, `ark_additive_base`, `ark_seamless_loop` (repeats without a pop; whether the game loops a clip is AnimBP logic, not in the clip), `ark_root_motion` + `ark_root_travel_m`, `ark_game_speed` (RateScale), `ark_game_frames`, `ark_codec`, `ark_note`.
+
+## Clip timing (fixed 2026-11-08)
+
+- **Legacy clips' frame grid** was sized from the longest track, so key-reduced clips lost frames (Dodo-Torpid-Idle 17 of 101). The grid is now the asset's `NumFrames`, and `validate_anims.py` fails if keys ≠ asset frames.
+- **`RateScale`** (in-game playback speed, e.g. Dodo charge ×1.65) is baked into key times. The report keeps both `duration` (asset) and `playbackDuration`.
+- **Blends are built at 30 fps** (ARK's authoring rate), so frame numbers equal game frames.
+- **The `ark_colors` add-on (0.2.0)** sets the scene range to the active clip when actions are switched; toggle with "Timeline follows clip".
+
 ## Phase 1: discovery (C#, `discover` verb)
 
 1. **Resolve the input** `<Dino>` → `*/Dinos/<Dino>/<Dino>_Character_BP`. A full BP/mesh path is also accepted.
