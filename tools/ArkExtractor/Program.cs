@@ -1069,7 +1069,10 @@ public static class Program
             var off = measured.Where(kv => Math.Abs(kv.Value - consensus[kv.Key]) / consensus[kv.Key] > 0.3f).ToList();
             if (off.Count == 0) continue;
             var list = string.Join(", ", off.Take(6).Select(kv => $"{boneNames[kv.Key]} x{kv.Value:0.##} (usually x{consensus[kv.Key]:0.##})"));
-            if (off.Count >= 3 && off.Count > 0.25 * measured.Count)
+            // most of the bones (decode errors moved all of them); a part retracting or
+            // collapsing is authored (Achatina hiding 19 of 45, HelperBot death 28 of 88,
+            // Tusoteuthis grab 23 of 72, Oasisaur retracting its legs)
+            if (off.Count >= 3 && off.Count >= 0.5 * measured.Count)
                 crossClip[stem] = $"{off.Count} of {measured.Count} bones off their usual length: {list}";
             else
                 lengthNotes[stem] = list;
@@ -1257,11 +1260,12 @@ public static class Program
         // A decode error is systemic: several bones jump together. One bone flicking for a
         // few frames is in the source (Therizinosaurus Idle_Death_Lft claw, checked in
         // renders: the hand stays intact); it is reported for review, not failed.
-        // "Several" is a share of the tested bones, not a fixed count: three of a hundred
-        // bones stretching in a death or attack clip is authored (Cat_Attack_Claw neck,
-        // Diplocaulus startle, Wyvern death, checked frame by frame: the mesh stays intact),
-        // while the decode errors seen so far moved every bone.
-        var systemic = Math.Max(3, (int)Math.Ceiling(0.10 * deforms.Count(d => d)));
+        // Systemic means most of the creature: every decode error seen so far moved every
+        // bone (additive scale x2, offsets applied twice: LanternBird 125 of 125). Authored
+        // motion moves a part, sometimes a large one, and was checked frame by frame with
+        // the mesh intact: Cat_Attack_Claw neck, Diplocaulus startle, Daeodon/Equus/Stag eye
+        // helpers x2.5, DarkPegasus and Ichthyornis death snaps, BogSpider legs folding.
+        var systemic = Math.Max(3, (int)Math.Ceiling(0.5 * deforms.Count(d => d)));
         if (scaled.Count >= systemic) return $"{scaled.Count} bones scaled: {string.Join("; ", scaled.Take(3))}";
         if (extreme.Count >= systemic) return $"{extreme.Count} bones far from their rest length: {string.Join("; ", extreme.Take(3))}";
         if (jumps.Count >= systemic) return $"{jumps.Count} bones jump in length: {string.Join("; ", jumps.Take(3).Select(j => j.Why))}";

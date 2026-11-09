@@ -1,21 +1,26 @@
 {
  "results": {
   "Acrocanthosaurus": {
-   "exit": 1,
-   "seconds": 14,
-   "lastStep": "2/8 discover + extract Acrocanthosaurus",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Acro_AdrenalineSwelling_Additive: 10 bones scaled: bone HeadAdrenaline_M scaled to (1.5, 1.5, 1.5); bone Neck4Adrenaline_M scaled to (1.53, 1.53, 1.53); bone ChestAdrenaline_R scaled to (1.5, 1.5, 1.5)",
+   "exit": 0,
+   "seconds": 59,
+   "lastStep": "done: acrocanthosaurus",
+   "status": "pass",
    "review": [
     "Acro_Idle: bone ChestJiggle_M scaled to (1.03, 1.17, 1.25)",
     "Acro_ShieldStance-Idle: bone ChestJiggle_M scaled to (1.03, 1.17, 1.25)",
+    "Acro_AdrenalineSwelling_Additive: bone HeadAdrenaline_M scaled to (1.5, 1.5, 1.5); bone Neck4Adrenaline_M scaled to (1.53, 1.53, 1.53); bone ChestAdrenaline_R scaled to (1.5, 1.5, 1.5); bone ChestAdrenaline_L scaled to (1.5, 1.5, 1.5); bone Spine2Adrenaline_M scaled to (1.5, 1.5, 1.5); bone HipJiggle_R scaled to (1.5, 1.5, 1.5); bone RumpJiggle_R scaled to (1.5, 1.5, 1.5); bone RootAdrenaline_M scaled to (1.5, 1.5, 1.5); bone HipJiggle_L scaled to (1.5, 1.5, 1.5); bone RumpJiggle_L scaled to (1.5, 1.5, 1.5)",
     "Acro_Roar-Additive: bone ChestJiggle_M scaled to (1, 1, 1.3)",
-    "Acro_ShieldStance_Roar-Additive: bone ChestJiggle_M scaled to (1, 1, 1.3)"
+    "Acro_ShieldStance_Roar-Additive: bone ChestJiggle_M scaled to (1, 1, 1.3)",
+    "    ~/Code/arkModels/output/acrocanthosaurus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/acrocanthosaurus/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "reference: no ASA region images under Acrocanthosaurus",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 2: defined in the colour set but painted on no face by the region masks (1 masks); nothing to show, in the game either"
+   ]
   },
   "LanternPug": {
    "exit": 0,
@@ -255,12 +260,10 @@
    "notes": []
   },
   "DarkPegasus": {
-   "exit": 1,
-   "seconds": 10,
-   "lastStep": "2/8 discover + extract DarkPegasus",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT DarkPegasus_Torpid_Death_Fwd: 18 bones jump in length: bone l_thigh_muscle_02 length jumps x0.93 -> x1.77 between frames 0 and 1; bone c_neck_muscle_02 length jumps x0.51 -> x1.41 between frames 0 and 1; bone l_shoulder_muscle_01 length jumps x0.5 -> x1.6 between frames 0 and 1",
+   "exit": 0,
+   "seconds": 60,
+   "lastStep": "done: darkpegasus",
+   "status": "pass",
    "review": [
     "DarkPegasus_Fall_Loop: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
     "DarkPegasus_Fly_Attack_DarkWind: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_wrist_helper_01 scaled to (1.26, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
@@ -300,6 +303,7 @@
     "DarkPegasus_Jump_In: bone l_ankle_helper_02 scaled to (0.51, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
     "DarkPegasus_Jump_Out: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone r_wrist_helper_01 scaled to (1.28, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
     "DarkPegasus_Torpid_Death_Bak: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone l_clavicle_muscle_01 scaled to (0.85, 0.62, 0.85); bone r_shoulder_muscle_01 scaled to (0.82, 0.73, 0.82); bone r_ankle_helper_02 scaled to (0.5, 1, 1); bone l_eye length x0 of rest; bone r_eye length x0 of rest",
+    "DarkPegasus_Torpid_Death_Fwd: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone l_clavicle_muscle_01 scaled to (0.9, 0.75, 0.9); bone r_shoulder_muscle_01 scaled to (0.8, 0.7, 0.8); bone r_ankle_helper_02 scaled to (0.5, 1, 1); bone l_eye length x0 of rest; bone r_eye length x0 of rest; bone l_thigh_muscle_02 length jumps x0.93 -> x1.77 between frames 0 and 1; bone c_neck_muscle_02 length jumps x0.51 -> x1.41 between frames 0 and 1; bone l_shoulder_muscle_01 length jumps x0.5 -> x1.6 between frames 0 and 1; bone l_clavicle_muscle_01 length jumps x0.79 -> x1.39 between frames 0 and 1; bone r_shoulder_muscle_01 length jumps x0.82 -> x1.56 between frames 0 and 1; bone l_membrane_b_01 length jumps x0.63 -> x1.42 between frames 0 and 1; bone l_membrane_b_02 length jumps x0.66 -> x1.4 between frames 0 and 1; bone l_membrane_inner_01 length jumps x1.95 -> x1.52 between frames 0 and 1; bone l_membrane_a_01 length jumps x1.6 -> x2.6 between frames 0 and 1; bone r_membrane_e_01 length jumps x0.83 -> x1.32 between frames 0 and 1; bone r_membrane_b_02 length jumps x0.84 -> x1.33 between frames 0 and 1; bone r_membrane_inner_01 length jumps x1.36 -> x0.71 between frames 0 and 1; bone r_membrane_a_01 length jumps x0.84 -> x1.63 between frames 0 and 1; bone r_membrane_a_02 length jumps x0.98 -> x1.75 between frames 0 and 1; bone r_flank_01 length jumps x1.23 -> x0.77 between frames 0 and 1; bone l_flank_01 length jumps x0.55 -> x1.33 between frames 0 and 1; bone r_thigh_muscle_02 length jumps x0.99 -> x1.47 between frames 0 and 1; bone r_thigh_muscle_01 length jumps x1.36 -> x0.63 between frames 0 and 1",
     "DarkPegasus_Torpid_Death_Lft: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone l_clavicle_muscle_01 scaled to (1.08, 1.08, 1.26); bone r_shoulder_muscle_01 scaled to (0.76, 0.64, 0.76); bone r_ankle_helper_02 scaled to (0.5, 1, 1); bone l_eye length x0 of rest; bone r_eye length x0 of rest",
     "DarkPegasus_Torpid_Death_Rit: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_shoulder_muscle_01 scaled to (0.81, 0.71, 0.81); bone r_ankle_helper_02 scaled to (0.5, 1, 1); bone l_eye length x0 of rest; bone r_eye length x0 of rest; bone r_shoulder_muscle_01 length jumps x1.6 -> x1.19 between frames 0 and 1",
     "DarkPegasus_Torpid_Idle: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
@@ -307,9 +311,13 @@
     "DarkPegasus_Torpid_Out: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
     "DarkPegasus_Fly_Attack_Bite: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
     "DarkPegasus_Fly_AuraOfHate: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
-    "DarkPegasus_Fly_TerrorShield: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)"
+    "DarkPegasus_Fly_TerrorShield: bone l_ankle_helper_02 scaled to (0.5, 1, 1); bone l_wrist_helper_01 scaled to (1.27, 1, 1); bone r_ankle_helper_02 scaled to (0.5, 1, 1)",
+    "    ~/Code/arkModels/output/darkpegasus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/darkpegasus/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "reference: no ASA region images under DarkPegasus, Dark_Pegasus",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -505,13 +513,15 @@
   },
   "LanternBird": {
    "exit": 0,
-   "seconds": 164,
+   "seconds": 55,
    "lastStep": "done: lanternbird",
    "status": "pass",
    "review": [
     "    ~/Code/arkModels/output/lanternbird/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/lanternbird/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "reference: no ASA region images under LanternBird, Lantern_Bird"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -591,7 +601,7 @@
   },
   "FireLion": {
    "exit": 0,
-   "seconds": 38,
+   "seconds": 55,
    "lastStep": "done: firelion",
    "status": "pass",
    "review": [
@@ -1308,12 +1318,10 @@
    "notes": []
   },
   "BogSpider": {
-   "exit": 1,
-   "seconds": 17,
-   "lastStep": "2/8 discover + extract BogSpider",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT BogSpider_Sling_Takeoff_Air: 25 bones jump in length: bone r_leg_fore_1 length jumps x1.04 -> x0.63 between frames 17 and 18; bone r_leg_fore_20 length jumps x1.47 -> x0.91 between frames 17 and 18; bone r_leg_mid_1 length jumps x1.28 -> x0.65 between frames 17 and 18",
+   "exit": 0,
+   "seconds": 93,
+   "lastStep": "done: bogspider",
+   "status": "pass",
    "review": [
     "BogSpider_Airbreak: bone r_claw_fore scaled to (0.13, 1, 1); bone r_claw_mid scaled to (0.03, 1, 1); bone r_claw_back scaled to (0.03, 1, 1); bone l_claw_fore scaled to (-0.04, -1, -1); bone l_claw_mid scaled to (0.03, 1, 1); bone l_claw_back scaled to (0.03, 1, 1); bone l_leg_fore_19 length jumps x0.96 -> x1.36 between frames 5 and 6; bone l_leg_fore_20 length jumps x0.96 -> x1.46 between frames 5 and 6",
     "BogSpider_Air_Jump_Bwd: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1); bone r_claw_fore length jumps x1.99 -> x1.57 between frames 10 and 11; bone r_claw_mid length jumps x1.98 -> x1.56 between frames 10 and 11; bone r_claw_back length jumps x1.98 -> x1.56 between frames 10 and 11; bone l_claw_fore length jumps x1.89 -> x1.48 between frames 10 and 11; bone l_claw_back length jumps x1.4 -> x0.96 between frames 11 and 12",
@@ -1378,6 +1386,7 @@
     "BogSpider_Sling_Lft_Fast: bone r_claw_fore scaled to (0.03, 1, 1); bone r_claw_mid scaled to (0.03, 1, 1); bone r_claw_back scaled to (0.03, 1, 1); bone l_claw_fore scaled to (0.03, 1, 1); bone l_claw_mid scaled to (0.03, 1, 1); bone l_claw_back scaled to (0.03, 1, 1)",
     "BogSpider_Sling_Rit: bone r_claw_fore scaled to (0.03, 1, 1); bone r_claw_mid scaled to (0.03, 1, 1); bone r_claw_back scaled to (0.03, 1, 1); bone l_claw_fore scaled to (0.03, 1, 1); bone l_claw_mid scaled to (0.03, 1, 1); bone l_claw_back scaled to (0.03, 1, 1)",
     "BogSpider_Sling_Rit_Fast: bone r_claw_fore scaled to (0.03, 1, 1); bone r_claw_mid scaled to (0.03, 1, 1); bone r_claw_back scaled to (0.03, 1, 1); bone l_claw_fore scaled to (0.03, 1, 1); bone l_claw_mid scaled to (0.03, 1, 1); bone l_claw_back scaled to (0.03, 1, 1)",
+    "BogSpider_Sling_Takeoff_Air: bone r_claw_fore scaled to (0.13, 1, 1); bone r_claw_mid scaled to (0.03, 1, 1); bone r_claw_back scaled to (0.03, 1, 1); bone l_claw_fore scaled to (-0.04, -1, -1); bone l_claw_mid scaled to (0.03, 1, 1); bone l_claw_back scaled to (0.03, 1, 1); bone r_leg_fore_1 length jumps x1.04 -> x0.63 between frames 17 and 18; bone r_leg_fore_20 length jumps x1.47 -> x0.91 between frames 17 and 18; bone r_leg_mid_1 length jumps x1.28 -> x0.65 between frames 17 and 18; bone r_leg_mid_2 length jumps x1.19 -> x0.55 between frames 17 and 18; bone r_leg_mid_3 length jumps x0.66 -> x1.08 between frames 16 and 17; bone r_leg_mid_4 length jumps x0.52 -> x0.92 between frames 16 and 17; bone r_leg_mid_5 length jumps x0.76 -> x0.17 between frames 17 and 18; bone r_leg_mid_6 length jumps x0.63 -> x0.23 between frames 17 and 18; bone r_leg_mid_7 length jumps x0.38 -> x0.94 between frames 18 and 19; bone r_leg_mid_15 length jumps x0.72 -> x1.23 between frames 18 and 19; bone r_leg_mid_16 length jumps x0.88 -> x1.45 between frames 18 and 19; bone r_leg_mid_17 length jumps x0.9 -> x1.32 between frames 18 and 19; bone r_leg_back_11 length jumps x0.72 -> x1.17 between frames 18 and 19; bone l_leg_fore_5 length jumps x0.43 -> x0.88 between frames 18 and 19; bone l_leg_fore_6 length jumps x0.49 -> x1.01 between frames 18 and 19; bone l_leg_fore_7 length jumps x0.58 -> x1.07 between frames 18 and 19; bone l_leg_fore_15 length jumps x0.72 -> x1.19 between frames 18 and 19; bone l_leg_fore_16 length jumps x0.87 -> x1.46 between frames 18 and 19; bone l_leg_fore_17 length jumps x0.86 -> x1.26 between frames 18 and 19; bone l_leg_fore_19 length jumps x0.96 -> x1.36 between frames 5 and 6; bone l_leg_fore_20 length jumps x0.96 -> x1.46 between frames 5 and 6; bone l_leg_mid_1 length jumps x1.14 -> x0.71 between frames 17 and 18; bone l_leg_mid_2 length jumps x1 -> x0.57 between frames 17 and 18; bone l_leg_mid_3 length jumps x0.82 -> x0.42 between frames 17 and 18; bone l_leg_back_5 length jumps x0.93 -> x0.52 between frames 17 and 18",
     "BogSpider_Snare_Idle: bone tail_1 scaled to (1.31, 1.31, 1.31); bone tail_claw scaled to (0.73, 0.73, 0.73); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1)",
     "BogSpider_Snare_Idle_Wall: bone tail_1 scaled to (1.31, 1.31, 1.31); bone tail_claw scaled to (0.73, 0.73, 0.73)",
     "BogSpider_Snare_In: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1); bone r_claw_fore length jumps x2.64 -> x1.71 between frames 5 and 6; bone l_claw_fore length jumps x2.53 -> x1.63 between frames 27 and 28",
@@ -1455,9 +1464,13 @@
     "BogSpider_Turret_Aim_Up: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1)",
     "BogSpider_Turret_Aim_UpLft: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1)",
     "BogSpider_Turret_Aim_UpRit: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1)",
-    "BogSpider_Web_Pull_Ground: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1)"
+    "BogSpider_Web_Pull_Ground: bone r_claw_fore scaled to (0.56, 1, 1); bone r_claw_mid scaled to (0.56, 1, 1); bone r_claw_back scaled to (0.56, 1, 1); bone l_claw_fore scaled to (0.61, 1, 1); bone l_claw_mid scaled to (0.61, 1, 1); bone l_claw_back scaled to (0.61, 1, 1)",
+    "    ~/Code/arkModels/output/bogspider/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/bogspider/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "reference: no ASA region images under BogSpider, Bog_Spider",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -1662,24 +1675,32 @@
    "notes": []
   },
   "SpaceWhale": {
-   "exit": 1,
-   "seconds": 13,
-   "lastStep": "2/8 discover + extract SpaceWhale",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT SpaceWhale_Teleport_Out: 74 bones scaled: bone root scaled to (1.53, 1, 1); bone pelvis scaled to (1, 0.28, 0.41); bone spine_1 scaled to (1, 1, 0.65)",
+   "exit": 0,
+   "seconds": 59,
+   "lastStep": "done: spacewhale",
+   "status": "pass",
    "review": [
     "SpaceWhale_Attack_TailWip_Ctr: bone throat_bulge scaled to (1, 1, 1.3)",
     "SpaceWhale_Attack_TailWip_Lft: bone throat_bulge scaled to (1, 1, 1.28)",
     "SpaceWhale_Attack_TailWip_Rit: bone throat_bulge scaled to (1, 1, 1.34)",
     "SpaceWhale_Roar: bone throat_bulge scaled to (1, 1, 1.26)",
+    "SpaceWhale_Teleport_Out: bone root scaled to (1.53, 1, 1); bone pelvis scaled to (1, 0.28, 0.41); bone spine_1 scaled to (1, 1, 0.65); bone spine_6 scaled to (1, 1.05, 1.76); bone neck scaled to (1, 1, 0.65); bone head scaled to (0.57, 1.06, 1); bone jaw scaled to (0.74, 0.9, 0.87); bone throat_bulge scaled to (2.36, 2.94, 1.63); bone tongue_1 scaled to (2.36, 3.49, 1.44); bone tongue_2 scaled to (1, 1, 1.75); bone tongue_4 scaled to (1, 1, 1.31); bone r_gill_upper_a_1 scaled to (1, 3.32, 2.19); bone r_gill_upper_b_1 scaled to (1, 3.32, 2.19); bone l_gill_uppel_a_1 scaled to (1, 3.32, 2.19); bone l_gill_uppel_b_1 scaled to (1, 3.32, 2.19); bone r_collar scaled to (1, 3.79, 2.19); bone r_gill_upper_c_1 scaled to (1, 3.79, 2.19); bone r_gill_upper_d_1 scaled to (1, 3.79, 2.19); bone r_gill_lower_b_1 scaled to (1, 3.79, 2.19); bone r_gill_lower_a_1 scaled to (1, 3.79, 2.19); bone r_side_fin_a_1 scaled to (1, 3.79, 2.19); bone l_collar scaled to (1, 3.79, 2.19); bone l_side_fin_a_1 scaled to (1, 3.79, 2.19); bone l_gill_uppel_c_1 scaled to (1, 3.79, 2.19); bone l_gill_uppel_d_1 scaled to (1, 3.79, 2.19); bone l_gill_lowel_a_1 scaled to (1, 3.79, 2.19); bone l_gill_lowel_b_1 scaled to (1, 3.79, 2.19); bone r_gill_lower_c_1 scaled to (1, 3.39, 2.42); bone r_side_fin_b_1 scaled to (1, 3.39, 2.42); bone l_side_fin_b_1 scaled to (1, 3.39, 2.42); bone l_gill_lowel_c_1 scaled to (1, 3.39, 2.42); bone r_side_fin_c_1 scaled to (1, 3.39, 2.42); bone stomach_bulge scaled to (1, 3.39, 2.42); bone l_side_fin_c_1 scaled to (1, 3.39, 2.42); bone r_side_fin_d_1 scaled to (1, 3.39, 2.42); bone l_side_fin_d_1 scaled to (1, 3.39, 2.42); bone r_side_fin_e_1 scaled to (1, 3.39, 2.42); bone l_side_fin_e_1 scaled to (1, 3.39, 2.42); bone r_side_fin_f_1 scaled to (1, 3.39, 2.42); bone l_side_fin_f_1 scaled to (1, 3.39, 2.42); bone r_side_fin_g_1 scaled to (1, 3.62, 2.42); bone tail_1 scaled to (1, 1.7, 1); bone tail_3 scaled to (1, 1.16, 1.42); bone r_side_fin_t_1 scaled to (1, 1.98, 1.71); bone l_side_fin_t_1 scaled to (1, 1.98, 1.71); bone r_side_fin_s_1 scaled to (1, 1.98, 1.71); bone l_side_fin_s_1 scaled to (1, 1.98, 1.71); bone r_side_fin_r_1 scaled to (1, 1.98, 1.71); bone l_side_fin_r_1 scaled to (1, 1.98, 1.71); bone r_side_fin_q_1 scaled to (1, 1.98, 1.71); bone l_side_fin_q_1 scaled to (1, 1.98, 1.71); bone r_side_fin_p_1 scaled to (1, 1.98, 1.71); bone l_side_fin_p_1 scaled to (1, 1.98, 1.71); bone r_side_fin_o_1 scaled to (1, 1.98, 1.71); bone l_side_fin_o_1 scaled to (1, 1.98, 1.71); bone r_side_fin_n_1 scaled to (1, 1.98, 1.71); bone l_side_fin_n_1 scaled to (1, 1.98, 1.71); bone r_side_fin_m_1 scaled to (1, 1.98, 1.71); bone l_side_fin_m_1 scaled to (1, 1.98, 1.71); bone r_side_fin_l_1 scaled to (1, 1.98, 1.71); bone l_side_fin_l_1 scaled to (1, 1.98, 1.71); bone r_side_fin_k_1 scaled to (1, 1.98, 1.71); bone l_side_fin_k_1 scaled to (1, 1.98, 1.71); bone r_side_fin_j_1 scaled to (1, 1.98, 1.71); bone l_side_fin_j_1 scaled to (1, 1.98, 1.71); bone r_side_fin_i_1 scaled to (1, 2.3, 2.42); bone l_side_fin_i_1 scaled to (1, 2.3, 2.42); bone r_side_fin_h_1 scaled to (1, 2.12, 2.42); bone r_tail_fin_1 scaled to (2.42, 4.37, 2.5); bone r_tail_fin_2 scaled to (0.41, 0.49, 0.97); bone l_tail_fin_1 scaled to (2.42, 4.37, 2.5); bone l_tail_fin_2 scaled to (0.41, 0.49, 0.97); bone l_side_fin_h_1 scaled to (1, 2.12, 2.42); bone l_side_fin_g_1 scaled to (1, 3.62, 2.42); bone spine_1 length jumps x2.36 -> x0.63 between frames 0 and 1; bone spine_2 length jumps x1.81 -> x0.69 between frames 0 and 1; bone spine_3 length jumps x1.9 -> x0.68 between frames 0 and 1; bone spine_4 length jumps x1.96 -> x0.68 between frames 0 and 1; bone spine_5 length jumps x2.83 -> x0.69 between frames 0 and 1; bone spine_6 length jumps x1.8 -> x0.69 between frames 0 and 1; bone neck length jumps x2.67 -> x0.49 between frames 0 and 1; bone head length jumps x2.97 -> x0.49 between frames 0 and 1; bone throat_bulge length jumps x1.51 -> x2.49 between frames 0 and 1; bone tongue_1 length jumps x1.75 -> x3.47 between frames 0 and 1; bone stomach_bulge length jumps x2.19 -> x1.59 between frames 0 and 1; bone tail_1 length jumps x2.17 -> x0.54 between frames 0 and 1; bone tail_2 length jumps x2.02 -> x0.64 between frames 0 and 1; bone tail_3 length jumps x1.56 -> x0.64 between frames 0 and 1; bone tail_4 length jumps x1.74 -> x0.65 between frames 0 and 1; bone tail_5 length jumps x1.58 -> x0.65 between frames 0 and 1; bone tail_6 length jumps x1.69 -> x0.66 between frames 0 and 1; bone tail_7 length jumps x1.54 -> x0.65 between frames 0 and 1; bone tail_8 length jumps x1.63 -> x0.64 between frames 0 and 1; bone tail_9 length jumps x1.54 -> x0.65 between frames 0 and 1; bone tail_10 length jumps x1.64 -> x0.65 between frames 0 and 1; bone tail_11 length jumps x1.54 -> x0.65 between frames 0 and 1; bone tail_12 length jumps x1.61 -> x0.65 between frames 0 and 1; bone tail_13 length jumps x1.53 -> x0.64 between frames 0 and 1; bone tail_14 length jumps x1.66 -> x0.61 between frames 0 and 1; bone tail_15 length jumps x1.69 -> x0.55 between frames 0 and 1; bone r_tail_fin_2 length jumps x1.02 -> x2.28 between frames 0 and 1; bone r_tail_fin_3 length jumps x2.21 -> x0.65 between frames 0 and 1; bone l_tail_fin_2 length jumps x1.01 -> x1.97 between frames 0 and 1; bone l_tail_fin_3 length jumps x2.27 -> x0.66 between frames 0 and 1",
     "SpaceWhale_Torpid_Idle: bone throat_bulge scaled to (1, 1, 1.27)",
     "SpaceWhale_Attack_Bite_Additive: bone throat_bulge scaled to (1, 1, 1.25)",
-    "SpaceWhale_Blowhole: bone spine_4 scaled to (1, 1.26, 1)"
+    "SpaceWhale_Blowhole: bone spine_4 scaled to (1, 1.26, 1)",
+    "SpaceWhale_Teleport_In: bone pelvis scaled to (1, 0.74, 1.42); bone head scaled to (0.57, 1, 1); bone jaw scaled to (0.95, 0.86, 0.64); bone throat_bulge scaled to (1.34, 1.35, 1); bone tongue_1 scaled to (1.34, 1.55, 1); bone r_gill_upper_a_1 scaled to (1, 1.33, 0.64); bone r_gill_upper_b_1 scaled to (1, 1.33, 0.64); bone l_gill_uppel_a_1 scaled to (1, 1.33, 0.64); bone l_gill_uppel_b_1 scaled to (1, 1.33, 0.64); bone r_collar scaled to (1, 1.33, 0.64); bone r_gill_upper_c_1 scaled to (1, 1.33, 0.64); bone r_gill_upper_d_1 scaled to (1, 1.33, 0.64); bone r_gill_lower_b_1 scaled to (1, 1.33, 0.64); bone r_gill_lower_a_1 scaled to (1, 1.33, 0.64); bone r_side_fin_a_1 scaled to (1, 1.33, 0.64); bone l_collar scaled to (1, 1.33, 0.64); bone l_side_fin_a_1 scaled to (1, 1.33, 0.64); bone l_gill_uppel_c_1 scaled to (1, 1.33, 0.64); bone l_gill_uppel_d_1 scaled to (1, 1.33, 0.64); bone l_gill_lowel_a_1 scaled to (1, 1.33, 0.64); bone l_gill_lowel_b_1 scaled to (1, 1.33, 0.64); bone r_gill_lower_c_1 scaled to (1, 1.35, 0.71); bone r_side_fin_b_1 scaled to (1, 1.35, 0.71); bone l_side_fin_b_1 scaled to (1, 1.35, 0.71); bone l_gill_lowel_c_1 scaled to (1, 1.35, 0.71); bone r_side_fin_c_1 scaled to (1, 1.35, 0.71); bone stomach_bulge scaled to (1, 1.35, 0.71); bone l_side_fin_c_1 scaled to (1, 1.35, 0.71); bone r_side_fin_d_1 scaled to (1, 1.35, 0.71); bone l_side_fin_d_1 scaled to (1, 1.35, 0.71); bone r_side_fin_e_1 scaled to (1, 1.35, 0.71); bone l_side_fin_e_1 scaled to (1, 1.35, 0.71); bone r_side_fin_f_1 scaled to (1, 1.35, 0.71); bone l_side_fin_f_1 scaled to (1, 1.35, 0.71); bone r_side_fin_g_1 scaled to (1, 1.35, 0.71); bone tail_1 scaled to (1, 1.55, 1); bone r_side_fin_t_1 scaled to (1, 1.48, 0.71); bone l_side_fin_t_1 scaled to (1, 1.48, 0.71); bone r_side_fin_s_1 scaled to (1, 1.48, 0.71); bone l_side_fin_s_1 scaled to (1, 1.48, 0.71); bone r_side_fin_r_1 scaled to (1, 1.48, 0.71); bone l_side_fin_r_1 scaled to (1, 1.48, 0.71); bone r_side_fin_q_1 scaled to (1, 1.48, 0.71); bone l_side_fin_q_1 scaled to (1, 1.48, 0.71); bone r_side_fin_p_1 scaled to (1, 1.48, 0.71); bone l_side_fin_p_1 scaled to (1, 1.48, 0.71); bone r_side_fin_o_1 scaled to (1, 1.48, 0.71); bone l_side_fin_o_1 scaled to (1, 1.48, 0.71); bone r_side_fin_n_1 scaled to (1, 1.48, 0.71); bone l_side_fin_n_1 scaled to (1, 1.48, 0.71); bone r_side_fin_m_1 scaled to (1, 1.48, 0.71); bone l_side_fin_m_1 scaled to (1, 1.48, 0.71); bone r_side_fin_l_1 scaled to (1, 1.48, 0.71); bone l_side_fin_l_1 scaled to (1, 1.48, 0.71); bone r_side_fin_k_1 scaled to (1, 1.48, 0.71); bone l_side_fin_k_1 scaled to (1, 1.48, 0.71); bone r_side_fin_j_1 scaled to (1, 1.48, 0.71); bone l_side_fin_j_1 scaled to (1, 1.48, 0.71); bone r_side_fin_i_1 scaled to (1, 1.4, 0.71); bone l_side_fin_i_1 scaled to (1, 1.4, 0.71); bone r_side_fin_h_1 scaled to (1, 1.44, 0.71); bone r_tail_fin_1 scaled to (0.71, 2.07, 0.71); bone r_tail_fin_2 scaled to (1.42, 0.7, 1); bone l_tail_fin_1 scaled to (0.71, 2.07, 0.71); bone l_tail_fin_2 scaled to (1.42, 0.7, 1); bone l_side_fin_h_1 scaled to (1, 1.44, 0.71); bone l_side_fin_g_1 scaled to (1, 1.35, 0.71); bone head length x4.79 of rest; bone spine_1 length jumps x0.77 -> x1.85 between frames 9 and 10; bone spine_2 length jumps x0.64 -> x1.27 between frames 9 and 10; bone spine_3 length jumps x0.64 -> x1.54 between frames 9 and 10; bone spine_4 length jumps x0.63 -> x2.78 between frames 9 and 10; bone spine_5 length jumps x0.66 -> x3.23 between frames 9 and 10; bone spine_6 length jumps x0.64 -> x2.29 between frames 9 and 10; bone neck length jumps x0.53 -> x3.9 between frames 9 and 10; bone head length jumps x0.52 -> x4.79 between frames 9 and 10; bone throat_bulge length jumps x1.34 -> x2.58 between frames 8 and 9; bone tongue_1 length jumps x1 -> x1.55 between frames 7 and 8; bone tongue_2 length jumps x1 -> x0.3 between frames 7 and 8; bone r_collar length jumps x1.08 -> x1.98 between frames 8 and 9; bone l_collar length jumps x1.08 -> x1.97 between frames 8 and 9; bone stomach_bulge length jumps x1.79 -> x1.36 between frames 7 and 8; bone tail_1 length jumps x0.47 -> x1.4 between frames 9 and 10; bone tail_2 length jumps x0.59 -> x1.53 between frames 9 and 10; bone tail_3 length jumps x0.64 -> x1.67 between frames 9 and 10; bone tail_4 length jumps x0.81 -> x2.13 between frames 9 and 10; bone tail_5 length jumps x0.92 -> x1.82 between frames 9 and 10; bone tail_6 length jumps x0.97 -> x1.99 between frames 9 and 10; bone tail_7 length jumps x0.97 -> x1.81 between frames 9 and 10; bone tail_8 length jumps x0.94 -> x1.99 between frames 9 and 10; bone tail_9 length jumps x0.94 -> x1.83 between frames 9 and 10; bone tail_10 length jumps x0.95 -> x2 between frames 9 and 10; bone tail_11 length jumps x0.97 -> x1.82 between frames 9 and 10; bone tail_12 length jumps x0.97 -> x1.99 between frames 9 and 10; bone tail_13 length jumps x0.95 -> x1.82 between frames 9 and 10; bone tail_14 length jumps x0.87 -> x2.03 between frames 9 and 10; bone r_tail_fin_1 length jumps x1.24 -> x1.84 between frames 8 and 9; bone r_tail_fin_2 length jumps x1 -> x1.58 between frames 7 and 8; bone r_tail_fin_3 length jumps x0.87 -> x1.39 between frames 9 and 10; bone l_tail_fin_1 length jumps x1.26 -> x1.95 between frames 8 and 9; bone l_tail_fin_2 length jumps x1 -> x1.53 between frames 7 and 8; bone l_tail_fin_3 length jumps x0.71 -> x1.21 between frames 9 and 10",
+    "    ~/Code/arkModels/output/spacewhale/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/spacewhale/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
-   "warnings": [],
-   "notes": []
+   "skipped": [
+    "reference: no ASA region images under SpaceWhale, Space_Whale",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": [
+    "no plain Idle clip; opening on SpaceWhale_Aim_Cntr"
+   ],
+   "notes": [
+    "region 2: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
+   ]
   },
   "Rare_Lunar_Salmon": {
    "exit": 0,
@@ -1698,16 +1719,70 @@
    ]
   },
   "VRDaeodon": {
-   "exit": 1,
-   "seconds": 10,
-   "lastStep": "2/8 discover + extract VRDaeodon",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Daeodon-Charge-Fwd: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39)",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 54,
+   "lastStep": "done: vrdaeodon",
+   "status": "pass",
+   "review": [
+    "Daeodon-Charge-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Charge-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Charge-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Cuddle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Jump-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Jump-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Jump-Out: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Swim-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Swim-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Swim-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Out-Tamed: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Out-Wild: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Center: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Dwn: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Dwn-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Dwn-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Up: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Up-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Up-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Attack-Bite: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Blink: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Heal-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Hurt-Big-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Poop: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Startled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "    ~/Code/arkModels/output/vrdaeodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/vrdaeodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under VRDaeodon, VR"
+   ],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 4: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
+   ]
   },
   "RaceSnow_Saber": {
    "exit": 0,
@@ -2000,12 +2075,10 @@
    "notes": []
   },
   "Summoner": {
-   "exit": 1,
-   "seconds": 9,
-   "lastStep": "2/8 discover + extract Summoner",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT CSummoner-Summon4: 12 bones jump in length: bone R_topPetalB3 length jumps x1.39 -> x1.86 between frames 45 and 46; bone C_topPetalB3 length jumps x1.38 -> x1.88 between frames 45 and 46; bone L_topPetalB3 length jumps x1.38 -> x1.9 between frames 45 and 46",
+   "exit": 0,
+   "seconds": 45,
+   "lastStep": "done: summoner",
+   "status": "pass",
    "review": [
     "CSummoner-Falling: bone tentacleF1 length x0 of rest",
     "CSummoner-Fly-Bwd: bone eyeF_bottomLid length x0 of rest; bone eyeA_bottomLid length x0 of rest; bone eyeB_bottomLid length x0 of rest; bone eyeC_bottomLid length x0 of rest; bone eyeD_bottomLid length x0 of rest; bone eyeE_bottomLid length x0 of rest",
@@ -2014,12 +2087,20 @@
     "CSummoner-Idle1: bone eyeF_bottomLid length x0 of rest; bone eyeA_bottomLid length x0 of rest; bone eyeB_bottomLid length x0 of rest; bone eyeC_bottomLid length x0 of rest; bone eyeD_bottomLid length x0 of rest; bone eyeE_bottomLid length x0 of rest",
     "CSummoner-Idle2: bone eyeF_bottomLid length x0 of rest; bone eyeA_bottomLid length x0 of rest; bone eyeB_bottomLid length x0 of rest; bone eyeC_bottomLid length x0 of rest; bone eyeD_bottomLid length x0 of rest; bone eyeE_bottomLid length x0 of rest",
     "CSummoner-Startle1: bone tentacleF1 length x0 of rest; bone tentacleD6 length jumps x1.16 -> x0.71 between frames 46 and 47; bone tentacleD7 length jumps x1.21 -> x0.66 between frames 46 and 47; bone tentacleF6 length jumps x1.63 -> x1.13 between frames 46 and 47; bone tentacleF7 length jumps x1.66 -> x1.18 between frames 46 and 47; bone tentacleE6 length jumps x1.63 -> x1.12 between frames 46 and 47; bone tentacleE7 length jumps x1.66 -> x1.18 between frames 46 and 47",
+    "CSummoner-Summon4: bone R_topPetalB3 length jumps x1.39 -> x1.86 between frames 45 and 46; bone C_topPetalB3 length jumps x1.38 -> x1.88 between frames 45 and 46; bone L_topPetalB3 length jumps x1.38 -> x1.9 between frames 45 and 46; bone L_bottomPetalB3 length jumps x1.47 -> x2.03 between frames 45 and 46; bone C_bottomPetalB3 length jumps x1.47 -> x2.01 between frames 45 and 46; bone R_bottomPetalB3 length jumps x1.47 -> x1.99 between frames 45 and 46; bone C_topPetalC1 length jumps x1 -> x1.5 between frames 49 and 50; bone R_topPetalC1 length jumps x1 -> x1.5 between frames 49 and 50; bone R_bottomPetalC1 length jumps x1 -> x1.5 between frames 49 and 50; bone C_bottomPetalC1 length jumps x1 -> x1.5 between frames 49 and 50; bone L_bottomPetalC1 length jumps x1 -> x1.5 between frames 49 and 50; bone L_topPetalC1 length jumps x1 -> x1.5 between frames 49 and 50",
+    "CSummoner-Hurt: bone tentacleA6 length jumps x0.65 -> x1.09 between frames 7 and 8; bone tentacleB4 length jumps x0.7 -> x1.1 between frames 4 and 5; bone tentacleB6 length jumps x0.82 -> x1.36 between frames 5 and 6; bone tentacleB7 length jumps x0.66 -> x1.33 between frames 5 and 6; bone tentacleC6 length jumps x1.07 -> x1.51 between frames 6 and 7; bone tentacleC7 length jumps x1.02 -> x1.45 between frames 6 and 7; bone tentacleD7 length jumps x1.45 -> x0.9 between frames 6 and 7; bone tentacleF2 length jumps x1.04 -> x0.57 between frames 1 and 2; bone tentacleF3 length jumps x1.05 -> x0.46 between frames 2 and 3; bone tentacleF4 length jumps x1.05 -> x0.58 between frames 3 and 4; bone tentacleF6 length jumps x0.68 -> x1.34 between frames 6 and 7; bone tentacleF7 length jumps x0.55 -> x1.31 between frames 6 and 7; bone tentacleE2 length jumps x1.04 -> x0.41 between frames 3 and 4; bone tentacleE3 length jumps x1.05 -> x0.57 between frames 4 and 5",
     "CSummoner-Petal-Alert-Additive: bone tentacleF1 length x0 of rest; bone tentacleD6 length jumps x1.16 -> x0.71 between frames 0 and 1; bone tentacleD7 length jumps x1.21 -> x0.66 between frames 0 and 1; bone tentacleF6 length jumps x1.63 -> x1.13 between frames 0 and 1; bone tentacleF7 length jumps x1.66 -> x1.18 between frames 0 and 1; bone tentacleE6 length jumps x1.63 -> x1.13 between frames 0 and 1; bone tentacleE7 length jumps x1.66 -> x1.18 between frames 0 and 1",
-    "CSummoner-Petal-InActive-Additive: bone tentacleF1 length x0 of rest"
+    "CSummoner-Petal-InActive-Additive: bone tentacleF1 length x0 of rest",
+    "    ~/Code/arkModels/output/summoner/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/summoner/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "reference: no ASA region images under Summoner",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 2: painted on 2.0% of the masked faces, none of them visible from 6 views (inside, covered or tiny)"
+   ]
   },
   "VRYutyrannus": {
    "exit": 0,
@@ -2232,24 +2313,25 @@
    "notes": []
   },
   "Oasisaur": {
-   "exit": 1,
-   "seconds": 13,
-   "lastStep": "2/8 discover + extract Oasisaur",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Oasisaur_Fly_Death_Idle: 4 of 13 bones off their usual length: l_front_retract x0.48 (usually x1), l_back_retract x0.47 (usually x1), r_back_retract x0.47 (usually x1), r_front_retract x0.48 (usually x1)",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 69,
+   "lastStep": "done: oasisaur",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/oasisaur/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/oasisaur/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Oasisaur",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
    "notes": []
   },
   "HelperBot": {
-   "exit": 1,
-   "seconds": 9,
-   "lastStep": "2/8 discover + extract HelperBot",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT HelperBot_Idle_Death_Bak: 28 of 88 bones off their usual length: l_hip x0.2 (usually x1), l_ankle x0.5 (usually x1), l_lowerleg_01 x0.55 (usually x1), l_lowerleg_02 x0.04 (usually x1), l_lowerleg_03 x0.66 (usually x1), c_spine_01 x0.41 (usually x1)",
+   "exit": 0,
+   "seconds": 41,
+   "lastStep": "done: helperbot",
+   "status": "pass",
    "review": [
     "HelperBot_Charge_Fwd: bone l_chimney_03 scaled to (1.03, 0.57, 0.57); bone r_chimney_03 scaled to (1.03, 0.57, 0.57); bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone l_chimney_02 length x0.01 of rest; bone r_chimney_02 length x0.01 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest",
     "HelperBot_Charge_Lft: bone l_chimney_03 scaled to (1.03, 0.57, 0.57); bone r_chimney_03 scaled to (1.03, 0.57, 0.57); bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone l_chimney_02 length x0.01 of rest; bone r_chimney_02 length x0.01 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest",
@@ -2307,9 +2389,13 @@
     "HelperBot_Interface_Point_Aim_Up_Lft: bone l_chimney_03 scaled to (1.03, 0.57, 0.57); bone r_chimney_03 scaled to (1.03, 0.57, 0.57); bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone l_chimney_02 length x0.01 of rest; bone r_chimney_02 length x0.01 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest",
     "HelperBot_Interface_Point_Aim_Up_Rit: bone l_chimney_03 scaled to (1.03, 0.57, 0.57); bone r_chimney_03 scaled to (1.03, 0.57, 0.57); bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone l_chimney_02 length x0.01 of rest; bone r_chimney_02 length x0.01 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest",
     "HelperBot_Jitter_Additive: bone l_chimney_03 scaled to (1.03, 0.57, 0.57); bone r_chimney_03 scaled to (1.03, 0.57, 0.57); bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone l_chimney_02 length x0.01 of rest; bone r_chimney_02 length x0.01 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest",
-    "HelperBot_Repair_Pose: bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest"
+    "HelperBot_Repair_Pose: bone l_antenna_02 length x0.01 of rest; bone l_antenna_03 length x0 of rest; bone r_antenna_02 length x0.01 of rest; bone r_antenna_03 length x0 of rest",
+    "    ~/Code/arkModels/output/helperbot/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/helperbot/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "reference: no ASA region images under HelperBot, Helper_Bot",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -2420,11 +2506,11 @@
   },
   "Palaeoctopus": {
    "exit": 1,
-   "seconds": 18,
+   "seconds": 19,
    "lastStep": "2/8 discover + extract Palaeoctopus",
    "status": "fail",
    "failure": "suspect clips (see above)",
-   "error": "SUSPECT Palaeoctopus_Swim_Dwn: 14 bones scaled: bone l_arm_b_base scaled to (1, 1.25, 1.25); bone l_arm_b_06 scaled to (1, 0.74, 0.74); bone l_arm_c_base scaled to (1, 1.3, 1.3)",
+   "error": "SUSPECT Palaeoctopus_Camo_Loop_01: 66 of 120 bones off their usual length: l_arm_a_01 x0.5 (usually x0.71), l_arm_a_02 x0.5 (usually x0.72), l_arm_a_03 x0.49 (usually x0.72), l_arm_a_05 x0.5 (usually x0.71), l_arm_a_07 x0.63 (usually x1), l_arm_a_08 x0.63 (usually x1)",
    "review": [
     "Palaeoctopus_Attack_AOE: bone l_arm_a_base scaled to (1, 1.25, 1.25); bone c_siphon_01 scaled to (1, 0.86, 1.3); bone c_siphon_02 scaled to (1, 0.86, 1.3); bone c_body_bottom scaled to (1, 1.19, 1.29); bone l_cheek scaled to (0.7, 0.7, 0.7); bone r_cheek scaled to (0.7, 0.7, 0.7)",
     "Palaeoctopus_Camo_In_01: bone l_arm_a_base scaled to (1, 1.26, 1.26); bone l_arm_b_base scaled to (1, 1.26, 1.26); bone l_arm_c_base scaled to (1, 1.26, 1.26); bone l_arm_d_base scaled to (1, 1.26, 1.26); bone r_arm_a_base scaled to (1, 1.26, 1.26); bone r_arm_b_base scaled to (1, 1.26, 1.26); bone r_arm_c_base scaled to (1, 1.25, 1.25); bone r_arm_c_06 scaled to (1, 0.75, 0.75); bone r_arm_d_base scaled to (1, 1.26, 1.26)",
@@ -2448,6 +2534,7 @@
     "Palaeoctopus_Swim_Charge_Rit: bone c_siphon_01 scaled to (1.7, 1.2, 1.2); bone c_siphon_02 scaled to (1.38, 1.91, 1.68); bone c_body_bottom scaled to (0.75, 0.85, 0.92)",
     "Palaeoctopus_Swim_Charge_Up: bone c_siphon_01 scaled to (1.7, 1.2, 1.2); bone c_siphon_02 scaled to (1.35, 1.96, 1.68); bone c_body_bottom scaled to (0.75, 0.85, 0.92)",
     "Palaeoctopus_Swim_Cuddle: bone r_arm_a_base scaled to (1, 1.25, 1.25); bone l_cheek scaled to (0.72, 0.72, 0.72); bone r_cheek scaled to (0.72, 0.72, 0.72); bone c_nose scaled to (1.3, 1.3, 1.3)",
+    "Palaeoctopus_Swim_Dwn: bone l_arm_b_base scaled to (1, 1.25, 1.25); bone l_arm_b_06 scaled to (1, 0.74, 0.74); bone l_arm_c_base scaled to (1, 1.3, 1.3); bone l_arm_c_06 scaled to (1, 0.75, 0.75); bone l_arm_d_base scaled to (1, 1.33, 1.33); bone l_arm_d_06 scaled to (1, 0.74, 0.74); bone r_arm_b_base scaled to (1, 1.26, 1.26); bone r_arm_b_06 scaled to (1, 0.75, 0.75); bone r_arm_c_base scaled to (1, 1.28, 1.28); bone r_arm_d_base scaled to (1, 1.32, 1.32); bone r_arm_d_06 scaled to (1, 0.74, 0.74); bone c_siphon_01 scaled to (1.25, 1.25, 1.25); bone c_siphon_02 scaled to (1.25, 1.25, 1.25); bone c_body_bottom scaled to (1.15, 1.52, 1.9)",
     "Palaeoctopus_Swim_Fwd: bone l_arm_d_base scaled to (1, 1.25, 1.25); bone l_arm_d_06 scaled to (1, 0.75, 0.75); bone r_arm_d_base scaled to (1, 1.26, 1.26); bone r_arm_d_06 scaled to (1, 0.75, 0.75); bone c_siphon_01 scaled to (1.26, 1.26, 1.26); bone c_siphon_02 scaled to (1.28, 1.28, 1.28); bone c_body_bottom scaled to (1.15, 1.52, 1.9)",
     "Palaeoctopus_Swim_Lft: bone l_arm_b_base scaled to (1, 1.3, 1.3); bone l_arm_c_base scaled to (1, 1.35, 1.35); bone l_arm_d_base scaled to (1, 1.28, 1.28); bone l_arm_d_06 scaled to (1, 0.73, 0.73); bone c_siphon_01 scaled to (1.26, 1.26, 1.26); bone c_siphon_02 scaled to (1.28, 1.28, 1.28); bone c_body_bottom scaled to (1.15, 1.52, 1.9)",
     "Palaeoctopus_Swim_Rit: bone l_arm_a_base scaled to (1, 1.25, 1.25); bone r_arm_b_base scaled to (1, 1.27, 1.27); bone r_arm_c_base scaled to (1, 1.31, 1.31); bone r_arm_d_base scaled to (1, 1.28, 1.28); bone r_arm_d_06 scaled to (1, 0.73, 0.73); bone c_siphon_01 scaled to (1.26, 1.26, 1.26); bone c_siphon_02 scaled to (1.28, 1.28, 1.28); bone c_body_bottom scaled to (1.15, 1.52, 1.9)",
@@ -2579,18 +2666,19 @@
    ]
   },
   "Achatina": {
-   "exit": 1,
-   "seconds": 9,
-   "lastStep": "2/8 discover + extract Achatina",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Achatina-Hide-Idle: 19 of 45 bones off their usual length: c_neck3 x0.23 (usually x1.25), c_neck4 x0.75 (usually x1.16), l_eye2 x0.33 (usually x1), l_eye3 x0.22 (usually x1), l_eye4 x0.11 (usually x1), r_eye2 x0.34 (usually x1)",
+   "exit": 0,
+   "seconds": 41,
+   "lastStep": "done: achatina",
+   "status": "pass",
    "review": [
-    "Achatina-Move-Fwd_Death_Ctr: bone c_neck3 length jumps x1.94 -> x1.45 between frames 0 and 1; bone c_neck4 length jumps x1.94 -> x1.31 between frames 0 and 1"
+    "Achatina-Move-Fwd_Death_Ctr: bone c_neck3 length jumps x1.94 -> x1.45 between frames 0 and 1; bone c_neck4 length jumps x1.94 -> x1.31 between frames 0 and 1",
+    "    ~/Code/arkModels/output/achatina/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/achatina/preview/regions_vs_wiki.png"
    ],
    "skipped": [],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 2: defined in the colour set but painted on no face by the region masks (1 masks); nothing to show, in the game either"
+   ]
   },
   "Arthro": {
    "exit": 1,
@@ -2994,16 +3082,70 @@
    "notes": []
   },
   "Daeodon": {
-   "exit": 1,
-   "seconds": 10,
-   "lastStep": "2/8 discover + extract Daeodon",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Daeodon-Charge-Fwd: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39)",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 42,
+   "lastStep": "done: daeodon",
+   "status": "pass",
+   "review": [
+    "Daeodon-Charge-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Charge-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Charge-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Cuddle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Jump-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Jump-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Jump-Out: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Fwd_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Move-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Swim-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Swim-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Swim-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Out-Tamed: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Out-Wild: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Center: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Dwn: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Dwn-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Dwn-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Up: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Up-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Aim-Up-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Attack-Bite: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Blink: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Heal-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Hurt-Big-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Poop: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Startled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Daeodon-Torpid-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "    ~/Code/arkModels/output/daeodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/daeodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Daeodon"
+   ],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 4: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
+   ]
   },
   "Coel": {
    "exit": 0,
@@ -3337,13 +3479,72 @@
    "notes": []
   },
   "Equus": {
-   "exit": 1,
-   "seconds": 9,
-   "lastStep": "2/8 discover + extract Equus",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Equus-Attack-Buck: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39)",
-   "review": [],
+   "exit": 0,
+   "seconds": 36,
+   "lastStep": "done: equus",
+   "status": "pass",
+   "review": [
+    "Equus-Attack-Buck: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Buck-Loop: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Buck-Seq: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Charge-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Charge-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Charge-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Cuddle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Fall: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Fall_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle2: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Jump-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Jump-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Jump-Out: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Mounted-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Move-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Move-Fwd_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Move-Fwd_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Move-Fwd_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Move-Fwd_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Move-Fwd_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Poop: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Roar: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Startled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Swim-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Swim-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Swim-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Out-Tamed: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Out-Wild: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Trot-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Trot-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Trot-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Center: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Dwn: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Dwn-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Dwn-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Up: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Up-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Aim-Up-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Attack-Bite: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Attack-Push: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Blink: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Hurt-Big-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Equus-Torpid-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "    ~/Code/arkModels/output/equus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/equus/preview/regions_vs_wiki.png"
+   ],
    "skipped": [],
    "warnings": [],
    "notes": []
@@ -3501,18 +3702,18 @@
    ]
   },
   "Ichthyornis": {
-   "exit": 1,
-   "seconds": 10,
-   "lastStep": "2/8 discover + extract Ichthyornis",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Ichthyornis-Ground-Idle_Death_Rit: 7 bones jump in length: bone l_clavicle length jumps x1.66 -> x0.99 between frames 0 and 1; bone l_shoulder length jumps x2.65 -> x1.67 between frames 0 and 1; bone l_wingFeatherA1 length jumps x0.49 -> x1.62 between frames 0 and 1",
+   "exit": 0,
+   "seconds": 35,
+   "lastStep": "done: ichthyornis",
+   "status": "pass",
    "review": [
     "Ichthyornis-Chomp-Idle_Death_Lft: bone c_neck4 length jumps x1.66 -> x1.21 between frames 2 and 3",
     "Ichthyornis-Dive-Idle_Death_Fwd: bone c_neck4 length jumps x1.32 -> x0.69 between frames 1 and 2",
     "Ichthyornis-Ground-Idle_Death_Lft: bone l_wingFeatherB1 length jumps x1.62 -> x1.14 between frames 0 and 1; bone r_clavicle length jumps x1.52 -> x0.99 between frames 0 and 1; bone r_shoulder length jumps x2.51 -> x1.7 between frames 0 and 1; bone r_wingFeatherA1 length jumps x0.59 -> x1.7 between frames 0 and 1; bone r_wingFeatherB1 length jumps x2.22 -> x1.5 between frames 1 and 2",
+    "Ichthyornis-Ground-Idle_Death_Rit: bone l_clavicle length jumps x1.66 -> x0.99 between frames 0 and 1; bone l_shoulder length jumps x2.65 -> x1.67 between frames 0 and 1; bone l_wingFeatherA1 length jumps x0.49 -> x1.62 between frames 0 and 1; bone l_wingFeatherB1 length jumps x2.15 -> x1.52 between frames 1 and 2; bone r_wingFeatherA1 length jumps x1.27 -> x0.84 between frames 1 and 2; bone r_wingFeatherB1 length jumps x1.9 -> x1.35 between frames 0 and 1; bone r_tail1 length jumps x1.21 -> x1.88 between frames 0 and 1",
     "Ichthyornis-Swim-Idle_Death_Ctr: bone c_neck2 length jumps x2.04 -> x1.52 between frames 0 and 1",
-    "Ichthyornis-Torpid-Idle_Death_Bak: bone c_neck4 length jumps x2.52 -> x2.07 between frames 0 and 1"
+    "Ichthyornis-Torpid-Idle_Death_Bak: bone c_neck4 length jumps x2.52 -> x2.07 between frames 0 and 1",
+    "    ~/Code/arkModels/output/ichthyornis/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/ichthyornis/preview/regions_vs_wiki.png"
    ],
    "skipped": [],
    "warnings": [],
@@ -4149,16 +4350,73 @@
    ]
   },
   "Stag": {
-   "exit": 1,
-   "seconds": 12,
-   "lastStep": "2/8 discover + extract Stag",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Stag-Charge-Fwd: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39)",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 35,
+   "lastStep": "done: stag",
+   "status": "pass",
+   "review": [
+    "Stag-Charge-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Charge-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Charge-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Cuddle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Graze: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Jump-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Jump-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Jump-Out: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Look-Around: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Fwd_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54); bone l_frontHoof length jumps x1.38 -> x0.96 between frames 10 and 11",
+    "Stag-Move-Fwd_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Fwd_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Fwd_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Fwd_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Move-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Poop: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Startled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Swim-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Swim-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Swim-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Idle: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Idle_Death_Bak: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Idle_Death_Ctr: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Idle_Death_Fwd: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Idle_Death_Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Idle_Death_Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-In: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Out-Tamed: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Out-Wild: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Center: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Dwn: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Dwn-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Dwn-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Up: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Up-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Aim-Up-Rit: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Attack-Gore: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Attack-Gore2: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Blink: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Hurt-Big-Lft: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "Stag-Torpid-Eat: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54, 2.54, 2.54); bone transform2 scaled to (0.39, 0.39, 0.39); bone l_lowerEye scaled to (2.54, 2.54, 2.54); bone transform3 scaled to (0.39, 0.39, 0.39); bone r_lowerEye scaled to (2.54, 2.54, 2.54); bone transform4 scaled to (0.39, 0.39, 0.39); bone r_upperEye scaled to (2.54, 2.54, 2.54)",
+    "    ~/Code/arkModels/output/stag/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/stag/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Stag"
+   ],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 1: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 3: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 5: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
+   ]
   },
   "Saber": {
    "exit": 0,
@@ -4348,12 +4606,10 @@
    ]
   },
   "Tusoteuthis": {
-   "exit": 1,
-   "seconds": 11,
-   "lastStep": "2/8 discover + extract Tusoteuthis",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Tusoteuthis-Attack-Grab-Loop: 23 of 72 bones off their usual length: r_tentacleD2 x0.61 (usually x0.97), r_tentacleD3 x0.61 (usually x0.98), r_tentacleD4 x0.61 (usually x0.99), r_tentacleB2 x0.52 (usually x0.9), r_tentacleB3 x0.51 (usually x0.92), r_tentacleB4 x0.57 (usually x0.91)",
+   "exit": 0,
+   "seconds": 38,
+   "lastStep": "done: tusoteuthis",
+   "status": "pass",
    "review": [
     "Tusoteuthis-Attack-Grab-Out: bone c_body1 scaled to (1.28, 1.28, 1.28)",
     "Tusoteuthis-Idle_Death_Bak: bone c_body1 length x4.18 of rest",
@@ -4368,11 +4624,17 @@
     "Tusoteuthis-Torpid-Idle_Death_Rit: bone c_body1 length x4.79 of rest",
     "Tusoteuthis-Torpid-Out-Tamed: bone c_body1 scaled to (1.02, 1.26, 1.26); bone c_body2 scaled to (0.98, 0.74, 0.74); bone c_body3 scaled to (1, 0.72, 0.72); bone c_body4 scaled to (1, 0.74, 0.74); bone c_body5 scaled to (1, 0.75, 0.75)",
     "Tusoteuthis-Attack: bone r_tentacleE5 length jumps x0.41 -> x0.85 between frames 6 and 7",
-    "Tusoteuthis-Lay-Egg: bone c_body2 scaled to (1.25, 1.25, 1.25); bone c_body3 scaled to (0.75, 0.75, 0.75); bone c_body4 scaled to (1.3, 1.3, 1.3)"
+    "Tusoteuthis-Lay-Egg: bone c_body2 scaled to (1.25, 1.25, 1.25); bone c_body3 scaled to (0.75, 0.75, 0.75); bone c_body4 scaled to (1.3, 1.3, 1.3)",
+    "    ~/Code/arkModels/output/tusoteuthis/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/tusoteuthis/preview/regions_vs_wiki.png"
    ],
    "skipped": [],
-   "warnings": [],
-   "notes": []
+   "warnings": [
+    "material Tusoteuthis_Spikes_Colorize_MIC: no base texture (master MM_ASA_Dino_Fur, textures ['Fur Normal', '_BC ProjectedDarken', '_L ProjectedMask']); flat grey placeholder"
+   ],
+   "notes": [
+    "region 2: defined in the colour set but painted on no face by the region masks (1 masks); nothing to show, in the game either",
+    "region 3: defined in the colour set but painted on no face by the region masks (1 masks); nothing to show, in the game either"
+   ]
   },
   "Titanosaur": {
    "exit": 0,
@@ -5008,14 +5270,8 @@
   }
  },
  "causes": {
-  "suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone <name> scaled to (N, N, N); bone <name> scaled to (N, N, N); bone <name> scaled to (N, N, N)": [
-   "Acrocanthosaurus"
-  ],
   "extract :: ERROR: InvalidDataException: <path> raw colour set read disagrees with the property parse": [
    "Ceratosaurus_ASA"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_thigh_muscle_N length jumps xN -> xN between frames N and N; bone c_neck_muscle_N length jumps xN -> xN between f": [
-   "DarkPegasus"
   ],
   "suspect clips (see above) :: discover: material slot order unavailable (<path> material slot array not found in the raw bytes); only needed if the mesh's slots are unnamed": [
    "ShoulderDragon"
@@ -5025,38 +5281,8 @@
    "Sinomacrops",
    "Arthro"
   ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone r_leg_fore_N length jumps xN -> xN between frames N and N; bone r_leg_fore_N length jumps xN -> xN between frames N": [
-   "BogSpider"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone root scaled to (N, N, N); bone pelvis scaled to (N, N, N); bone spine_N scaled to (N, N, N)": [
-   "SpaceWhale"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone transformN scaled to (N, N, N); bone l_upperEye scaled to (N, N, N); bone transformN scaled to (N, N, N)": [
-   "VRDaeodon",
-   "Daeodon",
-   "Equus",
-   "Stag"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone <name> length jumps xN -> xN between frames N and N; bone <name> length jumps xN -> xN between frames N and N; bone": [
-   "Summoner"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_front_retract xN (usually xN), l_back_retract xN (usually xN), r_back_retract xN (usually xN), r_front_re": [
-   "Oasisaur"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_hip xN (usually xN), l_ankle xN (usually xN), l_lowerleg_N xN (usually xN), l_lowerleg_N xN (usually xN),": [
-   "HelperBot"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone l_arm_b_base scaled to (N, N, N); bone l_arm_b_N scaled to (N, N, N); bone l_arm_c_base scaled to (N, N, N)": [
+  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN),": [
    "Palaeoctopus"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: c_neckN xN (usually xN), c_neckN xN (usually xN), l_eyeN xN (usually xN), l_eyeN xN (usually xN), l_eyeN xN": [
-   "Achatina"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_clavicle length jumps xN -> xN between frames N and N; bone l_shoulder length jumps xN -> xN between frames N and": [
-   "Ichthyornis"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleBN xN (": [
-   "Tusoteuthis"
   ]
  }
 }

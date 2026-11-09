@@ -1,9 +1,9 @@
 # Batch build summary
 
-Generated 2026-11-09 13:07 by `scripts/batch_build.py`; 237 of 237 listed creatures run.
+Generated 2026-11-09 13:11 by `scripts/batch_build.py`; 237 of 237 listed creatures run.
 
-- **pass** (all gates): 217
-- **fail**: 20
+- **pass** (all gates): 231
+- **fail**: 6
 - **timeout**: 0
 
 Passing is not the same as correct: the gates check structure, motion and that each
@@ -12,80 +12,36 @@ animation the contact sheet (HANDOFF.md, Verification discipline).
 
 ## Failures by cause
 
-### 4 × suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone transformN scaled to (N, N, N); bone l_upperEye scaled to (N, N, N); bone transformN scaled to (N, N, N)
-
-Daeodon, Equus, Stag, VRDaeodon
-
 ### 3 × extract :: ERROR: InvalidDataException: <path> colour set definitions not found in the raw bytes
 
 Arthro, GasBags, Sinomacrops
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone <name> scaled to (N, N, N); bone <name> scaled to (N, N, N); bone <name> scaled to (N, N, N)
-
-Acrocanthosaurus
 
 ### 1 × extract :: ERROR: InvalidDataException: <path> raw colour set read disagrees with the property parse
 
 Ceratosaurus_ASA
 
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_thigh_muscle_N length jumps xN -> xN between frames N and N; bone c_neck_muscle_N length jumps xN -> xN between f
-
-DarkPegasus
-
 ### 1 × suspect clips (see above) :: discover: material slot order unavailable (<path> material slot array not found in the raw bytes); only needed if the mesh's slots are unnamed
 
 ShoulderDragon
 
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone r_leg_fore_N length jumps xN -> xN between frames N and N; bone r_leg_fore_N length jumps xN -> xN between frames N
-
-BogSpider
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone root scaled to (N, N, N); bone pelvis scaled to (N, N, N); bone spine_N scaled to (N, N, N)
-
-SpaceWhale
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone <name> length jumps xN -> xN between frames N and N; bone <name> length jumps xN -> xN between frames N and N; bone
-
-Summoner
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_front_retract xN (usually xN), l_back_retract xN (usually xN), r_back_retract xN (usually xN), r_front_re
-
-Oasisaur
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_hip xN (usually xN), l_ankle xN (usually xN), l_lowerleg_N xN (usually xN), l_lowerleg_N xN (usually xN),
-
-HelperBot
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones scaled: bone l_arm_b_base scaled to (N, N, N); bone l_arm_b_N scaled to (N, N, N); bone l_arm_c_base scaled to (N, N, N)
+### 1 × suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN),
 
 Palaeoctopus
 
-### 1 × suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: c_neckN xN (usually xN), c_neckN xN (usually xN), l_eyeN xN (usually xN), l_eyeN xN (usually xN), l_eyeN xN
-
-Achatina
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_clavicle length jumps xN -> xN between frames N and N; bone l_shoulder length jumps xN -> xN between frames N and
-
-Ichthyornis
-
-### 1 × suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleBN xN (
-
-Tusoteuthis
-
 ## Passing builds with checks that could not run
 
-- aim check skipped (no aim set or no head found): 70: Amargasaurus, Andrewsarchus, AngelFox, Archelon_ASA, Axolotl_Small, Basilisk, Bison, BoaFrill, BrainSlug, Cat, Cerberus, Chameleon, Cherufe, Cnidaria, Concavenator, Crab, Cryolophosaurus, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dinopithecus, Doggo, Dreadnoughtus, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, Fasola, FireLion, Gigant, Gigantoraptor, GrandTortugar, Griffin, IceKaiju, Iceworm_Queen, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kaprosuchus, LionfishLion, Mek, Moth, Neophyte, Parrot, Ptero, Sarco, Shapeshifter_Small, Shastasaurus, SnowDragon, SnowMonster, SpineyLizard, SpiritBear, Stego, Therizino, VREndDrone, VRGigant, ValMegaraptor, Vulture, Xiphactinus_ASA, YiLing, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
-- no wiki reference (regions not compared): 136: Allo, Amargasaurus, Andrewsarchus, AngelFox, Ankylo, Ant, Archa, Archelon_ASA, Axolotl_Small, Bat, Beaver, Bee, Bee_Queen, Bigfoot, BoaFrill, Bot, BrainSlug, BunnyOviraptor, Carno, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Crab, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Defender, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dilo, DinoCompanion, Dinopithecus, Diplocaulus, Direbear, Direbear_LL, DodoRex, DodoWyvern, Doggo, Dolphin, Dragonfly, DungBeetle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, FireLion, FlyingAnt, ForestKaiju, Galli, GiantTurtle, Gorilla, Griffin, Helicoprion, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Jackalope, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kentro, KingKaiju, LanternGoat, LanternLizard, LanternPug, LavaGolem, LionfishLion, Lunar_Salmon, Lystro, Maelizard, Manticore, MilkGlider, MoleRat, Monkey, Mosa, Moth, Neophyte, Owl, Pachyrhino, Para, Pela, Ptero, Quetz, RaceDolphin, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Saber, Salmon, Sauropod, Scorpion, Shapeshifter_Small, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, SpiritBear, TerrorBird, Toad, Trike, Tropeognathus, Turtle, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
-- review notes (one or two bones scaled, stretched or jumping): 217: Allo, Amargasaurus, Andrewsarchus, AngelFox, Angler, Ankylo, Ant, Archa, Archelon_ASA, Argent, Axolotl_Small, Baryonyx, Basilisk, Basilosaurus, Bat, Beaver, Bee, Bee_Queen, Bigfoot, Bison, BoaFrill, Boaratos, Bot, BrainSlug, BunnyOviraptor, Carcha, Carno, Cat, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Compy, Concavenator, Crab, Cryolophosaurus, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dilo, Dimetro, Dimorph, DinoCompanion, Dinopithecus, Diplocaulus, Diplodocus, Direbear, Direbear_LL, Direwolf, Direwolf_LL, Dodo, DodoRex, DodoWyvern, Doed, Doggo, Dolphin, Dragonfly, Dreadnoughtus, DungBeetle, Dunkle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Enforcer, Exosuit, Fasola, FireLion, FlyingAnt, ForestKaiju, Gacha, Galli, GiantTurtle, Gigant, Gigantoraptor, Gorilla, GrandTortugar, Griffin, Helicoprion, Hesperornis, Hyaenodon, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Iguanodon, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kairuku, Kaprosuchus, Kentro, KingKaiju, LanternBird, LanternGoat, LanternLizard, LanternPug, LavaGolem, Leedsichthys, LionfishLion, Liopleurodon, Lunar_Salmon, Lystro, Maelizard, Mammoth, Manta, Manticore, Mantis, Megalania, Megalodon, Megalosaurus, Megatherium, Mek, Microraptor, MilkGlider, MoleRat, Monkey, Mosa, Moschops, Moth, Neophyte, Otter, Oviraptor, Owl, Pachy, Pachyrhino, Para, Paracer, Parrot, Pegomastax, Pela, Phiomia, Phoenix, Piranha, Plesiosaur, Procoptodon, Ptero, Purlovia, Quetz, RaceDolphin, RaceSnow_Saber, Raptor, Rare_Lunar_Salmon, Rex, Rhino, Rhynio, RockDrake, RockGolem, RubbleGolem, Saber, Salmon, Sarco, Sauropod, Scorpion, Scout, Shapeshifter_Small, Shastasaurus, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, Spino, SpiritBear, Stego, Tapejara, TerrorBird, Therizino, Thylacoleo, Titanosaur, Toad, Trike, Troodon, Tropeognathus, Turkey, Turtle, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xenomorph, Xiphactinus_ASA, Yeti, YiLing, YoungIceFox_DinoCompanion, Yutyrannus, Zeppelin, camelsaurus
-- warnings (e.g. material without a base texture, flat placeholder): 20: Archelon_ASA, Boaratos, Deathworm, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Dragonfly, Exosuit, Iceworm_Queen, Maelizard, Scout, SpaceDolphin, SpiderS, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, Xiphactinus_ASA, Zeppelin
-- regions defined but painted in no mask: 91: AngelFox, Ant, Archa, Archelon_ASA, Beaver, Bigfoot, Bison, Boaratos, BrainSlug, Carno, Cat, Cerberus, ChalkGolem, Chameleon, Cryolophosaurus, Deathworm, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dinopithecus, Direbear, Direbear_LL, Direwolf, Direwolf_LL, DodoWyvern, Doggo, Eel, Enforcer, Fasola, FireLion, FlyingAnt, Gacha, Gorilla, Helicoprion, IceGolem, IceJumper, Iceworm_Queen, Jackalope, JumpingSpider, LanternGoat, LanternLizard, LanternPug, LavaGolem, Lunar_Salmon, Maelizard, Mammoth, Manta, Mantis, Megalosaurus, Microraptor, Moschops, Pachy, Pachyrhino, Paracer, Parrot, Pegomastax, Pela, Phoenix, Piranha, Procoptodon, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Salmon, Sarco, Sheep, SpaceDolphin, SpiderS, Tapejara, TerrorBird, Titanosaur, Tropeognathus, Turtle, VRGigant, VRRaptor, VRRex, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Xenomorph, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion
+- aim check skipped (no aim set or no head found): 77: Acrocanthosaurus, Amargasaurus, Andrewsarchus, AngelFox, Archelon_ASA, Axolotl_Small, Basilisk, Bison, BoaFrill, BogSpider, BrainSlug, Cat, Cerberus, Chameleon, Cherufe, Cnidaria, Concavenator, Crab, Cryolophosaurus, DarkPegasus, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dinopithecus, Doggo, Dreadnoughtus, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, Fasola, FireLion, Gigant, Gigantoraptor, GrandTortugar, Griffin, HelperBot, IceKaiju, Iceworm_Queen, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kaprosuchus, LionfishLion, Mek, Moth, Neophyte, Oasisaur, Parrot, Ptero, Sarco, Shapeshifter_Small, Shastasaurus, SnowDragon, SnowMonster, SpaceWhale, SpineyLizard, SpiritBear, Stego, Summoner, Therizino, VREndDrone, VRGigant, ValMegaraptor, Vulture, Xiphactinus_ASA, YiLing, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
+- no wiki reference (regions not compared): 147: Acrocanthosaurus, Allo, Amargasaurus, Andrewsarchus, AngelFox, Ankylo, Ant, Archa, Archelon_ASA, Axolotl_Small, Bat, Beaver, Bee, Bee_Queen, Bigfoot, BoaFrill, BogSpider, Bot, BrainSlug, BunnyOviraptor, Carno, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Crab, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Daeodon, DarkPegasus, Defender, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dilo, DinoCompanion, Dinopithecus, Diplocaulus, Direbear, Direbear_LL, DodoRex, DodoWyvern, Doggo, Dolphin, Dragonfly, DungBeetle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, FireLion, FlyingAnt, ForestKaiju, Galli, GiantTurtle, Gorilla, Griffin, Helicoprion, HelperBot, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Jackalope, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kentro, KingKaiju, LanternBird, LanternGoat, LanternLizard, LanternPug, LavaGolem, LionfishLion, Lunar_Salmon, Lystro, Maelizard, Manticore, MilkGlider, MoleRat, Monkey, Mosa, Moth, Neophyte, Oasisaur, Owl, Pachyrhino, Para, Pela, Ptero, Quetz, RaceDolphin, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Saber, Salmon, Sauropod, Scorpion, Shapeshifter_Small, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpaceWhale, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, SpiritBear, Stag, Summoner, TerrorBird, Toad, Trike, Tropeognathus, Turtle, VRDaeodon, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
+- review notes (one or two bones scaled, stretched or jumping): 231: Achatina, Acrocanthosaurus, Allo, Amargasaurus, Andrewsarchus, AngelFox, Angler, Ankylo, Ant, Archa, Archelon_ASA, Argent, Axolotl_Small, Baryonyx, Basilisk, Basilosaurus, Bat, Beaver, Bee, Bee_Queen, Bigfoot, Bison, BoaFrill, Boaratos, BogSpider, Bot, BrainSlug, BunnyOviraptor, Carcha, Carno, Cat, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Compy, Concavenator, Crab, Cryolophosaurus, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Daeodon, DarkPegasus, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dilo, Dimetro, Dimorph, DinoCompanion, Dinopithecus, Diplocaulus, Diplodocus, Direbear, Direbear_LL, Direwolf, Direwolf_LL, Dodo, DodoRex, DodoWyvern, Doed, Doggo, Dolphin, Dragonfly, Dreadnoughtus, DungBeetle, Dunkle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Enforcer, Equus, Exosuit, Fasola, FireLion, FlyingAnt, ForestKaiju, Gacha, Galli, GiantTurtle, Gigant, Gigantoraptor, Gorilla, GrandTortugar, Griffin, Helicoprion, HelperBot, Hesperornis, Hyaenodon, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Ichthyornis, Iguanodon, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kairuku, Kaprosuchus, Kentro, KingKaiju, LanternBird, LanternGoat, LanternLizard, LanternPug, LavaGolem, Leedsichthys, LionfishLion, Liopleurodon, Lunar_Salmon, Lystro, Maelizard, Mammoth, Manta, Manticore, Mantis, Megalania, Megalodon, Megalosaurus, Megatherium, Mek, Microraptor, MilkGlider, MoleRat, Monkey, Mosa, Moschops, Moth, Neophyte, Oasisaur, Otter, Oviraptor, Owl, Pachy, Pachyrhino, Para, Paracer, Parrot, Pegomastax, Pela, Phiomia, Phoenix, Piranha, Plesiosaur, Procoptodon, Ptero, Purlovia, Quetz, RaceDolphin, RaceSnow_Saber, Raptor, Rare_Lunar_Salmon, Rex, Rhino, Rhynio, RockDrake, RockGolem, RubbleGolem, Saber, Salmon, Sarco, Sauropod, Scorpion, Scout, Shapeshifter_Small, Shastasaurus, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpaceWhale, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, Spino, SpiritBear, Stag, Stego, Summoner, Tapejara, TerrorBird, Therizino, Thylacoleo, Titanosaur, Toad, Trike, Troodon, Tropeognathus, Turkey, Turtle, Tusoteuthis, VRDaeodon, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xenomorph, Xiphactinus_ASA, Yeti, YiLing, YoungIceFox_DinoCompanion, Yutyrannus, Zeppelin, camelsaurus
+- warnings (e.g. material without a base texture, flat placeholder): 22: Archelon_ASA, Boaratos, Deathworm, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Dragonfly, Exosuit, Iceworm_Queen, Maelizard, Scout, SpaceDolphin, SpaceWhale, SpiderS, Tusoteuthis, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, Xiphactinus_ASA, Zeppelin
+- regions defined but painted in no mask: 99: Achatina, Acrocanthosaurus, AngelFox, Ant, Archa, Archelon_ASA, Beaver, Bigfoot, Bison, Boaratos, BrainSlug, Carno, Cat, Cerberus, ChalkGolem, Chameleon, Cryolophosaurus, Daeodon, Deathworm, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dinopithecus, Direbear, Direbear_LL, Direwolf, Direwolf_LL, DodoWyvern, Doggo, Eel, Enforcer, Fasola, FireLion, FlyingAnt, Gacha, Gorilla, Helicoprion, IceGolem, IceJumper, Iceworm_Queen, Jackalope, JumpingSpider, LanternGoat, LanternLizard, LanternPug, LavaGolem, Lunar_Salmon, Maelizard, Mammoth, Manta, Mantis, Megalosaurus, Microraptor, Moschops, Pachy, Pachyrhino, Paracer, Parrot, Pegomastax, Pela, Phoenix, Piranha, Procoptodon, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Salmon, Sarco, Sheep, SpaceDolphin, SpaceWhale, SpiderS, Stag, Summoner, Tapejara, TerrorBird, Titanosaur, Tropeognathus, Turtle, Tusoteuthis, VRDaeodon, VRGigant, VRRaptor, VRRex, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Xenomorph, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion
 
 ## Per creature
 
 | creature | status | step | error | s |
 |---|---|---|---|---|
-| Achatina | fail | suspect clips (see above) | SUSPECT Achatina-Hide-Idle: 19 of 45 bones off their usual length: c_neck3 x0.23 (usually x1.25), c_neck4 x0.75 (usually | 9 |
-| Acrocanthosaurus | fail | suspect clips (see above) | SUSPECT Acro_AdrenalineSwelling_Additive: 10 bones scaled: bone HeadAdrenaline_M scaled to (1.5, 1.5, 1.5); bone Neck4Ad | 14 |
+| Achatina | pass |  |  | 41 |
+| Acrocanthosaurus | pass |  |  | 59 |
 | Allo | pass |  |  | 52 |
 | Amargasaurus | pass |  |  | 50 |
 | Andrewsarchus | pass |  |  | 39 |
@@ -109,7 +65,7 @@ Tusoteuthis
 | Bison | pass |  |  | 63 |
 | BoaFrill | pass |  |  | 44 |
 | Boaratos | pass |  |  | 68 |
-| BogSpider | fail | suspect clips (see above) | SUSPECT BogSpider_Sling_Takeoff_Air: 25 bones jump in length: bone r_leg_fore_1 length jumps x1.04 -> x0.63 between fram | 17 |
+| BogSpider | pass |  |  | 93 |
 | Bot | pass |  |  | 94 |
 | BrainSlug | pass |  |  | 45 |
 | BunnyOviraptor | pass |  |  | 51 |
@@ -133,8 +89,8 @@ Tusoteuthis
 | CrystalWyvern_Blood | pass |  |  | 51 |
 | CrystalWyvern_Ember | pass |  |  | 52 |
 | CrystalWyvern_WS | pass |  |  | 51 |
-| Daeodon | fail | suspect clips (see above) | SUSPECT Daeodon-Charge-Fwd: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.5 | 10 |
-| DarkPegasus | fail | suspect clips (see above) | SUSPECT DarkPegasus_Torpid_Death_Fwd: 18 bones jump in length: bone l_thigh_muscle_02 length jumps x0.93 -> x1.77 betwee | 10 |
+| Daeodon | pass |  |  | 42 |
+| DarkPegasus | pass |  |  | 60 |
 | Deathworm | pass |  |  | 43 |
 | Defender | pass |  |  | 82 |
 | Deinonychus | pass |  |  | 65 |
@@ -170,10 +126,10 @@ Tusoteuthis
 | EndTank | pass |  |  | 120 |
 | EndTank_Lunar | pass |  |  | 22 |
 | Enforcer | pass |  |  | 39 |
-| Equus | fail | suspect clips (see above) | SUSPECT Equus-Attack-Buck: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54 | 9 |
+| Equus | pass |  |  | 36 |
 | Exosuit | pass |  |  | 46 |
 | Fasola | pass |  |  | 47 |
-| FireLion | pass |  |  | 38 |
+| FireLion | pass |  |  | 55 |
 | FlyingAnt | pass |  |  | 33 |
 | ForestKaiju | pass |  |  | 200 |
 | Gacha | pass |  |  | 47 |
@@ -186,14 +142,14 @@ Tusoteuthis
 | GrandTortugar | pass |  |  | 105 |
 | Griffin | pass |  |  | 63 |
 | Helicoprion | pass |  |  | 88 |
-| HelperBot | fail | suspect clips (see above) | SUSPECT HelperBot_Idle_Death_Bak: 28 of 88 bones off their usual length: l_hip x0.2 (usually x1), l_ankle x0.5 (usually  | 9 |
+| HelperBot | pass |  |  | 41 |
 | Hesperornis | pass |  |  | 30 |
 | Hyaenodon | pass |  |  | 53 |
 | IceGolem | pass |  |  | 158 |
 | IceJumper | pass |  |  | 50 |
 | IceKaiju | pass |  |  | 134 |
 | Iceworm_Queen | pass |  |  | 94 |
-| Ichthyornis | fail | suspect clips (see above) | SUSPECT Ichthyornis-Ground-Idle_Death_Rit: 7 bones jump in length: bone l_clavicle length jumps x1.66 -> x0.99 between f | 10 |
+| Ichthyornis | pass |  |  | 35 |
 | Iguanodon | pass |  |  | 45 |
 | Jackalope | pass |  |  | 69 |
 | Jerboa | pass |  |  | 59 |
@@ -204,7 +160,7 @@ Tusoteuthis
 | Kaprosuchus | pass |  |  | 45 |
 | Kentro | pass |  |  | 46 |
 | KingKaiju | pass |  |  | 47 |
-| LanternBird | pass |  |  | 164 |
+| LanternBird | pass |  |  | 55 |
 | LanternGoat | pass |  |  | 100 |
 | LanternLizard | pass |  |  | 102 |
 | LanternPug | pass |  |  | 34 |
@@ -232,13 +188,13 @@ Tusoteuthis
 | Moschops | pass |  |  | 53 |
 | Moth | pass |  |  | 47 |
 | Neophyte | pass |  |  | 78 |
-| Oasisaur | fail | suspect clips (see above) | SUSPECT Oasisaur_Fly_Death_Idle: 4 of 13 bones off their usual length: l_front_retract x0.48 (usually x1), l_back_retrac | 13 |
+| Oasisaur | pass |  |  | 69 |
 | Otter | pass |  |  | 61 |
 | Oviraptor | pass |  |  | 54 |
 | Owl | pass |  |  | 114 |
 | Pachy | pass |  |  | 52 |
 | Pachyrhino | pass |  |  | 39 |
-| Palaeoctopus | fail | suspect clips (see above) | SUSPECT Palaeoctopus_Swim_Dwn: 14 bones scaled: bone l_arm_b_base scaled to (1, 1.25, 1.25); bone l_arm_b_06 scaled to ( | 18 |
+| Palaeoctopus | fail | suspect clips (see above) | SUSPECT Palaeoctopus_Camo_Loop_01: 66 of 120 bones off their usual length: l_arm_a_01 x0.5 (usually x0.71), l_arm_a_02 x | 19 |
 | Para | pass |  |  | 39 |
 | Paracer | pass |  |  | 46 |
 | Parrot | pass |  |  | 50 |
@@ -276,7 +232,7 @@ Tusoteuthis
 | SnowDragon | pass |  |  | 91 |
 | SnowMonster | pass |  |  | 82 |
 | SpaceDolphin | pass |  |  | 102 |
-| SpaceWhale | fail | suspect clips (see above) | SUSPECT SpaceWhale_Teleport_Out: 74 bones scaled: bone root scaled to (1.53, 1, 1); bone pelvis scaled to (1, 0.28, 0.41 | 13 |
+| SpaceWhale | pass |  |  | 59 |
 | SpiderL | pass |  |  | 50 |
 | SpiderL_VAL | pass |  |  | 48 |
 | SpiderS | pass |  |  | 65 |
@@ -284,9 +240,9 @@ Tusoteuthis
 | SpineyLizard | pass |  |  | 41 |
 | Spino | pass |  |  | 54 |
 | SpiritBear | pass |  |  | 79 |
-| Stag | fail | suspect clips (see above) | SUSPECT Stag-Charge-Fwd: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.54,  | 12 |
+| Stag | pass |  |  | 35 |
 | Stego | pass |  |  | 55 |
-| Summoner | fail | suspect clips (see above) | SUSPECT CSummoner-Summon4: 12 bones jump in length: bone R_topPetalB3 length jumps x1.39 -> x1.86 between frames 45 and  | 9 |
+| Summoner | pass |  |  | 45 |
 | Tapejara | pass |  |  | 65 |
 | TerrorBird | pass |  |  | 58 |
 | Therizino | pass |  |  | 72 |
@@ -298,8 +254,8 @@ Tusoteuthis
 | Tropeognathus | pass |  |  | 63 |
 | Turkey | pass |  |  | 55 |
 | Turtle | pass |  |  | 40 |
-| Tusoteuthis | fail | suspect clips (see above) | SUSPECT Tusoteuthis-Attack-Grab-Loop: 23 of 72 bones off their usual length: r_tentacleD2 x0.61 (usually x0.97), r_tenta | 11 |
-| VRDaeodon | fail | suspect clips (see above) | SUSPECT Daeodon-Charge-Fwd: 8 bones scaled: bone transform1 scaled to (0.39, 0.39, 0.39); bone l_upperEye scaled to (2.5 | 10 |
+| Tusoteuthis | pass |  |  | 38 |
+| VRDaeodon | pass |  |  | 54 |
 | VREndDrone | pass |  |  | 18 |
 | VRGigant | pass |  |  | 37 |
 | VRRaptor | pass |  |  | 35 |
