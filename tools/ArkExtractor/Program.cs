@@ -71,6 +71,25 @@ public static class Program
             File.WriteAllText(args[2] + ".names.json", JsonSerializer.Serialize(pkg.NameMap.Select(n => n.Name).ToArray()));
             return 0;
         }
+        if (verb == "registry")
+        {
+            // debug: asset registry entries whose package path contains the needle
+            using var provider = BuildProvider();
+            var reg = new CUE4Parse.UE4.AssetRegistry.FAssetRegistryState(provider.CreateReader("ShooterGame/AssetRegistry.bin"));
+            foreach (var a in reg.PreallocatedAssetDataBuffers.Where(a => a.PackageName.Text.Contains(args[1], StringComparison.OrdinalIgnoreCase)).Take(12))
+            {
+                Console.WriteLine($"{a.PackageName.Text} [{a.AssetClass.Text}]");
+                foreach (var kv in a.TagsAndValues.Where(kv => args.Length > 2 || kv.Key.Text.Contains("Class") || kv.Key.Text.Contains("Parent")))
+                    Console.WriteLine($"   {kv.Key.Text} = {kv.Value}");
+            }
+            Console.WriteLine($"{reg.PreallocatedAssetDataBuffers.Length} assets in the registry");
+            var dinos = reg.PreallocatedAssetDataBuffers
+                .Where(a => a.AssetClass.Text == "Blueprint" && a.TagsAndValues.Any(kv => kv.Key.Text == "NativeParentClass" && kv.Value.EndsWith(".PrimalDinoCharacter'")))
+                .Select(a => a.PackageName.Text).Distinct().ToList();
+            File.WriteAllLines(Path.Combine(Path.GetTempPath(), "registry_dinos.txt"), dinos);
+            Console.WriteLine($"{dinos.Count} blueprints with native parent PrimalDinoCharacter");
+            return 0;
+        }
         if (verb == "meshmats")
         {
             // debug: a skeletal mesh's material slots as CUE4Parse resolves them
