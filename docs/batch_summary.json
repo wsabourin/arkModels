@@ -1,0 +1,3375 @@
+{
+ "results": {
+  "Dodo": {
+   "exit": 0,
+   "seconds": 17,
+   "lastStep": "done: dodo",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/dodo/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/dodo/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Basilisk": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "2/8 discover + extract Basilisk",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Basilisk_Aim_Dn: bone c_head length x6.25 of rest",
+   "review": [
+    "Basilisk_Attack_Spit: bone c_head length jumps x1.76 -> x2.28 between frames 20 and 21",
+    "Basilisk_Bury_Idle: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 2 and 3",
+    "Basilisk_Gargoyle_Group_15_Out: bone c_tongue2 length jumps x2.38 -> x1.93 between frames 89 and 90",
+    "Basilisk_Idle: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 0 and 1",
+    "Basilisk_Move_Fwd: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 4 and 5",
+    "Basilisk_Move_Lft: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 4 and 5",
+    "Basilisk_Move_Rit: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 4 and 5",
+    "Basilisk_Swim_Fwd: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 0 and 1",
+    "Basilisk_Swim_Idle: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 0 and 1",
+    "Basilisk_Torpid_Out_Tamed: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 15 and 16",
+    "Basilisk_Torpid_Out_Wild: bone c_tongue1 length jumps x1.11 -> x0.67 between frames 12 and 13",
+    "Basilisk_Eat_Additive: bone c_head length jumps x1.1 -> x1.51 between frames 55 and 56"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "CaveWolf": {
+   "exit": 0,
+   "seconds": 33,
+   "lastStep": "done: cavewolf",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/cavewolf/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/cavewolf/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under CaveWolf, Cave_Wolf"
+   ],
+   "warnings": []
+  },
+  "ChupaCabra": {
+   "exit": 0,
+   "seconds": 26,
+   "lastStep": "done: chupacabra",
+   "status": "pass",
+   "review": [
+    "Chupacabra-Torpid-Out-Tamed: bone c_tongue1 length jumps x1.42 -> x0.98 between frames 32 and 33",
+    "    ~/Code/arkModels/output/chupacabra/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/chupacabra/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under ChupaCabra, Chupa_Cabra"
+   ],
+   "warnings": []
+  },
+  "Crab": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: crab",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/crab/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/crab/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Crab",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "LanternBird": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract LanternBird",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT LanternBird-Torpid-Eat: 125 of 125 bones off their usual length: l_Leg_Hip x2 (usually x1), l_Leg_Knee1 x2 (usually x1), l_Leg_Knee2 x2 (usually x1), l_Leg_Ball x2 (usually x1), l_Leg_Toe x2 (usually x1), l_InnerToe_01_01 x2 (usually x1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "LanternGoat": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "6/8 assemble lanterngoat.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under LanternGoat, Lantern_Goat"
+   ],
+   "warnings": []
+  },
+  "LanternLizard": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract LanternLizard",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Aberration/CoreBlueprints/DinoColorSet_LanternLizard: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "LanternPug": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract LanternPug",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT LanternPug-Eat: 3 bones jump in length: bone Head length jumps x1.5 -> x1.96 between frames 18 and 19; bone Tongue_01_03 length jumps x1.26 -> x0.86 between frames 62 and 63; bone Tongue_01_04 length jumps x1.3 -> x0.86 between frames 62 and 63",
+   "review": [
+    "LanternPug-Alert: bone Head length jumps x2.46 -> x2.03 between frames 13 and 14; bone Jaw length jumps x1 -> x1.43 between frames 15 and 16",
+    "LanternPug-Attack-Pugalicious: bone Head length jumps x0.98 -> x2.06 between frames 8 and 9",
+    "LanternPug-Cuddle: bone Neck_Top length jumps x1.29 -> x1.78 between frames 80 and 81; bone Tongue_01_04 length jumps x1.09 -> x0.69 between frames 80 and 81",
+    "LanternPug-Idle2: bone Head length jumps x1.56 -> x1.96 between frames 2 and 3",
+    "LanternPug-Jump-Out: bone Head length jumps x2.01 -> x1.61 between frames 15 and 16",
+    "LanternPug-LightOff: bone Head length jumps x0.99 -> x1.47 between frames 7 and 8",
+    "LanternPug-Mounted-LightOff: bone Head length jumps x0.91 -> x1.34 between frames 7 and 8",
+    "LanternPug-Torpid-In: bone Head length jumps x1.25 -> x1.84 between frames 16 and 17",
+    "LanternPug-Torpid-Out-Tamed: bone Head length jumps x1.71 -> x2.33 between frames 18 and 19; bone Jaw length jumps x1.18 -> x1.9 between frames 24 and 25",
+    "LanternPug-Torpid-Out-Wild: bone Head length jumps x1.71 -> x2.33 between frames 18 and 19; bone Jaw length jumps x1.18 -> x1.9 between frames 24 and 25"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "MoleRat": {
+   "exit": 1,
+   "seconds": 15,
+   "lastStep": "6/8 assemble molerat.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/molerat/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under MoleRat, Mole_Rat"
+   ],
+   "warnings": []
+  },
+  "RockDrake": {
+   "exit": 0,
+   "seconds": 36,
+   "lastStep": "done: rockdrake",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/rockdrake/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/rockdrake/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Xenomorph": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "2/8 discover + extract Xenomorph",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Nameless-Attack-Tendril: bone Tendril_01_02 length x6.57 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Acrocanthosaurus": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Acrocanthosaurus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Acro_Idle: bone ChestJiggle_M scaled to (1.03, 1.17, 1.25)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Archelon_ASA": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Archelon_ASA",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Archelon_Idle_Death_Rit_ASA: 3 bones jump in length: bone Tail1_M length jumps x1.49 -> x1.07 between frames 0 and 1; bone Tail2_M length jumps x1.01 -> x1.53 between frames 0 and 1; bone Tail3_M length jumps x1 -> x1.41 between frames 0 and 1",
+   "review": [
+    "Archelon_Idle_Death_Bak_ASA: bone Neck1_M length jumps x1.53 -> x1.04 between frames 1 and 2; bone Jaw_M length jumps x1.48 -> x1.05 between frames 1 and 2",
+    "Archelon_Idle_Death_Lft_ASA: bone Tail2_M length jumps x1.01 -> x1.86 between frames 0 and 1; bone Ankle_R length jumps x1.62 -> x1.05 between frames 1 and 2"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Bison": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Bison",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/ASA/Dinos/Bison/DinoColorSet_Bison: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Boaratos": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Boaratos",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT boaratos_attack_gore: bone r_ear_001 scaled to (1.27, 1, 1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Cat": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Cat",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Cat_Attack_Claw: 3 bones jump in length: bone c_Neck_01 length jumps x1.44 -> x0.98 between frames 20 and 21; bone c_Neck_02 length jumps x1.37 -> x0.81 between frames 37 and 38; bone c_Neck_Top length jumps x1.41 -> x1.94 between frames 37 and 38",
+   "review": [
+    "Cat_Attack_Bite: bone l_HindLeg_Hip length jumps x1.6 -> x2.12 between frames 10 and 11; bone r_HindLeg_Hip length jumps x1.75 -> x2.26 between frames 10 and 11",
+    "Cat_Charge_Fwd: bone l_Clavicle length jumps x1.41 -> x1.92 between frames 12 and 13; bone r_Clavicle length jumps x1.35 -> x1.76 between frames 2 and 3",
+    "Cat_Charge_Lft: bone l_Clavicle length jumps x1.41 -> x1.92 between frames 12 and 13; bone r_Clavicle length jumps x1.57 -> x2 between frames 2 and 3",
+    "Cat_Charge_Rit: bone l_Clavicle length jumps x1.57 -> x2 between frames 2 and 3; bone r_Clavicle length jumps x1.41 -> x1.92 between frames 12 and 13",
+    "Cat_Drink_Milk: bone c_Tongue_01_01 length jumps x1.43 -> x1 between frames 28 and 29",
+    "Cat_Swat_Boid: bone c_Neck_01 length jumps x1.06 -> x0.62 between frames 14 and 15",
+    "Cat_Torpid_In: bone c_Neck_01 length jumps x1 -> x1.49 between frames 3 and 4"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Ceratosaurus_ASA": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Ceratosaurus_ASA",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/ASA/Dinos/Ceratosaurus/Dinos/DinoColorSet_Cerato_ASA: raw colour set read disagrees with the property parse",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Cerberus": {
+   "exit": 1,
+   "seconds": 22,
+   "lastStep": "6/8 assemble cerberus.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Cerberus"
+   ],
+   "warnings": []
+  },
+  "Chameleon": {
+   "exit": 1,
+   "seconds": 9,
+   "lastStep": "2/8 discover + extract Chameleon",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Chameleon_Charge_Fwd: bone c_throatinflate length x0 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Concavenator": {
+   "exit": 0,
+   "seconds": 33,
+   "lastStep": "done: concavenator",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/concavenator/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/concavenator/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Cryolophosaurus": {
+   "exit": 1,
+   "seconds": 9,
+   "lastStep": "2/8 discover + extract Cryolophosaurus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Cryo_Buffed-In1: bone Neck0_M scaled to (1.26, 1.26, 1.26)",
+   "review": [
+    "Cryo_Falling_Death_Ctr: bone Toes_R length jumps x0.99 -> x1.58 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "DarkPegasus": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract DarkPegasus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT DarkPegasus_Fall_Loop: bone l_ankle_helper_02 scaled to (0.5, 1, 1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "DeinosuchusASA": {
+   "exit": 1,
+   "seconds": 21,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 2: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under DeinosuchusASA, Deinosuchus_ASA, Deinosuchus",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "DeinotheriumASA": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract DeinotheriumASA",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Dreadnoughtus": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "2/8 discover + extract Dreadnoughtus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Dreadnoughtus_Idle_Death_Bak: bone l_forearm_muscle_inner scaled to (1.35, 1.35, 1.35)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Fasola": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Fasola",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Fasolasuchus_Move_Fwd_Death_Fwd: 3 bones jump in length: bone c_spine_02 length jumps x1.72 -> x1.32 between frames 0 and 1; bone c_tail_03 length jumps x1.41 -> x1 between frames 1 and 2; bone c_tail_04 length jumps x1.04 -> x1.56 between frames 0 and 1",
+   "review": [
+    "Fasolasuchus_Idle_Death_Fwd: bone c_spine_01 length jumps x1 -> x1.45 between frames 0 and 1",
+    "Fasolasuchus_Move_Fwd_Death_Lft: bone c_tail_02 length jumps x1.47 -> x1 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "FireLion": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract FireLion",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/ASA/Dinos/FireLion/DinoColorSet_FireLion: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Gigantoraptor": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Gigantoraptor",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Gigantoraptor_Torpid_Idle_Death_Bak: 3 bones jump in length: bone c_spine_05 length jumps x1.7 -> x1.22 between frames 6 and 7; bone c_neck_03 length jumps x1 -> x1.62 between frames 5 and 6; bone c_neck_04 length jumps x1.64 -> x1.16 between frames 5 and 6",
+   "review": [
+    "Gigantoraptor_Idle_Death_Bak: bone c_neck_04_wattle length jumps x0.94 -> x1.49 between frames 0 and 1",
+    "Gigantoraptor_Move_Fwd_Death_Lft: bone c_spine_05 length jumps x1.6 -> x1.16 between frames 3 and 4",
+    "Gigantoraptor_Move_Fwd_Death_Rit: bone c_spine_05 length jumps x1.19 -> x1.62 between frames 3 and 4; bone r_finger_02_04 length jumps x1.02 -> x1.42 between frames 21 and 22",
+    "Gigantoraptor_Torpid_Idle_Death_Fwd: bone l_finger_02_04 length jumps x1.02 -> x1.68 between frames 2 and 3; bone c_tail_04 length jumps x1.09 -> x1.63 between frames 2 and 3"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "GrandTortugar": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract GrandTortugar",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT CarrierTurtle_Attack_Tailswipe: bone r_shell_panel_4 scaled to (1.25, 1, 1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Helicoprion": {
+   "exit": 1,
+   "seconds": 9,
+   "lastStep": "6/8 assemble helicoprion.blend",
+   "status": "fail",
+   "failure": "no FAILED line",
+   "error": null,
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Helicoprion"
+   ],
+   "warnings": []
+  },
+  "Jackalope": {
+   "exit": 1,
+   "seconds": 24,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 2: recolouring changed no pixels",
+   "review": [
+    "Jackalope_Attack_Jab: bone l_eye_lower_eyelid length jumps x1 -> x1.58 between frames 10 and 11; bone r_eye_lower_eyelid length jumps x1 -> x1.58 between frames 10 and 11",
+    "Jackalope_Hurt: bone l_eye_lower_eyelid length jumps x1 -> x2.08 between frames 0 and 1; bone r_eye_lower_eyelid length jumps x1 -> x2.08 between frames 0 and 1"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Jackalope",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Maelizard": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Maelizard",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Maelizard_Charge_Fwd: bone l_handSpur scaled to (0.39, 1, 1)",
+   "review": [
+    "MilkGlider_Glide_Parachute_In: bone c_spine1 length jumps x1.17 -> x1.74 between frames 2 and 3"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Shastasaurus": {
+   "exit": 1,
+   "seconds": 10,
+   "lastStep": "2/8 discover + extract Shastasaurus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Shastasaurus_Attack_Knockback_Pulse: bone c_belly_01 scaled to (1.27, 1.27, 1.09)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "ShoulderDragon": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract ShoulderDragon",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT ShoulderDragon_Attack_Breath: bone root scaled to (0.6, 0.6, 0.6)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "SpiritBear": {
+   "exit": 0,
+   "seconds": 39,
+   "lastStep": "done: spiritbear",
+   "status": "pass",
+   "review": [
+    "SpiritBear_Charge_Lft: bone r_clavicle length jumps x1.52 -> x1.07 between frames 26 and 27",
+    "SpiritBear_Charge_Rit: bone l_clavicle length jumps x1.52 -> x1.07 between frames 26 and 27",
+    "SpiritBear_Idle_01_Death_Fwd: bone r_clavicle length jumps x1.62 -> x1.2 between frames 0 and 1",
+    "    ~/Code/arkModels/output/spiritbear/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/spiritbear/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under SpiritBear, Spirit_Bear",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "ValMegaraptor": {
+   "exit": 1,
+   "seconds": 10,
+   "lastStep": "2/8 discover + extract ValMegaraptor",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Megaraptor_Idle_03: bone l_nostril_01 scaled to (1, 1.5, 1.5)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Wyvern_Ice": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Wyvern_Ice",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Xiphactinus_ASA": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "2/8 discover + extract Xiphactinus_ASA",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Xiphactinus_Attack_Grab_ASA: bone Jaw_Upper scaled to (1, 1.39, 1.12)",
+   "review": [
+    "Xiphactinus_Land_Flopping_ASA_Death_Ctr: bone Top_Fin2 length jumps x1.75 -> x0.97 between frames 0 and 1; bone R_Fin2_L length jumps x1.79 -> x1.03 between frames 0 and 1",
+    "Xiphactinus_Land_Flopping_ASA_Death_Fwd: bone Top_Fin2 length jumps x1.75 -> x1.01 between frames 0 and 1; bone R_Fin2_L length jumps x1.43 -> x1.01 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "YiLing": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract YiLing",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT YiLing_Idle_Death_Bak: 3 bones jump in length: bone l_shoulder length jumps x2.26 -> x1.82 between frames 0 and 1; bone r_clavicle length jumps x0.92 -> x0.45 between frames 1 and 2; bone r_shoulder length jumps x1.55 -> x1.11 between frames 1 and 2",
+   "review": [
+    "YiLing_Eat: bone c_neck_01 length jumps x1.31 -> x1.76 between frames 29 and 30",
+    "YiLing_Idle_Death_Ctr: bone l_shoulder length jumps x2.39 -> x1.69 between frames 1 and 2; bone r_shoulder length jumps x1.87 -> x1.08 between frames 1 and 2",
+    "YiLing_Idle_Death_Lft: bone l_shoulder length jumps x2.4 -> x1.74 between frames 0 and 1; bone r_shoulder length jumps x1.57 -> x1.04 between frames 1 and 2",
+    "YiLing_Idle_Death_Rit: bone l_shoulder length jumps x2.49 -> x2.01 between frames 0 and 1",
+    "YiLing_Move_Fwd_Death_Bak: bone l_shoulder length jumps x2.01 -> x1.16 between frames 0 and 1",
+    "YiLing_Move_Fwd_Death_Ctr: bone l_shoulder length jumps x2.01 -> x1.16 between frames 0 and 1",
+    "YiLing_Move_Fwd_Death_Lft: bone l_shoulder length jumps x2.01 -> x1.16 between frames 0 and 1",
+    "YiLing_Move_Fwd_Death_Rit: bone l_shoulder length jumps x2.01 -> x1.23 between frames 0 and 1",
+    "YiLing_Torpid_Out_Wild: bone l_clavicle length jumps x1.44 -> x1.96 between frames 21 and 22",
+    "YiLing_Latch_Attack: bone c_neck_01 length jumps x1.83 -> x2.28 between frames 8 and 9"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "EndDrone": {
+   "exit": 1,
+   "seconds": 5,
+   "lastStep": "2/8 discover + extract EndDrone",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Drone-Attack2-Blast: bone c_Back length x4.33 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "EndTank": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: endtank",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/endtank/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/endtank/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under EndTank, End_Tank, Tank",
+    "AIM no head bone found (no jaw/eye bones or head-named bone), skipped"
+   ],
+   "warnings": []
+  },
+  "Defender": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: defender",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/defender/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/defender/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Defender, Tank",
+    "AIM no head bone found (no jaw/eye bones or head-named bone), skipped"
+   ],
+   "warnings": []
+  },
+  "DesertKaiju": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "6/8 assemble desertkaiju.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/desertkaiju/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under DesertKaiju, Desert_Kaiju"
+   ],
+   "warnings": []
+  },
+  "Enforcer": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Enforcer",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Extinction/CoreBlueprints/DinoColorSet_Enforcer: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "ForestKaiju": {
+   "exit": 1,
+   "seconds": 18,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: aim semantics: Up above Center violated; aim semantics: Dwn below Center violated; aim semantics: Lft and Rit on opposite sides violated",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under ForestKaiju, Forest_Kaiju"
+   ],
+   "warnings": []
+  },
+  "Gacha": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Gacha",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Extinction/CoreBlueprints/DinoColorSet_Gacha: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "GasBags": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract GasBags",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Extinction/CoreBlueprints/DinoColorSet_GasBags: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "IceJumper": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract IceJumper",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT IceJumper_Charge_Fwd: 4 bones jump in length: bone li_upperShockTarget_JNT length jumps x1.89 -> x1.37 between frames 0 and 1; bone lo_upperShockTarget_JNT length jumps x1.78 -> x1.32 between frames 0 and 1; bone ri_upperShockTarget_JNT length jumps x0.94 -> x1.89 between frames 9 and 10",
+   "review": [
+    "IceJumper_Cuddle: bone li_upperShockTarget_JNT length jumps x0.87 -> x1.28 between frames 34 and 35",
+    "IceJumper_Idle_Death_Rit: bone l_wing_03_01_Jnt length jumps x0.59 -> x1.07 between frames 6 and 7",
+    "IceJumper_Move_Fwd: bone li_upperShockTarget_JNT length jumps x1.89 -> x1.37 between frames 10 and 11; bone lo_upperShockTarget_JNT length jumps x1.78 -> x1.31 between frames 10 and 11",
+    "IceJumper_Move_Fwd_Death_Fwd: bone r_wing_01_01_Jnt length jumps x0.82 -> x1.23 between frames 4 and 5; bone r_wing_02_01_Jnt length jumps x0.97 -> x0.56 between frames 4 and 5",
+    "IceJumper_Move_Fwd_Death_Rit: bone r_wing_01_01_Jnt length jumps x1.03 -> x1.62 between frames 4 and 5; bone r_wing_02_01_Jnt length jumps x1.53 -> x1.1 between frames 6 and 7",
+    "IceJumper_Move_Lft: bone li_upperShockTarget_JNT length jumps x1.89 -> x1.37 between frames 10 and 11; bone lo_upperShockTarget_JNT length jumps x1.78 -> x1.31 between frames 10 and 11",
+    "IceJumper_Move_Rit: bone li_upperShockTarget_JNT length jumps x1.89 -> x1.37 between frames 10 and 11; bone lo_upperShockTarget_JNT length jumps x1.78 -> x1.31 between frames 10 and 11"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "KingKaiju": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract KingKaiju",
+   "status": "fail",
+   "failure": "extract",
+   "error": null,
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Mek": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: mek",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/mek/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/mek/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Owl": {
+   "exit": 1,
+   "seconds": 26,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: aim semantics: Up above Center violated; region 2: recolouring changed no pixels",
+   "review": [
+    "SK_Owl_New_Ground_Startled: bone l_midFeathers_01_01_Jnt length jumps x0.96 -> x0.56 between frames 2 and 3; bone r_midFeathers_01_01_Jnt length jumps x0.96 -> x0.56 between frames 2 and 3",
+    "SK_Owl_New_Ground_Attack_Bite: bone Head_Top_Jnt length jumps x0.63 -> x1.18 between frames 14 and 15"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Owl"
+   ],
+   "warnings": []
+  },
+  "Scout": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Scout",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Extinction/CoreBlueprints/DinoColorSet_Scout: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Spindles": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Spindles",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Spindles_Move_Fwd_Death_Fwd: 4 bones jump in length: bone l_Front_Elbow_Jnt length jumps x0.84 -> x1.28 between frames 9 and 10; bone l_Fingers_02_01_Jnt length jumps x1.31 -> x2.03 between frames 5 and 6; bone r_Fingers_03_01_Jnt length jumps x1.11 -> x1.59 between frames 4 and 5",
+   "review": [
+    "Spindles_Idle_Death_Lft: bone r_Fingers_01_02_Jnt length jumps x0.96 -> x1.56 between frames 4 and 5; bone Jaw_01_01_Jnt length jumps x1.03 -> x1.55 between frames 8 and 9",
+    "Spindles_Idle_Death_Rit: bone Jaw_01_01_Jnt length jumps x1.18 -> x3.73 between frames 8 and 9",
+    "Spindles_Move_Fwd_Death_Ctr: bone r_Fingers_01_02_Jnt length jumps x1.13 -> x1.68 between frames 5 and 6",
+    "Spindles_Move_Fwd_Death_Lft: bone l_Fingers_03_01_Jnt length jumps x1.69 -> x1.01 between frames 6 and 7; bone r_Fingers_01_02_Jnt length jumps x0.95 -> x1.35 between frames 4 and 5",
+    "Spindles_Torpid_Idle_Death_Bak: bone Jaw_01_01_Jnt length jumps x3.19 -> x1 between frames 0 and 1",
+    "Spindles_Torpid_Idle_Death_Fwd: bone Jaw_01_01_Jnt length jumps x1.39 -> x2.06 between frames 1 and 2",
+    "Spindles_Torpid_Idle_Death_Lft: bone Jaw_01_01_Jnt length jumps x1.3 -> x2.2 between frames 2 and 3",
+    "Spindles_Torpid_Idle_Death_Rit: bone Head_Top_Jnt length jumps x1.45 -> x0.82 between frames 6 and 7; bone Jaw_01_01_Jnt length jumps x0.74 -> x1.33 between frames 2 and 3",
+    "Spindles_Attack_Claw_Rit: bone r_Front_Clavicle_Jnt length jumps x1.43 -> x0.95 between frames 15 and 16; bone r_Front_Shoulder_Jnt length jumps x1.4 -> x0.96 between frames 11 and 12"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Andrewsarchus": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "6/8 assemble andrewsarchus.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/andrewsarchus/textures/None.png': No such file or directory (build_blend.py:225)",
+   "review": [
+    "Andrewsarchus_Attack_Kick: bone c_back1 length jumps x2.38 -> x1.93 between frames 17 and 18"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Andrewsarchus"
+   ],
+   "warnings": []
+  },
+  "Desmodus": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Desmodus",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Fjordur/Dinos/Desmodus/DinoColorSet_Desmodus: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "BogSpider": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "2/8 discover + extract BogSpider",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT BogSpider_Airbreak: bone r_claw_fore scaled to (0.13, 1, 1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Bot": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "4/8 merge clips",
+   "status": "fail",
+   "failure": "merge_anims",
+   "error": "KeyError: 'animations' (merge_anims.py:93)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Cherufe": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Cherufe",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Cherufe_Fireball_AOE: bone stomach_bulge_1 scaled to (1.14, 1.33, 1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "GiantTurtle": {
+   "exit": 1,
+   "seconds": 9,
+   "lastStep": "2/8 discover + extract GiantTurtle",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT GiantTurtle_Attack_Bubble_Idle: bone throat_pouch scaled to (0.69, 0.69, 0.69)",
+   "review": [
+    "GiantTurtle_Swim_Attack_Bite: bone neck_3_jowel length jumps x0.61 -> x1.07 between frames 34 and 35"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Shapeshifter_Small": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "2/8 discover + extract Shapeshifter_Small",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Shapeshifter_Small_Move_Fwd_Death_Fwd: 3 bones jump in length: bone c_Tail_01_03 length jumps x1.35 -> x2.38 between frames 2 and 3; bone c_Tail_01_04 length jumps x1.74 -> x2.72 between frames 4 and 5; bone c_Tail_01_05 length jumps x1.02 -> x1.46 between frames 4 and 5",
+   "review": [
+    "Shapeshifter_Small_Idle_Death_Fwd: bone c_Tail_01_03 length jumps x1.06 -> x1.46 between frames 0 and 1; bone c_Tail_01_04 length jumps x1.27 -> x1.74 between frames 2 and 3",
+    "Shapeshifter_Small_Idle_Death_Lft: bone c_Tail_01_03 length jumps x1.89 -> x1.41 between frames 5 and 6; bone c_Tail_01_04 length jumps x1.02 -> x1.47 between frames 2 and 3",
+    "Shapeshifter_Small_Idle_Death_Rit: bone c_Tail_01_03 length jumps x1.25 -> x1.69 between frames 4 and 5",
+    "Shapeshifter_Small_Mount_Alert: bone c_Head length jumps x1.1 -> x0.69 between frames 63 and 64",
+    "Shapeshifter_Small_Move_Fwd_Death_Ctr: bone c_Tail_01_03 length jumps x1.37 -> x2.02 between frames 2 and 3",
+    "Shapeshifter_Small_Move_Fwd_Death_Rit: bone c_Tail_01_03 length jumps x1.23 -> x1.77 between frames 2 and 3; bone c_Tail_01_05 length jumps x1.03 -> x2.01 between frames 4 and 5",
+    "Shapeshifter_Small_Torpid_Idle_Death_Fwd: bone c_Tail_01_03 length jumps x1.54 -> x1.99 between frames 3 and 4",
+    "Shapeshifter_Small_Torpid_Idle_Death_Lft: bone c_Tail_01_03 length jumps x1.75 -> x1.22 between frames 6 and 7; bone c_Tail_01_04 length jumps x0.99 -> x1.42 between frames 4 and 5",
+    "Shapeshifter_Small_Torpid_Idle_Death_Rit: bone c_Tail_01_03 length jumps x1.1 -> x1.6 between frames 3 and 4"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "SpaceWhale": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract SpaceWhale",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: NullReferenceException: Object reference not set to an instance of an object.",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "VREndDrone": {
+   "exit": 1,
+   "seconds": 5,
+   "lastStep": "2/8 discover + extract VREndDrone",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Drone-Attack2-Blast: bone c_Back length x4.33 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "VRGigant": {
+   "exit": 1,
+   "seconds": 16,
+   "lastStep": "6/8 assemble vrgigant.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/vrgigant/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under VRGigant, VR"
+   ],
+   "warnings": []
+  },
+  "VRRaptor": {
+   "exit": 1,
+   "seconds": 16,
+   "lastStep": "6/8 assemble vrraptor.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/vrraptor/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under VRRaptor, VR"
+   ],
+   "warnings": []
+  },
+  "VRRex": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "6/8 assemble vrrex.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/vrrex/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under VRRex, VR"
+   ],
+   "warnings": []
+  },
+  "VRTrike": {
+   "exit": 1,
+   "seconds": 17,
+   "lastStep": "6/8 assemble vrtrike.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/vrtrike/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under VRTrike, VR"
+   ],
+   "warnings": []
+  },
+  "BrainSlug": {
+   "exit": 1,
+   "seconds": 23,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 0: recolouring changed no pixels; region 2: recolouring changed no pixels; region 3: recolouring changed no pixels; region 5: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under BrainSlug, Brain_Slug",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Exosuit": {
+   "exit": 1,
+   "seconds": 10,
+   "lastStep": "6/8 assemble exosuit.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/exosuit/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Exosuit"
+   ],
+   "warnings": []
+  },
+  "LionfishLion": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "2/8 discover + extract LionfishLion",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT LionfishLion_Dash_Up_End: bone l_footToeC1 length x0.11 of rest",
+   "review": [
+    "LionfishLion_Attack_Bite_Finisher: bone r_scapula length jumps x1.58 -> x1 between frames 21 and 22"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "MilkGlider": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract MilkGlider",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT MilkGlider_Attack_Bellyflop: bone l_handSpur scaled to (0.39, 1, 1)",
+   "review": [
+    "MilkGlider_Glide_Parachute_In: bone c_spine1 length jumps x1.17 -> x1.74 between frames 2 and 3; bone l_membrane2_2 length jumps x0.77 -> x0.35 between frames 2 and 3"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "SpaceDolphin": {
+   "exit": 1,
+   "seconds": 17,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 2: recolouring changed no pixels; region 3: recolouring changed no pixels; region 4: recolouring changed no pixels; region 5: recolouring changed no pixels",
+   "review": [
+    "SpaceDolphin_Attack_Recoil_Bomb: bone tail1 length jumps x1.12 -> x0.69 between frames 6 and 7",
+    "SpaceDolphin_Cuddle: bone tail1 length jumps x1.08 -> x1.62 between frames 39 and 40"
+   ],
+   "skipped": [
+    "reference: no ASA region images under SpaceDolphin, Space_Dolphin"
+   ],
+   "warnings": []
+  },
+  "Summoner": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Summoner",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT CSummoner-Falling: bone tentacleF1 length x0 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "AngelFox": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract AngelFox",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/LostColony/Dinos/YoungIceFox/DinoColorSet_IceFox: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "DevilFox": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract DevilFox",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/LostColony/Dinos/YoungIceFox/DinoColorSet_IceFox: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Neophyte": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "2/8 discover + extract Neophyte",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Neophyte_Idle_Death_Fwd: 3 bones jump in length: bone l_membrane_outer_b_01 length jumps x2.88 -> x1.92 between frames 0 and 1; bone l_calf_muscle_02 length jumps x1.4 -> x1.83 between frames 0 and 1; bone r_calf_muscle_01 length jumps x1.6 -> x2.04 between frames 0 and 1",
+   "review": [
+    "Neophyte_Idle_Death_Bak: bone c_head length jumps x1.12 -> x1.74 between frames 0 and 1",
+    "Neophyte_Idle_Death_Ctr: bone l_thigh_muscle_02 length jumps x2.12 -> x1.68 between frames 0 and 1; bone r_calf_muscle_01 length jumps x1.59 -> x2.07 between frames 0 and 1",
+    "Neophyte_Idle_Death_Rit: bone r_thigh_muscle_02 length jumps x2.1 -> x1.63 between frames 0 and 1; bone r_calf_muscle_02 length jumps x1.49 -> x1.89 between frames 0 and 1",
+    "Neophyte_Swim_Idle_Death_Ctr: bone l_thigh_muscle_02 length jumps x2.1 -> x1.68 between frames 0 and 1",
+    "Neophyte_Torpid_Idle_Death_Bak: bone r_membrane_outer_c_01 length jumps x1.96 -> x1 between frames 0 and 1",
+    "Neophyte_Torpid_Idle_Death_Lft: bone r_thigh_muscle_02 length jumps x1.73 -> x2.15 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "SnowDragon": {
+   "exit": 0,
+   "seconds": 34,
+   "lastStep": "done: snowdragon",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/snowdragon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/snowdragon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under SnowDragon, Snow_Dragon",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "SnowMonster": {
+   "exit": 1,
+   "seconds": 4,
+   "lastStep": "2/8 discover + extract SnowMonster",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/LostColony/Dinos/SnowMonster/DinoColorSet_SnowMonster: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "YoungIceFox_DinoCompanion": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract YoungIceFox_DinoCompanion",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/LostColony/Dinos/YoungIceFox/DinoColorSet_IceFox: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Amargasaurus": {
+   "exit": 0,
+   "seconds": 22,
+   "lastStep": "done: amargasaurus",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/amargasaurus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/amargasaurus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Amargasaurus",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Dinopithecus": {
+   "exit": 1,
+   "seconds": 22,
+   "lastStep": "6/8 assemble dinopithecus.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/dinopithecus/textures/None.png': No such file or directory (build_blend.py:225)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Dinopithecus"
+   ],
+   "warnings": []
+  },
+  "Sinomacrops": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Sinomacrops",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/LostIsland/Dinos/Sinomacrops/DinoColorSet_Sinomacrops: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "SpiderL_VAL": {
+   "exit": 0,
+   "seconds": 31,
+   "lastStep": "done: spiderl_val",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/spiderl_val/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/spiderl_val/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under SpiderL_VAL, Spider_L_VAL, SpiderL, Spider_L"
+   ],
+   "warnings": []
+  },
+  "Oasisaur": {
+   "exit": 1,
+   "seconds": 4,
+   "lastStep": "2/8 discover + extract Oasisaur",
+   "status": "fail",
+   "failure": "extract",
+   "error": null,
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "HelperBot": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract HelperBot",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT HelperBot_Charge_Fwd: bone l_antenna_02 length x0.01 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "JumpingSpider": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "2/8 discover + extract JumpingSpider",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT JumpingSpider_Mount_Fire: 3 bones jump in length: bone c_abdomen_1 length jumps x1 -> x1.54 between frames 7 and 8; bone c_abdomen_2 length jumps x1 -> x1.59 between frames 7 and 8; bone c_abdomen_3 length jumps x1 -> x1.52 between frames 7 and 8",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Zeppelin": {
+   "exit": 1,
+   "seconds": 4,
+   "lastStep": "2/8 discover + extract Zeppelin",
+   "status": "fail",
+   "failure": "extract",
+   "error": null,
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Axolotl_Small": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract Axolotl_Small",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Axolotl_Pet_Cocoon_In: bone root scaled to (0.72, 0.72, 0.72)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Palaeoctopus": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "2/8 discover + extract Palaeoctopus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Palaeoctopus_Attack_AOE: bone l_arm_a_base scaled to (1, 1.25, 1.25)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Parrot": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Parrot",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Parrot_Attack_Bite: bone l_shoulderFeather_Jnt scaled to (0.66, 1, 1)",
+   "review": [
+    "Parrot_Fly_Attack_Bite: bone r_Wing_Clavicle_Jnt length jumps x1.25 -> x1.72 between frames 17 and 18; bone Neck_02_Jnt length jumps x1.12 -> x1.54 between frames 10 and 11",
+    "Parrot_Torpid_Idle_Death_Ctr: bone l_feathersC_01_02_Jnt length jumps x1 -> x0.58 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Doggo": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "2/8 discover + extract Doggo",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT WasteDog_Charge_Fwd: bone c_neck_01 length x6.06 of rest",
+   "review": [
+    "WasteDog_Sit_Emote_RollOver: bone r_thigh_muscle_01 length jumps x1.52 -> x1.1 between frames 64 and 65",
+    "WasteDog_Sit_Idle_3: bone l_thigh_muscle_01 length jumps x1.52 -> x1.05 between frames 21 and 22; bone r_thigh_muscle_01 length jumps x1.52 -> x1.01 between frames 27 and 28",
+    "WasteDog_Attack_Bite_Add: bone c_neck_01 length jumps x1.1 -> x1.52 between frames 18 and 19",
+    "WasteDog_Bark_Happy_Add: bone c_neck_01 length jumps x0.77 -> x0.26 between frames 1 and 2",
+    "WasteDog_Fetch_Add: bone c_neck_01 length jumps x1.52 -> x2.04 between frames 18 and 19"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Achatina": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract Achatina",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Achatina-Hide-Idle: 19 of 45 bones off their usual length: c_neck3 x0.23 (usually x1.25), c_neck4 x0.75 (usually x1.16), l_eye2 x0.33 (usually x1), l_eye3 x0.22 (usually x1), l_eye4 x0.11 (usually x1), r_eye2 x0.34 (usually x1)",
+   "review": [
+    "Achatina-Move-Fwd_Death_Ctr: bone c_neck3 length jumps x1.94 -> x1.45 between frames 0 and 1; bone c_neck4 length jumps x1.94 -> x1.31 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Allo": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "2/8 discover + extract Allo",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Allosaurus-Attack-Gore: bone r_upperEye scaled to (-1, -1, -1)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Angler": {
+   "exit": 1,
+   "seconds": 16,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 4: recolouring changed no pixels",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Ankylo": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: ankylo",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/ankylo/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/ankylo/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Ankylo"
+   ],
+   "warnings": []
+  },
+  "Archa": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Archa",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Archaeopteryx-Idle_Death_Lft: bone r_wing_hand_base length x4.63 of rest",
+   "review": [
+    "Archaeopteryx-Idle_Death_Fwd: bone l_wing_elbow_base length jumps x1.81 -> x1.25 between frames 0 and 1",
+    "Archaeopteryx-Torpid-Idle_Death_Bak: bone l_wing_elbow_base length jumps x1.62 -> x1.19 between frames 12 and 13; bone Head_Jaw length jumps x1.79 -> x1.34 between frames 0 and 1",
+    "Archaeopteryx-Torpid-Idle_Death_Rit: bone l_wing_elbow_base length jumps x3.77 -> x2.13 between frames 0 and 1; bone r_wing_hand_base length jumps x1.06 -> x1.47 between frames 4 and 5"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Argent": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: argent",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/argent/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/argent/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Arthro": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Arthro",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Arthro: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Baryonyx": {
+   "exit": 0,
+   "seconds": 22,
+   "lastStep": "done: baryonyx",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/baryonyx/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/baryonyx/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Basilosaurus": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: basilosaurus",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/basilosaurus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/basilosaurus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Bat": {
+   "exit": 0,
+   "seconds": 25,
+   "lastStep": "done: bat",
+   "status": "pass",
+   "review": [
+    "Bat_Grnd_Startle: bone c_back2 length jumps x2.07 -> x1.45 between frames 28 and 29",
+    "    ~/Code/arkModels/output/bat/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/bat/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Bat"
+   ],
+   "warnings": []
+  },
+  "Beaver": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Beaver",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Bee": {
+   "exit": 0,
+   "seconds": 17,
+   "lastStep": "done: bee",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/bee/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/bee/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Bee"
+   ],
+   "warnings": []
+  },
+  "Bee_Queen": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: bee_queen",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/bee_queen/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/bee_queen/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Bee_Queen, Bee"
+   ],
+   "warnings": []
+  },
+  "Bigfoot": {
+   "exit": 0,
+   "seconds": 27,
+   "lastStep": "done: bigfoot",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/bigfoot/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/bigfoot/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Bigfoot"
+   ],
+   "warnings": []
+  },
+  "BoaFrill": {
+   "exit": 0,
+   "seconds": 22,
+   "lastStep": "done: boafrill",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/boafrill/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/boafrill/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under BoaFrill, Boa_Frill",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Carcha": {
+   "exit": 0,
+   "seconds": 29,
+   "lastStep": "done: carcha",
+   "status": "pass",
+   "review": [
+    "Carcharodontosaurus_Torpid_Out_Tamed: bone l_fingerC3 length jumps x1 -> x2.34 between frames 0 and 1",
+    "Carcharodontosaurus_Torpid_Out_Wild: bone l_fingerC3 length jumps x1 -> x2.34 between frames 0 and 1",
+    "    ~/Code/arkModels/output/carcha/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/carcha/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Carcha, Carcharodontosaurus"
+   ],
+   "warnings": []
+  },
+  "Carno": {
+   "exit": 1,
+   "seconds": 16,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 2: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Carno"
+   ],
+   "warnings": []
+  },
+  "Chalico": {
+   "exit": 0,
+   "seconds": 25,
+   "lastStep": "done: chalico",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/chalico/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/chalico/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Chalico, Chalicotherium"
+   ],
+   "warnings": []
+  },
+  "Cnidaria": {
+   "exit": 0,
+   "seconds": 15,
+   "lastStep": "done: cnidaria",
+   "status": "pass",
+   "review": [
+    "Cnidaria-Shock: bone tentacle61 length jumps x1.24 -> x1.68 between frames 1 and 2; bone tentacle73 length jumps x1.23 -> x1.66 between frames 1 and 2",
+    "    ~/Code/arkModels/output/cnidaria/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/cnidaria/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Cnidaria",
+    "AIM no head bone found (no jaw/eye bones or head-named bone), skipped"
+   ],
+   "warnings": []
+  },
+  "Coel": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: coel",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/coel/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/coel/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Coel, Coelacanth"
+   ],
+   "warnings": []
+  },
+  "Compy": {
+   "exit": 0,
+   "seconds": 19,
+   "lastStep": "done: compy",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/compy/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/compy/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Daeodon": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Daeodon",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Daeodon-Charge-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Deinonychus": {
+   "exit": 1,
+   "seconds": 20,
+   "lastStep": "6/8 assemble deinonychus.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/deinonychus/textures/None.png': No such file or directory (build_blend.py:225)",
+   "review": [
+    "Deinonychus_Pounce_Pin_In: bone r_toe_a_1 length jumps x1.53 -> x1 between frames 8 and 9; bone l_toe_a_1 length jumps x1.51 -> x1 between frames 8 and 9",
+    "Deinonychus_Swim_Idle_Death_Ctr: bone tongue_1 length jumps x1.88 -> x2.41 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Dilo": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: dilo",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/dilo/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/dilo/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Dilo"
+   ],
+   "warnings": []
+  },
+  "Dimetro": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: dimetro",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/dimetro/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/dimetro/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Dimetro, Dimetrodon"
+   ],
+   "warnings": []
+  },
+  "Dimorph": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Dimorph",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Dimorphodon-Cuddle: 4 bones jump in length: bone l_bigFinger1 length jumps x1.07 -> x1.74 between frames 155 and 156; bone l_miniFingerA3 length jumps x1.1 -> x2.09 between frames 155 and 156; bone l_frontArmWing1 length jumps x0.78 -> x0.37 between frames 154 and 155",
+   "review": [
+    "Dimorphodon-Fly-Idle_Death_Ctr: bone r_wingB1 length jumps x1.89 -> x1.39 between frames 0 and 1",
+    "Dimorphodon-Torpid-Idle_Death_Bak: bone l_bigFinger1 length jumps x1.98 -> x1.56 between frames 0 and 1; bone r_bigFinger1 length jumps x1.76 -> x1.13 between frames 1 and 2",
+    "Dimorphodon-Torpid-Idle_Death_Ctr: bone l_bigFinger1 length jumps x1.61 -> x1.17 between frames 1 and 2; bone r_bigFinger1 length jumps x1.83 -> x1.2 between frames 1 and 2",
+    "Dimorphodon-Torpid-Idle_Death_Fwd: bone l_bigFinger1 length jumps x1.61 -> x1.16 between frames 1 and 2; bone r_bigFinger1 length jumps x1.84 -> x1.2 between frames 1 and 2",
+    "Dimorphodon-Torpid-Idle_Death_Lft: bone l_bigFinger1 length jumps x1.99 -> x1.59 between frames 0 and 1; bone r_bigFinger1 length jumps x1.78 -> x1.15 between frames 1 and 2"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Diplocaulus": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Diplocaulus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Diplocaulus-Swim-Startled: bone c_neck1 length x4.48 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Diplodocus": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: diplodocus",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/diplodocus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/diplodocus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Direbear": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Direbear",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Direwolf": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Direwolf",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_WolfFur: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "DodoRex": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "6/8 assemble dodorex.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/dodorex/textures/None.png': No such file or directory (build_blend.py:225)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under DodoRex, Dodo_Rex"
+   ],
+   "warnings": []
+  },
+  "Doed": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: doed",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/doed/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/doed/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Dolphin": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Dolphin",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Dolphin-Torpid-Eat_Wake: bone root scaled to (2, 2, 2)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Dragonfly": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: aim semantics: Up above Center violated; aim semantics: Dwn below Center violated",
+   "review": [
+    "Dragonfly-Idle_Death_Bak: bone c_head length jumps x1 -> x0.38 between frames 1 and 2",
+    "Dragonfly-Idle_Death_Fwd: bone c_head length jumps x2.87 -> x1.19 between frames 1 and 2",
+    "Dragonfly-Idle_Death_Rit: bone c_head length jumps x0.99 -> x1.96 between frames 0 and 1"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Dragonfly"
+   ],
+   "warnings": []
+  },
+  "DungBeetle": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: dungbeetle",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/dungbeetle/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/dungbeetle/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under DungBeetle, Dung_Beetle"
+   ],
+   "warnings": []
+  },
+  "Dunkle": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: dunkle",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/dunkle/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/dunkle/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Dunkle, Dunkleosteus"
+   ],
+   "warnings": []
+  },
+  "Eel": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 0: recolouring changed no pixels; region 4: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Eel"
+   ],
+   "warnings": []
+  },
+  "Equus": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Equus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Equus-Attack-Buck: bone transform1 scaled to (0.39, 0.39, 0.39)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "FlyingAnt": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: flyingant",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/flyingant/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/flyingant/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under FlyingAnt, Flying_Ant, Ant"
+   ],
+   "warnings": []
+  },
+  "Galli": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: galli",
+   "status": "pass",
+   "review": [
+    "Gallimimus-Idle_Death_Lft: bone c_jaw length jumps x1.8 -> x1.28 between frames 1 and 2",
+    "Gallimimus-Idle_Death_Rit: bone c_jaw length jumps x1.67 -> x2.12 between frames 0 and 1",
+    "Gallimimus-Move-Fwd_Death_Lft: bone c_jaw length jumps x1.1 -> x1.65 between frames 0 and 1",
+    "Gallimimus-Torpid-Idle_Death_Rit: bone c_jaw length jumps x1.4 -> x2 between frames 0 and 1",
+    "    ~/Code/arkModels/output/galli/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/galli/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Galli, Gallimimus"
+   ],
+   "warnings": []
+  },
+  "Gorilla": {
+   "exit": 1,
+   "seconds": 19,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 5: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Gorilla"
+   ],
+   "warnings": []
+  },
+  "Griffin": {
+   "exit": 0,
+   "seconds": 30,
+   "lastStep": "done: griffin",
+   "status": "pass",
+   "review": [
+    "Griffin-Fly-Dive-Swipe: bone l_wingtissue1_exp length jumps x1.17 -> x1.67 between frames 15 and 16; bone r_wingtissue1_exp length jumps x1.18 -> x1.61 between frames 14 and 15",
+    "Griffin-Fly-Takeoff: bone r_wingtissue1_exp length jumps x2.04 -> x0.83 between frames 24 and 25",
+    "    ~/Code/arkModels/output/griffin/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/griffin/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Griffin",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Hesperornis": {
+   "exit": 0,
+   "seconds": 19,
+   "lastStep": "done: hesperornis",
+   "status": "pass",
+   "review": [
+    "Hesperornis-Mounted-Idle_Death_Fwd: bone c_neck3 length jumps x1.97 -> x1.19 between frames 1 and 2; bone c_head length jumps x1.07 -> x2.66 between frames 0 and 1",
+    "Hesperornis-Move-Fwd_Death_Fwd: bone c_neck3 length jumps x1.61 -> x1.19 between frames 0 and 1",
+    "    ~/Code/arkModels/output/hesperornis/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/hesperornis/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Hyaenodon": {
+   "exit": 0,
+   "seconds": 28,
+   "lastStep": "done: hyaenodon",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/hyaenodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/hyaenodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Ichthyornis": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Ichthyornis",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Ichthyornis-Ground-Idle_Death_Lft: 5 bones jump in length: bone l_wingFeatherB1 length jumps x1.62 -> x1.14 between frames 0 and 1; bone r_clavicle length jumps x1.52 -> x0.99 between frames 0 and 1; bone r_shoulder length jumps x2.51 -> x1.7 between frames 0 and 1",
+   "review": [
+    "Ichthyornis-Chomp-Idle_Death_Lft: bone c_neck4 length jumps x1.66 -> x1.21 between frames 2 and 3",
+    "Ichthyornis-Dive-Idle_Death_Fwd: bone c_neck4 length jumps x1.32 -> x0.69 between frames 1 and 2",
+    "Ichthyornis-Swim-Idle_Death_Ctr: bone c_neck2 length jumps x2.04 -> x1.52 between frames 0 and 1",
+    "Ichthyornis-Torpid-Idle_Death_Bak: bone c_neck4 length jumps x2.52 -> x2.07 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Iguanodon": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: iguanodon",
+   "status": "pass",
+   "review": [
+    "Iguanodon-Biped-Attack-Claws: bone l_scapula length jumps x0.96 -> x1.39 between frames 11 and 12",
+    "Iguanodon-Biped-Attack-Thumbs: bone l_scapula length jumps x1.29 -> x1.73 between frames 15 and 16",
+    "Iguanodon-Biped-Attack-Thumbs-Move: bone r_scapula length jumps x1.26 -> x1.7 between frames 12 and 13",
+    "    ~/Code/arkModels/output/iguanodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/iguanodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Kairuku": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: kairuku",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/kairuku/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/kairuku/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Kaprosuchus": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: kaprosuchus",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/kaprosuchus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/kaprosuchus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Kentro": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: kentro",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/kentro/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/kentro/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Kentro, Kentrosaurus"
+   ],
+   "warnings": []
+  },
+  "Leedsichthys": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "6/8 assemble leedsichthys.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Liopleurodon": {
+   "exit": 0,
+   "seconds": 19,
+   "lastStep": "done: liopleurodon",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/liopleurodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/liopleurodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Lystro": {
+   "exit": 0,
+   "seconds": 18,
+   "lastStep": "done: lystro",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/lystro/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/lystro/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Lystro, Lystrosaurus"
+   ],
+   "warnings": []
+  },
+  "Mammoth": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Mammoth",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Mammoth: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Manta": {
+   "exit": 1,
+   "seconds": 15,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 5: recolouring changed no pixels",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Microraptor": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Microraptor",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Monkey": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: monkey",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/monkey/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/monkey/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Monkey"
+   ],
+   "warnings": []
+  },
+  "Mosa": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: mosa",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/mosa/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/mosa/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Mosa, Mosasaurus"
+   ],
+   "warnings": []
+  },
+  "Moschops": {
+   "exit": 1,
+   "seconds": 16,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 2: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [
+    "Moschops-Torpid-Out-Tamed: bone c_tongue1 length jumps x1.24 -> x1.85 between frames 80 and 81"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Otter": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: otter",
+   "status": "pass",
+   "review": [
+    "Otter-Startle: bone c_Head length jumps x0.39 -> x0.92 between frames 13 and 14",
+    "    ~/Code/arkModels/output/otter/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/otter/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Oviraptor": {
+   "exit": 0,
+   "seconds": 25,
+   "lastStep": "done: oviraptor",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/oviraptor/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/oviraptor/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Pachy": {
+   "exit": 1,
+   "seconds": 16,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Pachyrhino": {
+   "exit": 1,
+   "seconds": 18,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [
+    "Pachyrhinosaurus-Torpid-In: bone l_scapula length jumps x0.64 -> x1.14 between frames 40 and 41"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Pachyrhino, Pachyrhinosaurus"
+   ],
+   "warnings": []
+  },
+  "Para": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: para",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/para/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/para/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Para"
+   ],
+   "warnings": []
+  },
+  "Paracer": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Paracer",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Pegomastax": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract Pegomastax",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Pegomastax-Mount-Idle_Death_Rit: bone c_jaw length x4.83 of rest",
+   "review": [
+    "Pegomastax-Torpid-Idle_Death_Bak: bone c_jaw length jumps x1.62 -> x1.01 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Pela": {
+   "exit": 1,
+   "seconds": 20,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [
+    "Pelagornis-Swim-Idle_Death_Ctr: bone l_wingFeatherB1 length jumps x1.63 -> x0.99 between frames 0 and 1; bone r_wingFeatherB1 length jumps x1.57 -> x1.02 between frames 0 and 1",
+    "Pelagornis-Take-Off: bone r_wingFeatherB8 length jumps x0.59 -> x1 between frames 14 and 15",
+    "Pelagornis-Torpid-Idle_Death_Bak: bone l_toeB2 length jumps x1.61 -> x1.06 between frames 2 and 3",
+    "Pelagornis-Torpid-Idle_Death_Lft: bone l_toeB2 length jumps x1.28 -> x0.78 between frames 0 and 1"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Pela, Pelagornis"
+   ],
+   "warnings": []
+  },
+  "Phiomia": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: phiomia",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/phiomia/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/phiomia/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Piranha": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: aim semantics: Up above Center violated; region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Plesiosaur": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Plesiosaur",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Plesiosaur-Attack-Bite: bone root scaled to (2, 2, 2)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Procoptodon": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Procoptodon",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Ptero": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Ptero",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Ptero-Ground-Move-Fwd_Death_Lft: bone c_jaw length x5.95 of rest",
+   "review": [
+    "Ptero-Ground-Idle_Death_Bak: bone c_jaw length jumps x1.85 -> x1.44 between frames 0 and 1",
+    "Ptero-Ground-Idle_Death_Rit: bone c_head length jumps x1.73 -> x1.24 between frames 2 and 3",
+    "Ptero-Torpid-Idle_Death_Lft: bone c_head length jumps x2.4 -> x1.93 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Purlovia": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: purlovia",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/purlovia/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/purlovia/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Quetz": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Quetz",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Quetzalcoatlus-Torpid-Out-Tamed: 3 bones jump in length: bone r_frontArmWing length jumps x1.03 -> x0.59 between frames 77 and 78; bone l_frontArmWing1 length jumps x1.26 -> x0.62 between frames 52 and 53; bone l_miniFingerA3 length jumps x1.22 -> x1.71 between frames 73 and 74",
+   "review": [
+    "Quetzalcoatlus-Cuddle: bone r_frontArmWing length jumps x0.96 -> x0.46 between frames 26 and 27; bone l_frontArmWing1 length jumps x1.06 -> x0.62 between frames 25 and 26",
+    "Quetzalcoatlus-Take-Off-Platform: bone r_frontArmWing length jumps x1.75 -> x1.34 between frames 5 and 6",
+    "Quetzalcoatlus-Ground-Hurt-Rit: bone r_clavicle length jumps x0.73 -> x0.29 between frames 1 and 2",
+    "Quetzalcoatlus-Ground-Startled: bone r_frontArmWing length jumps x1.13 -> x0.7 between frames 2 and 3"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Raptor": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: raptor",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/raptor/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/raptor/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Rex": {
+   "exit": 0,
+   "seconds": 24,
+   "lastStep": "done: rex",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/rex/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/rex/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Rhino": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Rhino",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Rhynio": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "2/8 discover + extract Rhynio",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Rhyniognatha_Fly_Impregnate: 7 bones jump in length: bone c_tail2 length jumps x1.33 -> x1.97 between frames 40 and 41; bone c_tail3 length jumps x1.3 -> x1.92 between frames 40 and 41; bone c_tail4 length jumps x0.78 -> x1.24 between frames 39 and 40",
+   "review": [
+    "Rhyniognatha_Fly_Attack_Resin_Bomb: bone c_tail5 length jumps x0.39 -> x0.79 between frames 28 and 29"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Saber": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: saber",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/saber/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/saber/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Saber"
+   ],
+   "warnings": []
+  },
+  "Salmon": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Salmon",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Sarco": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Sarco",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Sarco: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Sauropod": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: sauropod",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/sauropod/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/sauropod/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Sauropod"
+   ],
+   "warnings": []
+  },
+  "Scorpion": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: scorpion",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/scorpion/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/scorpion/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Scorpion"
+   ],
+   "warnings": []
+  },
+  "Sheep": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Sheep",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "SpiderL": {
+   "exit": 0,
+   "seconds": 26,
+   "lastStep": "done: spiderl",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/spiderl/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/spiderl/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under SpiderL, Spider_L, Spider-Large"
+   ],
+   "warnings": []
+  },
+  "SpiderS": {
+   "exit": 1,
+   "seconds": 22,
+   "lastStep": "6/8 assemble spiders.blend",
+   "status": "fail",
+   "failure": "no FAILED line",
+   "error": null,
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under SpiderS, Spider_S, Spider-Small"
+   ],
+   "warnings": []
+  },
+  "Spino": {
+   "exit": 0,
+   "seconds": 26,
+   "lastStep": "done: spino",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/spino/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/spino/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Stag": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Stag",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Stego": {
+   "exit": 0,
+   "seconds": 25,
+   "lastStep": "done: stego",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/stego/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/stego/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Tapejara": {
+   "exit": 1,
+   "seconds": 21,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 2: recolouring changed no pixels",
+   "review": [
+    "Tapejara-Attack: bone r_rearArmWing length jumps x1.25 -> x1.71 between frames 30 and 31",
+    "Tapejara-Idle_Death_Ctr: bone l_mediumFinger1 length jumps x0.61 -> x1.27 between frames 0 and 1",
+    "Tapejara-Move-Fwd_Death_Ctr: bone r_mediumFinger1 length jumps x2.05 -> x0.94 between frames 0 and 1",
+    "Tapejara-Move-Fwd_Death_Fwd: bone r_mediumFinger1 length jumps x2.35 -> x1.1 between frames 0 and 1",
+    "Tapejara-Move-Fwd_Death_Rit: bone l_mediumFinger1 length jumps x0.82 -> x1.33 between frames 1 and 2",
+    "Tapejara-Torpid-Idle_Death_Fwd: bone r_mediumFinger1 length jumps x0.31 -> x0.78 between frames 0 and 1",
+    "Tapejara-Torpid-Idle_Death_Lft: bone r_mediumFinger1 length jumps x1.57 -> x0.71 between frames 1 and 2"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "TerrorBird": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract TerrorBird",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Therizino": {
+   "exit": 0,
+   "seconds": 28,
+   "lastStep": "done: therizino",
+   "status": "pass",
+   "review": [
+    "Therizinosaurus_Idle_Death_Lft: bone l_fingerC2 length jumps x1.09 -> x1.81 between frames 34 and 35",
+    "    ~/Code/arkModels/output/therizino/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/therizino/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Thylacoleo": {
+   "exit": 0,
+   "seconds": 29,
+   "lastStep": "done: thylacoleo",
+   "status": "pass",
+   "review": [
+    "Thylacoleo-Climb-Up-In_Anim: bone Head length jumps x1.27 -> x0.77 between frames 18 and 19",
+    "    ~/Code/arkModels/output/thylacoleo/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/thylacoleo/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Titanosaur": {
+   "exit": 1,
+   "seconds": 14,
+   "lastStep": "6/8 assemble titanosaur.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Toad": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Toad",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Toad-Attack-Stab: bone c_tongue3 length x9.43 of rest",
+   "review": [
+    "Toad-Charge-Fwd: bone l_fingerA1 length jumps x1 -> x2.11 between frames 1 and 2",
+    "Toad-Jump-In: bone l_fingerA1 length jumps x1 -> x2.01 between frames 64 and 65",
+    "Toad-Move-Fwd: bone l_fingerA1 length jumps x1 -> x2.11 between frames 1 and 2"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Trike": {
+   "exit": 0,
+   "seconds": 27,
+   "lastStep": "done: trike",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/trike/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/trike/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Trike"
+   ],
+   "warnings": []
+  },
+  "Troodon": {
+   "exit": 0,
+   "seconds": 19,
+   "lastStep": "done: troodon",
+   "status": "pass",
+   "review": [
+    "Troodon-Idle_Death_Bak: bone c_jaw length jumps x1.75 -> x1.24 between frames 1 and 2",
+    "    ~/Code/arkModels/output/troodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/troodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Tropeognathus": {
+   "exit": 1,
+   "seconds": 15,
+   "lastStep": "6/8 assemble tropeognathus.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "RuntimeError: Error: Cannot read '~/Code/arkModels/output/tropeognathus/textures/None.png': No such file or directory (build_blend.py:328)",
+   "review": [
+    "Tapejara-Attack: bone r_rearArmWing length jumps x1.98 -> x2.72 between frames 30 and 31",
+    "Tapejara-Idle_Death_Ctr: bone l_mediumFinger1 length jumps x0.61 -> x1.27 between frames 0 and 1",
+    "Tapejara-Move-Fwd_Death_Ctr: bone r_mediumFinger1 length jumps x2.05 -> x0.94 between frames 0 and 1",
+    "Tapejara-Move-Fwd_Death_Fwd: bone r_mediumFinger1 length jumps x2.35 -> x1.1 between frames 0 and 1",
+    "Tapejara-Move-Fwd_Death_Rit: bone l_mediumFinger1 length jumps x0.82 -> x1.33 between frames 1 and 2",
+    "Tapejara-Startled: bone r_rearArmWing length jumps x1.58 -> x2.01 between frames 5 and 6",
+    "Tapejara-Torpid-Idle_Death_Fwd: bone r_mediumFinger1 length jumps x0.31 -> x0.78 between frames 0 and 1",
+    "Tapejara-Torpid-Idle_Death_Lft: bone r_mediumFinger1 length jumps x1.57 -> x0.71 between frames 1 and 2"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Tropeognathus"
+   ],
+   "warnings": []
+  },
+  "Turkey": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Turkey",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Turtle": {
+   "exit": 1,
+   "seconds": 15,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 2: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Turtle"
+   ],
+   "warnings": []
+  },
+  "Tusoteuthis": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract Tusoteuthis",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Tusoteuthis-Attack-Grab-Out: bone c_body1 scaled to (1.28, 1.28, 1.28)",
+   "review": [
+    "Tusoteuthis-Attack: bone r_tentacleE5 length jumps x0.41 -> x0.85 between frames 6 and 7"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Yutyrannus": {
+   "exit": 0,
+   "seconds": 22,
+   "lastStep": "done: yutyrannus",
+   "status": "pass",
+   "review": [
+    "Yutyrannus_Charge_fwd: bone Head length jumps x1.97 -> x1.4 between frames 18 and 19",
+    "Yutyrannus_Charge_Lft: bone Head length jumps x2.01 -> x1.42 between frames 18 and 19",
+    "Yutyrannus_Charge_Rit: bone Head length jumps x1.02 -> x1.47 between frames 12 and 13",
+    "Yutyrannus_Cuddle: bone Head length jumps x1.27 -> x1.92 between frames 27 and 28",
+    "Yutyrannus_Idle_Death_Bak: bone r_FrontLeg_Knee length jumps x1 -> x0.55 between frames 0 and 1",
+    "Yutyrannus_Idle_Death_Ctr: bone Neck_02 length jumps x1.01 -> x0.54 between frames 0 and 1; bone Head length jumps x1 -> x0.38 between frames 0 and 1",
+    "Yutyrannus_Idle_Death_Lft: bone Head length jumps x0.68 -> x1.11 between frames 1 and 2; bone l_FrontLeg_Knee length jumps x1 -> x0.59 between frames 0 and 1",
+    "Yutyrannus_Idle_Death_Rit: bone Head length jumps x0.69 -> x1.11 between frames 1 and 2",
+    "Yutyrannus_Torpid_Idle_Death_Fwd: bone Head length jumps x1.01 -> x1.49 between frames 1 and 2",
+    "    ~/Code/arkModels/output/yutyrannus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/yutyrannus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "camelsaurus": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract camelsaurus",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Camelsaurus_Move_Eat_Anim: bone root scaled to (2, 2, 2)",
+   "review": [
+    "Camelsaurus_Idle_Death_Lft: bone d_jaw_jnt length jumps x1.13 -> x1.54 between frames 4 and 5"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Deathworm": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "6/8 assemble deathworm.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "DodoWyvern": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract DodoWyvern",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Jerboa": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: jerboa",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/jerboa/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/jerboa/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Manticore": {
+   "exit": 1,
+   "seconds": 15,
+   "lastStep": "6/8 assemble manticore.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [
+    "Manticore-Fly-Attack-Quills: bone r_wingtissue1_exp length jumps x0.73 -> x1.18 between frames 39 and 40",
+    "Manticore-Fly-Fall-death: bone r_wingtissue1_exp length jumps x1.04 -> x1.65 between frames 1 and 2",
+    "Manticore-Fly-Out: bone r_wingtissue1_exp length jumps x0.89 -> x1.59 between frames 29 and 30",
+    "Manticore-Fly-to-Fall: bone r_wingtissue1_exp length jumps x1.15 -> x2 between frames 0 and 1; bone l_wingtissue1_exp length jumps x1.13 -> x1.97 between frames 0 and 1",
+    "Manticore-Idle_Death_Bak: bone r_fingerIndex1_exp length jumps x1.07 -> x1.48 between frames 0 and 1",
+    "Manticore-Idle_Death_Ctr: bone r_fingerIndex1_exp length jumps x1.07 -> x1.48 between frames 0 and 1",
+    "Manticore-Idle_Death_Fwd: bone r_fingerIndex1_exp length jumps x1.07 -> x1.49 between frames 0 and 1",
+    "Manticore-Idle_Death_Lft: bone r_fingerIndex1_exp length jumps x1.07 -> x1.49 between frames 0 and 1",
+    "Manticore-Idle_Death_Rit: bone r_fingerIndex1_exp length jumps x1.07 -> x1.49 between frames 0 and 1",
+    "Manticore-Move-Fwd_Death_Bak: bone r_fingerIndex1_exp length jumps x1.29 -> x1.81 between frames 0 and 1; bone r_fingerIndex2_exp length jumps x1.57 -> x1.16 between frames 1 and 2",
+    "Manticore-Move-Fwd_Death_Ctr: bone r_fingerIndex1_exp length jumps x1.28 -> x1.84 between frames 0 and 1",
+    "Manticore-Move-Fwd_Death_Fwd: bone r_fingerIndex1_exp length jumps x1.29 -> x1.81 between frames 0 and 1",
+    "Manticore-Move-Fwd_Death_Lft: bone r_fingerIndex1_exp length jumps x1.28 -> x1.83 between frames 0 and 1",
+    "Manticore-Move-Fwd_Death_Rit: bone r_fingerIndex1_exp length jumps x1.29 -> x1.7 between frames 0 and 1"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Manticore"
+   ],
+   "warnings": []
+  },
+  "Mantis": {
+   "exit": 1,
+   "seconds": 20,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 1: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Moth": {
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: moth",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/moth/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/moth/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Moth",
+    "AIM no head bone found (no jaw/eye bones or head-named bone), skipped"
+   ],
+   "warnings": []
+  },
+  "Phoenix": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "6/8 assemble phoenix.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "RockGolem": {
+   "exit": 1,
+   "seconds": 14,
+   "lastStep": "6/8 assemble rockgolem.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under RockGolem, Rock_Golem"
+   ],
+   "warnings": []
+  },
+  "SpineyLizard": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: spineylizard",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/spineylizard/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/spineylizard/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under SpineyLizard, Spiney_Lizard",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Vulture": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "6/8 assemble vulture.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [
+    "Vulture-Ground-Move-Fwd_Death_Rit: bone c_jaw length jumps x2 -> x1.29 between frames 0 and 1",
+    "Vulture-Torpid-Idle_Death_Bak: bone c_jaw length jumps x1.97 -> x1.23 between frames 0 and 1"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Wyvern_Lightning": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Wyvern_Lightning",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Wyvern_Poison": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Wyvern_Poison",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "IceKaiju": {
+   "status": "fail",
+   "exit": null,
+   "seconds": 0,
+   "failure": "discovery",
+   "error": "InvalidDataException: ShooterGame/Content/Extinction/Dinos/IceKaiju/IceKaiju_Character_BP imports no skeletal mesh (checked IceKaiju_Character_BP -> IceKaiju_Character_BP_Interface)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Axolotl": {
+   "status": "fail",
+   "exit": null,
+   "seconds": 0,
+   "failure": "discovery",
+   "error": "InvalidDataException: ShooterGame/Content/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Character_BP imports no skeletal mesh (checked Axolotl_Character_BP)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "DinoCompanion": {
+   "status": "fail",
+   "exit": null,
+   "seconds": 0,
+   "failure": "discovery",
+   "error": "InvalidDataException: ShooterGame/Content/Packs/Wasteland/Dinos/CompanionDino/DinoCompanion_Character_BP imports no skeletal mesh (checked DinoCompanion_Character_BP -> Dino_Character_BP_Pack)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Ant": {
+   "status": "fail",
+   "exit": null,
+   "seconds": 0,
+   "failure": "discovery",
+   "error": "InvalidDataException: ShooterGame/Content/PrimalEarth/Dinos/Ant/Ant_Character_BP imports no skeletal mesh (checked Ant_Character_BP)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Jugbug_Oil": {
+   "status": "fail",
+   "exit": null,
+   "seconds": 0,
+   "failure": "discovery",
+   "error": "InvalidDataException: ShooterGame/Content/ScorchedEarth/Dinos/JugBug/Jugbug_Oil_Character_BP imports no skeletal mesh (checked Jugbug_Oil_Character_BP)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Jugbug_Water": {
+   "status": "fail",
+   "exit": null,
+   "seconds": 0,
+   "failure": "discovery",
+   "error": "InvalidDataException: ShooterGame/Content/ScorchedEarth/Dinos/JugBug/Jugbug_Water_Character_BP imports no skeletal mesh (checked Jugbug_Water_Character_BP)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "ChalkGolem": {
+   "exit": 1,
+   "seconds": 15,
+   "lastStep": "6/8 assemble chalkgolem.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under ChalkGolem, Chalk_Golem"
+   ],
+   "warnings": []
+  },
+  "Direbear_LL": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Direbear_LL",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Bigfoot: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Direwolf_LL": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Direwolf_LL",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_WolfFur: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "IceGolem": {
+   "exit": 1,
+   "seconds": 14,
+   "lastStep": "6/8 assemble icegolem.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under IceGolem, Ice_Golem"
+   ],
+   "warnings": []
+  },
+  "Iceworm_Queen": {
+   "exit": 1,
+   "seconds": 13,
+   "lastStep": "6/8 assemble iceworm_queen.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Iceworm_Queen, Iceworm"
+   ],
+   "warnings": []
+  },
+  "LavaGolem": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract LavaGolem",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/Genesis/Dinos/BiomeVariants/Lava_Golem/DinoColorSet_Volcano_Golem: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "Wyvern_Ash": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Wyvern_Ash",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "EndDrone_Lunar": {
+   "exit": 1,
+   "seconds": 5,
+   "lastStep": "2/8 discover + extract EndDrone_Lunar",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Drone-Attack2-Blast: bone c_Back length x4.33 of rest",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "EndTank_Lunar": {
+   "exit": 0,
+   "seconds": 21,
+   "lastStep": "done: endtank_lunar",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/endtank_lunar/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/endtank_lunar/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under EndTank_Lunar, End_Tank_Lunar, Tank",
+    "AIM no head bone found (no jaw/eye bones or head-named bone), skipped"
+   ],
+   "warnings": []
+  },
+  "Lunar_Salmon": {
+   "exit": 1,
+   "seconds": 11,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Lunar_Salmon"
+   ],
+   "warnings": []
+  },
+  "RaceDolphin": {
+   "exit": 1,
+   "seconds": 6,
+   "lastStep": "2/8 discover + extract RaceDolphin",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Dolphin-Torpid-Eat_Wake: bone root scaled to (2, 2, 2)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "RaceSnow_Saber": {
+   "exit": 1,
+   "seconds": 19,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 2: recolouring changed no pixels; region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under RaceSnow_Saber, Race_Snow_Saber, Race"
+   ],
+   "warnings": []
+  },
+  "Rare_Lunar_Salmon": {
+   "exit": 1,
+   "seconds": 12,
+   "lastStep": "7/8 blend gates",
+   "status": "fail",
+   "failure": "blend gates",
+   "error": "GATE FAIL: region 3: recolouring changed no pixels",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under Rare_Lunar_Salmon, Lunar_Salmon"
+   ],
+   "warnings": []
+  },
+  "VRDaeodon": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract VRDaeodon",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Daeodon-Charge-Fwd: bone transform1 scaled to (0.39, 0.39, 0.39)",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "VRYutyrannus": {
+   "exit": 0,
+   "seconds": 23,
+   "lastStep": "done: vryutyrannus",
+   "status": "pass",
+   "review": [
+    "Yutyrannus_Charge_fwd: bone Head length jumps x1.97 -> x1.4 between frames 18 and 19",
+    "Yutyrannus_Charge_Lft: bone Head length jumps x2.01 -> x1.42 between frames 18 and 19",
+    "Yutyrannus_Charge_Rit: bone Head length jumps x1.02 -> x1.47 between frames 12 and 13",
+    "Yutyrannus_Cuddle: bone Head length jumps x1.27 -> x1.92 between frames 27 and 28",
+    "Yutyrannus_Idle_Death_Bak: bone r_FrontLeg_Knee length jumps x1 -> x0.55 between frames 0 and 1",
+    "Yutyrannus_Idle_Death_Ctr: bone Neck_02 length jumps x1.01 -> x0.54 between frames 0 and 1; bone Head length jumps x1 -> x0.38 between frames 0 and 1",
+    "Yutyrannus_Idle_Death_Lft: bone Head length jumps x0.68 -> x1.11 between frames 1 and 2; bone l_FrontLeg_Knee length jumps x1 -> x0.59 between frames 0 and 1",
+    "Yutyrannus_Idle_Death_Rit: bone Head length jumps x0.69 -> x1.11 between frames 1 and 2",
+    "Yutyrannus_Torpid_Idle_Death_Fwd: bone Head length jumps x1.01 -> x1.49 between frames 1 and 2",
+    "    ~/Code/arkModels/output/vryutyrannus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/vryutyrannus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under VRYutyrannus, VR"
+   ],
+   "warnings": []
+  },
+  "BunnyOviraptor": {
+   "exit": 0,
+   "seconds": 26,
+   "lastStep": "done: bunnyoviraptor",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/bunnyoviraptor/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/bunnyoviraptor/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under BunnyOviraptor, Bunny_Oviraptor, Oviraptor"
+   ],
+   "warnings": []
+  },
+  "CrystalWyvern_Blood": {
+   "exit": 1,
+   "seconds": 7,
+   "lastStep": "2/8 discover + extract CrystalWyvern_Blood",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "CrystalWyvern_Ember": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract CrystalWyvern_Ember",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "CrystalWyvern_WS": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract CrystalWyvern_WS",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  },
+  "Gigant": {
+   "exit": 0,
+   "seconds": 34,
+   "lastStep": "done: gigant",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/gigant/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/gigant/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Gigant, Giganotosaurus",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": []
+  },
+  "Yeti": {
+   "exit": 1,
+   "seconds": 3,
+   "lastStep": "2/8 discover + extract Yeti",
+   "status": "fail",
+   "failure": "extract",
+   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Yeti: colour set definitions not found in the raw bytes",
+   "review": [],
+   "skipped": [],
+   "warnings": []
+  },
+  "RubbleGolem": {
+   "exit": 1,
+   "seconds": 17,
+   "lastStep": "6/8 assemble rubblegolem.blend",
+   "status": "fail",
+   "failure": "build_blend",
+   "error": "TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:91)",
+   "review": [],
+   "skipped": [
+    "reference: no ASA region images under RubbleGolem, Rubble_Golem, RockGolem, Rock_Golem"
+   ],
+   "warnings": []
+  },
+  "Wyvern_Fire": {
+   "exit": 1,
+   "seconds": 8,
+   "lastStep": "2/8 discover + extract Wyvern_Fire",
+   "status": "fail",
+   "failure": "suspect clips (see above)",
+   "error": "SUSPECT Wyvern-Fly-Idle: bone l_nostril_exp scaled to (0.87, 0.87, 0.68)",
+   "review": [
+    "Wyvern-Falling_Death_Ctr: bone neck0_exp length jumps x1.14 -> x3.02 between frames 1 and 2",
+    "Wyvern-Ground-Idle_Death_Bak: bone neck0_exp length jumps x0.96 -> x2 between frames 32 and 33",
+    "Wyvern-Ground-Idle_Death_Ctr: bone neck0_exp length jumps x2.58 -> x3.31 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Lft: bone neck0_exp length jumps x1.01 -> x2.26 between frames 0 and 1",
+    "Wyvern-Ground-Idle_Death_Rit: bone neck0_exp length jumps x1.02 -> x1.65 between frames 3 and 4",
+    "Wyvern-Ground-Move-Fwd_Death_Lft: bone neck0_exp length jumps x1.07 -> x1.61 between frames 0 and 1",
+    "Wyvern-Eat-Walking: bone tongue3_exp length jumps x2.67 -> x2.21 between frames 15 and 16"
+   ],
+   "skipped": [],
+   "warnings": []
+  }
+ },
+ "causes": {
+  "suspect clips (see above) :: SUSPECT <name>: bone c_head length xN of rest": [
+   "Basilisk"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_Leg_Hip xN (usually xN), l_Leg_KneeN xN (usually xN), l_Leg_KneeN xN (usually xN), l_Leg_Ball xN (usually": [
+   "LanternBird"
+  ],
+  "build_blend :: TypeError: 'float' object cannot be interpreted as an integer (build_blend.py:N)": [
+   "LanternGoat",
+   "Cerberus",
+   "Leedsichthys",
+   "Titanosaur",
+   "Deathworm",
+   "Manticore",
+   "Phoenix",
+   "RockGolem",
+   "Vulture",
+   "ChalkGolem",
+   "IceGolem",
+   "Iceworm_Queen",
+   "RubbleGolem"
+  ],
+  "extract :: ERROR: InvalidDataException: <path> colour set definitions not found in the raw bytes": [
+   "LanternLizard",
+   "Bison",
+   "DeinotheriumASA",
+   "FireLion",
+   "Enforcer",
+   "Gacha",
+   "GasBags",
+   "Scout",
+   "Desmodus",
+   "AngelFox",
+   "DevilFox",
+   "SnowMonster",
+   "YoungIceFox_DinoCompanion",
+   "Sinomacrops",
+   "Arthro",
+   "Beaver",
+   "Direbear",
+   "Direwolf",
+   "Mammoth",
+   "Microraptor",
+   "Paracer",
+   "Procoptodon",
+   "Rhino",
+   "Salmon",
+   "Sarco",
+   "Sheep",
+   "Stag",
+   "TerrorBird",
+   "Turkey",
+   "Direbear_LL",
+   "Direwolf_LL",
+   "LavaGolem",
+   "Yeti"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone Head length jumps xN -> xN between frames N and N; bone <name> length jumps xN -> xN between frames N and N; bone <": [
+   "LanternPug"
+  ],
+  "build_blend :: RuntimeError: Error: Cannot read '<file> No such file or directory (build_blend.py:N)": [
+   "MoleRat",
+   "DesertKaiju",
+   "Andrewsarchus",
+   "VRGigant",
+   "VRRaptor",
+   "VRRex",
+   "VRTrike",
+   "Exosuit",
+   "Dinopithecus",
+   "Deinonychus",
+   "DodoRex",
+   "Tropeognathus"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone <name> length xN of rest": [
+   "Xenomorph"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone <name> scaled to (N, N, N)": [
+   "Acrocanthosaurus",
+   "Cryolophosaurus",
+   "Xiphactinus_ASA"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone <name> length jumps xN -> xN between frames N and N; bone <name> length jumps xN -> xN between frames N and N; bone": [
+   "Archelon_ASA"
+  ],
+  "suspect clips (see above) :: SUSPECT boaratos_attack_gore: bone r_ear_N scaled to (N, N, N)": [
+   "Boaratos"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone c_Neck_N length jumps xN -> xN between frames N and N; bone c_Neck_N length jumps xN -> xN between frames N and N; ": [
+   "Cat"
+  ],
+  "extract :: ERROR: InvalidDataException: <path> raw colour set read disagrees with the property parse": [
+   "Ceratosaurus_ASA"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_throatinflate length xN of rest": [
+   "Chameleon"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_ankle_helper_N scaled to (N, N, N)": [
+   "DarkPegasus"
+  ],
+  "blend gates :: GATE FAIL: region N: recolouring changed no pixels; region N: recolouring changed no pixels; region N: recolouring changed no pixels": [
+   "DeinosuchusASA"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_forearm_muscle_inner scaled to (N, N, N)": [
+   "Dreadnoughtus"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone c_spine_N length jumps xN -> xN between frames N and N; bone c_tail_N length jumps xN -> xN between frames N and N;": [
+   "Fasola"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone c_spine_N length jumps xN -> xN between frames N and N; bone c_neck_N length jumps xN -> xN between frames N and N;": [
+   "Gigantoraptor"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone r_shell_panel_N scaled to (N, N, N)": [
+   "GrandTortugar"
+  ],
+  "no FAILED line :: ": [
+   "Helicoprion",
+   "SpiderS"
+  ],
+  "blend gates :: GATE FAIL: region N: recolouring changed no pixels; region N: recolouring changed no pixels": [
+   "Jackalope",
+   "Carno",
+   "Eel",
+   "Gorilla",
+   "Moschops",
+   "Pachyrhino",
+   "Pela",
+   "Turtle",
+   "Mantis",
+   "RaceSnow_Saber"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_handSpur scaled to (N, N, N)": [
+   "Maelizard",
+   "MilkGlider"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_belly_N scaled to (N, N, N)": [
+   "Shastasaurus"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone root scaled to (N, N, N)": [
+   "ShoulderDragon",
+   "Axolotl_Small",
+   "Dolphin",
+   "Plesiosaur",
+   "camelsaurus",
+   "RaceDolphin"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_nostril_N scaled to (N, N, N)": [
+   "ValMegaraptor"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_nostril_exp scaled to (N, N, N)": [
+   "Wyvern_Ice",
+   "DodoWyvern",
+   "Wyvern_Lightning",
+   "Wyvern_Poison",
+   "Wyvern_Ash",
+   "CrystalWyvern_Blood",
+   "CrystalWyvern_Ember",
+   "CrystalWyvern_WS",
+   "Wyvern_Fire"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_shoulder length jumps xN -> xN between frames N and N; bone r_clavicle length jumps xN -> xN between frames N and": [
+   "YiLing"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_Back length xN of rest": [
+   "EndDrone",
+   "VREndDrone",
+   "EndDrone_Lunar"
+  ],
+  "blend gates :: GATE FAIL: aim semantics: Up above Center violated; aim semantics: Dwn below Center violated; aim semantics: Lft and Rit on opposite sides violated": [
+   "ForestKaiju"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone li_upperShockTarget_JNT length jumps xN -> xN between frames N and N; bone lo_upperShockTarget_JNT length jumps xN ": [
+   "IceJumper"
+  ],
+  "extract :: ": [
+   "KingKaiju",
+   "Oasisaur",
+   "Zeppelin"
+  ],
+  "blend gates :: GATE FAIL: aim semantics: Up above Center violated; region N: recolouring changed no pixels": [
+   "Owl",
+   "Piranha"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_Front_Elbow_Jnt length jumps xN -> xN between frames N and N; bone l_Fingers_N_N_Jnt length jumps xN -> xN betwee": [
+   "Spindles"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone r_claw_fore scaled to (N, N, N)": [
+   "BogSpider"
+  ],
+  "merge_anims :: KeyError: 'animations' (merge_anims.py:N)": [
+   "Bot"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone stomach_bulge_N scaled to (N, N, N)": [
+   "Cherufe"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone throat_pouch scaled to (N, N, N)": [
+   "GiantTurtle"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone c_Tail_N_N length jumps xN -> xN between frames N and N; bone c_Tail_N_N length jumps xN -> xN between frames N and": [
+   "Shapeshifter_Small"
+  ],
+  "extract :: ERROR: NullReferenceException: Object reference not set to an instance of an object.": [
+   "SpaceWhale"
+  ],
+  "blend gates :: GATE FAIL: region N: recolouring changed no pixels; region N: recolouring changed no pixels; region N: recolouring changed no pixels; region N: recolouring chan": [
+   "BrainSlug",
+   "SpaceDolphin"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_footToeCN length xN of rest": [
+   "LionfishLion"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone tentacleFN length xN of rest": [
+   "Summoner"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_membrane_outer_b_N length jumps xN -> xN between frames N and N; bone l_calf_muscle_N length jumps xN -> xN betwe": [
+   "Neophyte"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_antenna_N length xN of rest": [
+   "HelperBot"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone c_abdomen_N length jumps xN -> xN between frames N and N; bone c_abdomen_N length jumps xN -> xN between frames N a": [
+   "JumpingSpider"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_arm_a_base scaled to (N, N, N)": [
+   "Palaeoctopus"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone l_shoulderFeather_Jnt scaled to (N, N, N)": [
+   "Parrot"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_neck_N length xN of rest": [
+   "Doggo"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: c_neckN xN (usually xN), c_neckN xN (usually xN), l_eyeN xN (usually xN), l_eyeN xN (usually xN), l_eyeN xN": [
+   "Achatina"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone r_upperEye scaled to (-N, -N, -N)": [
+   "Allo"
+  ],
+  "blend gates :: GATE FAIL: region N: recolouring changed no pixels": [
+   "Angler",
+   "Manta",
+   "Pachy",
+   "Tapejara",
+   "Lunar_Salmon",
+   "Rare_Lunar_Salmon"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone r_wing_hand_base length xN of rest": [
+   "Archa"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone transformN scaled to (N, N, N)": [
+   "Daeodon",
+   "Equus",
+   "VRDaeodon"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_bigFingerN length jumps xN -> xN between frames N and N; bone l_miniFingerAN length jumps xN -> xN between frames": [
+   "Dimorph"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_neckN length xN of rest": [
+   "Diplocaulus"
+  ],
+  "blend gates :: GATE FAIL: aim semantics: Up above Center violated; aim semantics: Dwn below Center violated": [
+   "Dragonfly"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_wingFeatherBN length jumps xN -> xN between frames N and N; bone r_clavicle length jumps xN -> xN between frames ": [
+   "Ichthyornis"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_jaw length xN of rest": [
+   "Pegomastax",
+   "Ptero"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone r_frontArmWing length jumps xN -> xN between frames N and N; bone l_frontArmWingN length jumps xN -> xN between fra": [
+   "Quetz"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone c_tailN length jumps xN -> xN between frames N and N; bone c_tailN length jumps xN -> xN between frames N and N; bo": [
+   "Rhynio"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_tongueN length xN of rest": [
+   "Toad"
+  ],
+  "suspect clips (see above) :: SUSPECT <name>: bone c_bodyN scaled to (N, N, N)": [
+   "Tusoteuthis"
+  ],
+  "discovery :: InvalidDataException: <path> imports no skeletal mesh (checked <name> -> <name>)": [
+   "IceKaiju",
+   "DinoCompanion"
+  ],
+  "discovery :: InvalidDataException: <path> imports no skeletal mesh (checked <name>)": [
+   "Axolotl",
+   "Ant",
+   "Jugbug_Oil",
+   "Jugbug_Water"
+  ]
+ }
+}

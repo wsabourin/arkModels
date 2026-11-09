@@ -20,10 +20,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BLENDER="${BLENDER:-$HOME/Apps/blender-5.2.3-linux-x64/blender}"
 export PATH="$HOME/.dotnet:$PATH"
 
-DINO=""; WIKI=""; KEEP=0
+DINO=""; WIKI=""; WIKI_GIVEN=""; KEEP=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --wiki) WIKI="$2"; shift 2 ;;
+    --wiki) WIKI="$2"; WIKI_GIVEN=1; shift 2 ;;
     --keep) KEEP=1; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) DINO="$1"; shift ;;
@@ -31,7 +31,7 @@ while [[ $# -gt 0 ]]; do
 done
 [[ -n "$DINO" ]] || { sed -n '2,12p' "$0"; exit 2; }
 [[ -x "$BLENDER" ]] || { echo "Blender not found at $BLENDER (set BLENDER=...)"; exit 2; }
-WIKI="${WIKI:-$(basename "$DINO" | sed 's/_Character_BP$//')}"
+WIKI="${WIKI:-$(basename "$DINO" | sed 's/_Character_BP.*$//')}"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() { printf '\nFAILED: %s\n' "$*"; exit 1; }
@@ -61,6 +61,8 @@ import json, sys
 r = json.load(open(sys.argv[1]))
 bad = {c["name"]: c["suspect"] for c in r["clips"] if c.get("suspect")}
 bad.update(r.get("crossClipSuspects") or {})
+for n, why in (r.get("reviewNotes") or {}).items():
+    print(f"  review {n}: {why}")
 for n, why in bad.items():
     print(f"  SUSPECT {n}: {why}")
 sys.exit(1 if bad else 0)
@@ -72,8 +74,14 @@ python3 "$ROOT/scripts/validate_anims.py" "$OUT" || fail "validate_anims"
 step "4/8 merge clips"
 python3 "$ROOT/scripts/merge_anims.py" "$OUT" || fail "merge_anims"
 
-step "5/8 wiki references ($WIKI, ASA only)"
-python3 "$ROOT/scripts/fetch_reference.py" "$OUT" "$WIKI" || echo "  (reference fetch failed; continuing without wiki comparison)"
+step "5/8 wiki references (ASA only)"
+# candidates: --wiki if given; else the BP name, the creature's folder name (usually the full
+# name: Therizino -> Therizinosaurus), and both with CamelCase split by "_" (Rock_Drake)
+if [[ -n "$WIKI_GIVEN" ]]; then CANDS=("$WIKI"); else
+  mapfile -t CANDS < <(python3 "$ROOT/scripts/wiki_candidates.py" "$OUT/json/${NAME}_manifest.json" "$WIKI")
+fi
+python3 "$ROOT/scripts/fetch_reference.py" "$OUT" "${CANDS[@]}" || echo "  (reference fetch failed; continuing without wiki comparison)"
+if [[ -f "$OUT/reference/wiki_name.txt" ]]; then WIKI=$(head -1 "$OUT/reference/wiki_name.txt"); fi
 
 step "6/8 assemble $NAME.blend"
 b=$(blender --python "$ROOT/scripts/build_blend.py" -- "$OUT")
@@ -81,9 +89,9 @@ grep -E "^MATERIAL|^FILLED|^BLEND" <<<"$b" || true
 grep -qE "^BLEND" <<<"$b" || { grep -E "Error|Traceback|line [0-9]" <<<"$b" | tail -10; fail "build_blend"; }
 
 step "7/8 blend gates"
-g=$(blender "$OUT/$NAME.blend" --python "$ROOT/scripts/check_blend.py" -- "$OUT/preview/gate")
+g=$(blender "$OUT/$NAME.blend" --python "$ROOT/scripts/check_blend.py" -- "$OUT/preview/gate" 2>&1)
 grep -E "^TEXTURES|^ACTIONS|^SWITCH|^EXTENT|^AIM|^COLOURS|^GATE" <<<"$g" | sed 's/static (single-pose or subtle clips): .*/(+ static single-pose clips)/'
-grep -q "^GATE PASS" <<<"$g" || fail "blend gates"
+grep -q "^GATE PASS" <<<"$g" || { grep -E "^GATE|Traceback|Error|^  File" <<<"$g"; fail "blend gates"; }
 
 step "8/8 previews"
 blender "$OUT/$NAME.blend" --python "$ROOT/scripts/render_regions.py" -- "$OUT/preview" 0 --colors | grep -c "^RENDER" | sed 's/^/  region renders: /'

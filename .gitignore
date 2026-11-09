@@ -14,3 +14,12 @@ output/
 
 # packaged Blender add-on (built by: blender --command extension build)
 dist/
+
+# native library build directory (README setup)
+build/
+
+# Oodle runtime library, auto-downloaded on first run (working-directory copy)
+liboodle-data-shared.so
+
+# Python bytecode
+__pycache__/

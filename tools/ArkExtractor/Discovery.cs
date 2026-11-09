@@ -33,7 +33,8 @@ public static class Discovery
 
     public sealed record TextureInfo(string Name, string Path, string Role, string? Parameter);
 
-    public sealed record MaterialInfo(string Name, string Path, string? Master, string BlendMode, List<TextureInfo> Textures, Dictionary<string, float> Scalars);
+    public sealed record MaterialInfo(string Name, string Path, string? Master, string BlendMode, List<TextureInfo> Textures,
+        Dictionary<string, float> Scalars, Dictionary<string, float[]> Vectors);
 
     public sealed record Manifest(
         string Name,
@@ -72,6 +73,21 @@ public static class Discovery
     public static string[] ExportClasses(IoPackage pkg) =>
         pkg.ExportMap.Select(e => pkg.ResolveObjectIndex(e.ClassIndex)?.Name.Text ?? "?").ToArray();
 
+    /// <summary>Debug: a package's export classes and its imported packages with their export classes.</summary>
+    public static void DumpPackage(DefaultFileProvider provider, string path)
+    {
+        var pkg = LoadHeader(provider, path) ?? throw new FileNotFoundException(path);
+        Console.WriteLine($"{path}");
+        for (var i = 0; i < pkg.ExportMap.Length; i++)
+        {
+            var e = pkg.ExportMap[i];
+            Console.WriteLine($"  export {pkg.CreateFNameFromMappedName(e.ObjectName).Text} : {pkg.ResolveObjectIndex(e.ClassIndex)?.Name.Text}"
+                              + $" super={pkg.ResolveObjectIndex(e.SuperIndex)?.Name.Text} template={pkg.ResolveObjectIndex(e.TemplateIndex)?.Name.Text}");
+        }
+        foreach (var (p, classes) in Imports(pkg))
+            Console.WriteLine($"  import {p} [{string.Join(",", classes.Distinct())}]");
+    }
+
     private static List<(string Path, string[] Classes)> Imports(IoPackage pkg) =>
         pkg.ImportedPackages.Value
             .Where(ip => ip != null)
@@ -88,9 +104,34 @@ public static class Discovery
         var bp = LoadHeader(provider, bpPath) ?? throw new InvalidDataException($"cannot read {bpPath}");
         var bpImports = Imports(bp);
 
+        // A subclass BP (Wyvern_Character_BP_Fire) often inherits its mesh / colour set from
+        // a parent character BP (Wyvern_Character_BP_Base) instead of importing them itself:
+        // walk up the imported *_Character_BP* blueprints, nearest first.
+        var lineage = new List<(string Path, List<(string Path, string[] Classes)> Imports)> { (bpPath, bpImports) };
+        for (var depth = 0; depth < 4; depth++)
+        {
+            // the creature's own parent, never the generic root every creature extends
+            // (Dino_Character_BP imports only generic colour sets and no mesh)
+            var current = lineage[^1].Imports;
+            var parent = current
+                .Where(i => i.Classes.Contains("BlueprintGeneratedClass")
+                            && Stem(i.Path).Contains("_Character_BP", StringComparison.OrdinalIgnoreCase)
+                            && !Stem(i.Path).Equals("Dino_Character_BP", StringComparison.OrdinalIgnoreCase)
+                            && lineage.All(l => !l.Path.Equals(i.Path, StringComparison.OrdinalIgnoreCase)))
+                .OrderByDescending(i => Dir(i.Path).Equals(Dir(lineage[^1].Path), StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault();
+            if (parent.Path == null || LoadHeader(provider, parent.Path) is not { } parentPkg) break;
+            lineage.Add((parent.Path, Imports(parentPkg)));
+        }
+        List<(string Path, string[] Classes)> FirstWith(Func<(string Path, string[] Classes), bool> pred) =>
+            lineage.Select(l => l.Imports.Where(pred).ToList()).FirstOrDefault(x => x.Count > 0) ?? [];
+
         // mesh: prefer the one in the BP's own folder named after the dino
-        var meshes = bpImports.Where(i => i.Classes.Contains("SkeletalMesh")).Select(i => i.Path).ToList();
-        if (meshes.Count == 0) throw new InvalidDataException($"{bpPath} imports no skeletal mesh");
+        var meshes = FirstWith(i => i.Classes.Contains("SkeletalMesh")).Select(i => i.Path).ToList();
+        if (meshes.Count == 0)
+            throw new InvalidDataException($"{bpPath} imports no skeletal mesh (checked {string.Join(" -> ", lineage.Select(l => Stem(l.Path)))})");
+        if (lineage.Count > 1 && !bpImports.Any(i => i.Classes.Contains("SkeletalMesh")))
+            warnings.Add($"mesh inherited through {string.Join(" -> ", lineage.Select(l => Stem(l.Path)))}");
         var dinoName = Stem(bpPath).Replace("_Character_BP", "", StringComparison.OrdinalIgnoreCase);
         var mesh = meshes
             .OrderByDescending(m => Dir(m).StartsWith(Dir(bpPath), StringComparison.OrdinalIgnoreCase))
@@ -99,8 +140,13 @@ public static class Discovery
         var otherMeshes = meshes.Where(m => m != mesh).ToList();
         if (otherMeshes.Count > 0) warnings.Add($"BP imports {meshes.Count} skeletal meshes; using {Stem(mesh)} (others: {string.Join(", ", otherMeshes.Select(Stem))})");
 
-        var colorSet = bpImports.Where(i => Stem(i.Path).StartsWith("DinoColorSet_", StringComparison.OrdinalIgnoreCase))
-            .Select(i => i.Path).FirstOrDefault();
+        // colour sets are named DinoColorSet_X, SE_DinoColorSet_X, CI_DinoColorSet_X_M, ...;
+        // the nearest blueprint that names one wins (generic sets are never inherited)
+        var colorSets = FirstWith(i => Stem(i.Path).Contains("DinoColorSet", StringComparison.OrdinalIgnoreCase)
+                                       && !Stem(i.Path).Contains("Generic", StringComparison.OrdinalIgnoreCase))
+            .Select(i => i.Path).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var colorSet = colorSets.FirstOrDefault();
+        if (colorSets.Count > 1) warnings.Add($"several colour sets ({string.Join(", ", colorSets.Select(Stem))}); using {Stem(colorSet!)}");
         if (colorSet == null) warnings.Add("BP imports no DinoColorSet; region colours unavailable");
 
         var meshPkg = LoadHeader(provider, mesh) ?? throw new InvalidDataException($"cannot read {mesh}");
@@ -113,10 +159,74 @@ public static class Discovery
             .Select(i => DescribeMaterial(provider, i.Path, warnings))
             .ToList();
 
-        var animations = FindAnimations(provider, bpPath, skeleton, bpImports);
+        // clips live next to the BP, a parent BP or the skeleton (Crystal Wyverns reuse the
+        // Scorched Earth Wyvern skeleton and its animations)
+        var animFolders = lineage.Select(l => Dir(l.Path)).Append(Dir(skeleton)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var animations = FindAnimations(provider, animFolders, skeleton, lineage.SelectMany(l => l.Imports).ToList());
         if (animations.Count == 0) warnings.Add("no animation sequences found for this skeleton");
 
         return new Manifest(dinoName.ToLowerInvariant(), bpPath, mesh, otherMeshes, skeleton, colorSet, materials, animations, warnings);
+    }
+
+    // ------------------------------------------------------------------ listing
+
+    public sealed record Creature(string Name, string BuildArg, string Area, string Folder, string Path, string? Variant);
+
+    private static readonly (Regex Pattern, string Reason)[] VariantRules =
+    [
+        (new Regex(@"^Ghost_", RegexOptions.IgnoreCase), "Ghost"),
+        (new Regex(@"^Bone_", RegexOptions.IgnoreCase), "Bone"),
+        (new Regex(@"^Mega(?=[A-Z])", RegexOptions.IgnoreCase), "Alpha (Mega)"), // MegaRex, MEgaMegalodon; not Megalodon
+        (new Regex(@"^MEga|^Mega_", RegexOptions.None), "Alpha (Mega)"),
+        (new Regex(@"Alpha", RegexOptions.IgnoreCase), "Alpha"),
+        (new Regex(@"Bionic|^Tek|_Tek", RegexOptions.IgnoreCase), "Tek"),
+        (new Regex(@"Aberrant", RegexOptions.IgnoreCase), "Aberrant"),
+        (new Regex(@"^Zomb|Zombie", RegexOptions.IgnoreCase), "Zombie"),
+        (new Regex(@"Corrupt", RegexOptions.IgnoreCase), "Corrupted"),
+        (new Regex(@"Brute", RegexOptions.IgnoreCase), "Brute"),
+        (new Regex(@"Boss|Gauntlet", RegexOptions.IgnoreCase), "Boss"),
+        (new Regex(@"Minion|Summoned", RegexOptions.IgnoreCase), "Minion/summon"),
+        (new Regex(@"Chibi", RegexOptions.IgnoreCase), "Chibi"),
+        (new Regex(@"Polar|Elemental|Eden", RegexOptions.IgnoreCase), "Event/biome variant"),
+        (new Regex(@"_(Escort|Hunt|HuntFollower|Retrieve|RetrieveNonTarget|Race|Basketball)(_|$)", RegexOptions.IgnoreCase), "Genesis mission"),
+        (new Regex(@"^(Ocean|Snow|Volcano|Bog)_", RegexOptions.IgnoreCase), "Genesis mission biome variant"),
+        (new Regex(@"Thrall|^Pirate_", RegexOptions.IgnoreCase), "NPC (thrall/pirate)"),
+        (new Regex(@"Rockwell|_Gen2$", RegexOptions.IgnoreCase), "Genesis 2 variant"),
+        (new Regex(@"_?Base$", RegexOptions.IgnoreCase), "abstract parent BP"),
+        (new Regex(@"_(Aggressive|Large|OasisaurTaming|InitialBuryOnly|Surface|CheatImpregnate)(_|$)", RegexOptions.IgnoreCase), "behaviour variant"),
+    ];
+
+    /// <summary>
+    /// Every creature Character BP under a Dinos folder. BuildArg is what build_dino.sh
+    /// accepts: the short name when it resolves to this exact BP, otherwise the full path
+    /// (e.g. Wyvern_Character_BP_Fire). Variant is a name-based guess with its reason.
+    /// </summary>
+    public static List<Creature> ListCreatures(DefaultFileProvider provider)
+    {
+        var rx = new Regex(@"^ShooterGame/Content/(?<area>.+?)/Dinos/(?<folder>.+)/(?<file>[^/]*_Character_BP[^/]*)\.uasset$", RegexOptions.IgnoreCase);
+        var result = new List<Creature>();
+        var matches = provider.Files.Keys.Select(k => (Key: k, M: rx.Match(k))).Where(x => x.M.Success).ToList();
+        // plain <Name>_Character_BP per folder: a suffixed BP next to one extends it (variant);
+        // a suffixed BP without one is a creature of its own (Ceratosaurus_Character_BP_ASA,
+        // Wyvern_Character_BP_Ash)
+        var plain = matches.Where(x => x.M.Groups["file"].Value.EndsWith("_Character_BP", StringComparison.OrdinalIgnoreCase))
+            .Select(x => Dir(x.Key) + "/" + x.M.Groups["file"].Value.ToLowerInvariant())
+            .ToHashSet();
+        foreach (var (key, m) in matches)
+        {
+            var file = m.Groups["file"].Value;
+            var path = key[..^7];
+            var name = Regex.Replace(file, "_Character_BP", "", RegexOptions.IgnoreCase);
+            var buildArg = path;
+            try { if (ResolveCharacterBp(provider, name).Equals(path, StringComparison.OrdinalIgnoreCase)) buildArg = name; }
+            catch (Exception e) when (e is FileNotFoundException or InvalidDataException) { }
+            string? variant = VariantRules.FirstOrDefault(r => r.Pattern.IsMatch(name)).Reason;
+            var sub = Regex.Match(file, "^(?<base>.+_Character_BP)_.+$", RegexOptions.IgnoreCase);
+            if (variant == null && sub.Success && plain.Contains(Dir(key) + "/" + sub.Groups["base"].Value.ToLowerInvariant()))
+                variant = $"subclass of {sub.Groups["base"].Value}";
+            result.Add(new Creature(name, buildArg, m.Groups["area"].Value, m.Groups["folder"].Value, path, variant));
+        }
+        return result.OrderBy(c => c.Area, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     private static string ResolveCharacterBp(DefaultFileProvider provider, string input)
@@ -128,12 +238,21 @@ public static class Discovery
             return path;
         }
 
-        var file = $"/{input}_Character_BP.uasset";
-        var hits = provider.Files.Keys
-            .Where(k => k.EndsWith(file, StringComparison.OrdinalIgnoreCase) && k.Contains("/Dinos/", StringComparison.OrdinalIgnoreCase))
-            .Select(k => k[..^7])
-            .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        // "<Name>" -> <Name>_Character_BP; "<Name>_<Suffix>" -> <Name>_Character_BP_<Suffix>
+        // when no plain BP matches (Wyvern_Fire, Ceratosaurus_ASA)
+        var candidates = new List<string> { $"/{input}_Character_BP.uasset" };
+        for (var i = input.IndexOf('_'); i > 0; i = input.IndexOf('_', i + 1))
+            candidates.Add($"/{input[..i]}_Character_BP_{input[(i + 1)..]}.uasset");
+        List<string> hits = [];
+        foreach (var file in candidates)
+        {
+            hits = provider.Files.Keys
+                .Where(k => k.EndsWith(file, StringComparison.OrdinalIgnoreCase) && k.Contains("/Dinos/", StringComparison.OrdinalIgnoreCase))
+                .Select(k => k[..^7])
+                .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (hits.Count > 0) break;
+        }
         if (hits.Count == 0) throw new FileNotFoundException($"no */Dinos/*/{input}_Character_BP found; pass the BP path explicitly");
         if (hits.Count == 1) return hits[0];
         // the base game's copy wins over DLC/mod copies of the same name
@@ -148,7 +267,7 @@ public static class Discovery
         if (pkg == null)
         {
             warnings.Add($"material {Stem(path)}: package unreadable");
-            return new MaterialInfo(Stem(path), path, null, "opaque", [], []);
+            return new MaterialInfo(Stem(path), path, null, "opaque", [], [], []);
         }
         var imports = Imports(pkg);
         var master = imports.Where(i => i.Classes.Any(c => c.StartsWith("MaterialInstance") || c == "Material"))
@@ -174,7 +293,7 @@ public static class Discovery
         var blend = Regex.IsMatch(tag, "eye", RegexOptions.IgnoreCase) ? "eye"
                   : Regex.IsMatch(tag, "feather|fur|hair", RegexOptions.IgnoreCase) && textures.Any(t => t.Role == "opacity") ? "masked"
                   : "opaque";
-        return new MaterialInfo(Stem(path), path, master, blend, textures, ReadScalarParameters(provider, path, pkg));
+        return new MaterialInfo(Stem(path), path, master, blend, textures, ReadScalarParameters(provider, path, pkg), ReadRegionColors(provider, path, pkg));
     }
 
     /// <summary>
@@ -197,6 +316,28 @@ public static class Discovery
             var v = BitConverter.ToSingle(data, o + 13);
             if (!float.IsFinite(v) || Math.Abs(v) > 1e6) continue;
             result.TryAdd(names[ni], v);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The instance's region colour vectors Color0..Color5 (FLinearColor, linear RGBA): the
+    /// colour each dye region shows when no dye is applied, i.e. the game's own default.
+    /// Same record layout as the scalars, followed by four floats.
+    /// </summary>
+    public static Dictionary<string, float[]> ReadRegionColors(DefaultFileProvider provider, string path, IoPackage pkg)
+    {
+        var result = new Dictionary<string, float[]>();
+        var names = pkg.NameMap.Select(n => n.Name).ToArray();
+        var data = provider.Files[$"{path}.uasset"].Read();
+        for (var o = 0; o + 29 <= data.Length; o++)
+        {
+            if (data[o + 8] != 2 || BitConverter.ToInt32(data, o + 9) != -1 || BitConverter.ToInt32(data, o + 4) != 0) continue;
+            var ni = BitConverter.ToInt32(data, o);
+            if (ni < 0 || ni >= names.Length || !Regex.IsMatch(names[ni], @"^Color[0-5]$")) continue;
+            var c = Enumerable.Range(0, 4).Select(k => BitConverter.ToSingle(data, o + 13 + 4 * k)).ToArray();
+            if (c.Any(x => !float.IsFinite(x) || x < 0 || x > 50)) continue;
+            result.TryAdd(names[ni], c);
         }
         return result;
     }
@@ -260,12 +401,12 @@ public static class Discovery
     /// folder, plus sequences the BP imports from elsewhere. Montages, blend
     /// spaces and other anim assets are excluded by class, not by name.
     /// </summary>
-    private static List<string> FindAnimations(DefaultFileProvider provider, string bpPath, string skeleton, List<(string Path, string[] Classes)> bpImports)
+    private static List<string> FindAnimations(DefaultFileProvider provider, List<string> folders, string skeleton, List<(string Path, string[] Classes)> bpImports)
     {
         var skeletonId = FPackageId.FromName(ToGamePath(skeleton));
-        var folder = Dir(bpPath) + "/";
+        var prefixes = folders.Select(f => f + "/").ToList();
         var candidates = provider.Files.Keys
-            .Where(k => k.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase))
+            .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) && prefixes.Any(f => k.StartsWith(f, StringComparison.OrdinalIgnoreCase)))
             .Select(k => k[..^7])
             .Concat(bpImports.Where(i => i.Classes.Contains("AnimSequence")).Select(i => i.Path))
             .Distinct(StringComparer.OrdinalIgnoreCase);

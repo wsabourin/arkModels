@@ -8,9 +8,12 @@
 #   extent  : no clip poses the mesh beyond 3x its rest size (catches bad scale / doubled offsets)
 #   aim     : Aim-Up/Dwn/Lft/Rit move the head the named way relative to Aim-Center
 import os
+import re
 import sys
 
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ark_rig import find_head  # noqa: E402
 import numpy as np
 from mathutils import Vector
 
@@ -89,7 +92,7 @@ def head_pos(action):
     if action.slots:
         arm.animation_data.action_slot = action.slots[0]
     scene.frame_set(int(action.frame_start))
-    hb = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+    hb = HEAD
     vg = dino.vertex_groups.get(hb.name) if hb else None
     if vg is None:
         return arm.matrix_world @ hb.head if hb else None
@@ -101,8 +104,15 @@ def head_pos(action):
     return p
 
 
-aims = {a.name.rsplit("-Aim-", 1)[1]: a for a in bpy.data.actions if "-Aim-" in a.name}
-if {"Center", "Up", "Dwn", "Lft", "Rit"} <= aims.keys():
+HEAD = find_head(arm)
+# clip names use "-" or "_" (Doedicurus-Aim-Up, <X>_Aim_Up); layer actions are skipped
+# and spell directions either way (RockDrake-Aim-Down vs Raptor-Aim-Dwn)
+_aim = re.compile(r"[-_]Aim[-_](Center|Up|Dwn|Down|Lft|Left|Rit|Right)$", re.IGNORECASE)
+_dir = {"center": "Center", "up": "Up", "dwn": "Dwn", "down": "Dwn", "lft": "Lft", "left": "Lft", "rit": "Rit", "right": "Rit"}
+aims = {_dir[m.group(1).lower()]: a for a in bpy.data.actions if (m := _aim.search(a.name))}
+if HEAD is None:
+    print("AIM no head bone found (no jaw/eye bones or head-named bone), skipped")
+elif {"Center", "Up", "Dwn", "Lft", "Rit"} <= aims.keys():
     c, up, dn, lf, rt = (head_pos(aims[k]) for k in ("Center", "Up", "Dwn", "Lft", "Rit"))
     fwd = c - arm.matrix_world @ arm.pose.bones[0].head
     fwd.z = 0
@@ -141,7 +151,7 @@ lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 c, size = (lo + hi) / 2, (hi - lo).length
 # front three-quarter view, facing the head (same convention as render_regions.py)
-head = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+head = find_head(arm)
 fwd = (arm.matrix_world @ head.head - arm.matrix_world @ arm.pose.bones[0].head) if head else Vector((1, 0, 0))
 fwd.z = 0
 fwd.normalize()

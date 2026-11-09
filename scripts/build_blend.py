@@ -24,6 +24,8 @@ import os
 import sys
 
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ark_rig import find_head  # noqa: E402
 
 # region index -> hue in the _M mask (master material params name these masks
 # RED/GREEN/BLUE/CYAN/YELLOW/MAGENTA; black = untinted)
@@ -103,6 +105,8 @@ dino["ark_colors_json"] = json.dumps({
     "colorSet": colors.get("colorSet"),
     "regions": [{"index": r["index"], "name": r["name"],
                  "default": r["default"]["id"] if r.get("default") else None,
+                 "defaultLinear": r["default"]["linear"] if r.get("default") else None,
+                 "defaultSource": r.get("defaultSource"),
                  "palette": [{"id": c["id"], "name": c["name"], "linear": c["linear"], "hex": c["srgbHex"]} for c in r["palette"]]}
                 for r in colors["regions"]],
     "unused": colors["unusedRegions"],
@@ -464,10 +468,16 @@ for a in bpy.data.actions:
     if c is None:
         continue
     base = c.get("additiveBase") or {}
+    single_pose = c.get("assetFrames", 0) <= 2
     if is_layer:
         kind = "layer"
         note = (f"NLA layer: put on a track above a full clip with blend mode Combine. Exact over its authored "
                 f"base ({base.get('sequence')}), approximate over other poses (Blender applies it in bone space).")
+    elif single_pose:
+        kind = "pose"
+        note = ("Single pose: the game file holds 2 identical frames. The game blends it at runtime rather than "
+                "playing it (aim offsets: a 3x3 grid mixed by look direction; blink: faded in and out)."
+                + (f" Shown on its authored base ({base.get('sequence')})." if c.get("additive") else ""))
     elif c.get("additive"):
         kind = "additive (pre-combined)"
         note = f"Additive clip shown on its authored base ({base.get('sequence')}); for other bases use the [layer] action" + (
@@ -488,7 +498,16 @@ for a in bpy.data.actions:
     a["ark_codec"] = c.get("codec", "")
     a.use_cyclic = a["ark_seamless_loop"] and kind != "layer"
 
-idle = next((a for a in bpy.data.actions if a.name.lower().endswith("-idle")), bpy.data.actions[0])
+# the plain standing idle: <X>-Idle, <X>_Idle, <X>_Idle_01 (not Swim-Idle, Torpid-Idle, layers)
+import re  # noqa: E402
+_idle = re.compile(r"[-_]idle(?:[-_]?0*1)?$", re.IGNORECASE)
+_not_idle = re.compile(r"swim|torpid|fly|sleep|death|water|\[", re.IGNORECASE)
+idle = next((a for a in sorted(bpy.data.actions, key=lambda a: len(a.name))
+             if _idle.search(a.name) and not _not_idle.search(a.name)), None)
+if idle is None:
+    idle = next((a for a in sorted(bpy.data.actions, key=lambda a: len(a.name))
+                 if "idle" in a.name.lower() and not _not_idle.search(a.name)), bpy.data.actions[0])
+    print(f"WARNING no plain Idle clip; opening on {idle.name}")
 arm.animation_data.action = idle
 if idle.slots:
     arm.animation_data.action_slot = idle.slots[0]
@@ -517,7 +536,7 @@ ev.to_mesh_clear()
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 center, size = (lo + hi) / 2, (hi - lo).length
-head = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+head = find_head(arm)
 fwd = (arm.matrix_world @ head.head - arm.matrix_world @ arm.pose.bones[0].head) if head else Vector((1, 0, 0))
 fwd.z = 0
 fwd.normalize()

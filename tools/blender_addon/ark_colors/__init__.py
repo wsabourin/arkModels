@@ -61,12 +61,22 @@ def swatch(entry):
     return _icons[key].icon_id
 
 
+def game_default(info):
+    """The game's own undyed colour for a region (material ColorN), as a palette-like entry."""
+    lin = info.get("defaultLinear") if info else None
+    return {"id": f"default{info['index']}", "name": "Game default", "linear": lin} if lin else None
+
+
 def current_entry(obj, index):
     info = region_info(obj, index)
     if not info:
         return None
     col = list(obj[f"ark_region_{index}_color"])
-    return next((e for e in info["palette"] if all(abs(a - b) < 1e-4 for a, b in zip(e["linear"], col))), None)
+    same = lambda e: all(abs(a - b) < 1e-4 for a, b in zip(e["linear"], col))
+    gd = game_default(info)
+    if gd and same(gd):
+        return gd
+    return next((e for e in info["palette"] if same(e)), None)
 
 
 def apply_entry(obj, index, entry):
@@ -115,12 +125,13 @@ class ARK_OT_set_region_color(bpy.types.Operator):
     bl_options = {"REGISTER", "UNDO"}
 
     region: bpy.props.IntProperty(min=0, max=REGIONS - 1)
-    color_id: bpy.props.IntProperty()
+    color_id: bpy.props.IntProperty()  # -1 = the game's default colour for the region
 
     def execute(self, context):
         obj = dino_object(context)
         info = obj and region_info(obj, self.region)
-        entry = info and next((e for e in info["palette"] if e["id"] == self.color_id), None)
+        entry = (game_default(info) if self.color_id == -1 else
+                 info and next((e for e in info["palette"] if e["id"] == self.color_id), None))
         if not entry:
             self.report({"ERROR"}, f"colour {self.color_id} is not allowed for region {self.region}")
             return {"CANCELLED"}
@@ -129,7 +140,7 @@ class ARK_OT_set_region_color(bpy.types.Operator):
 
 
 class ARK_OT_reset_colors(bpy.types.Operator):
-    """Restore every region to its default colour"""
+    """Restore every region to the game's default (undyed) colour"""
     bl_idname = "ark.reset_colors"
     bl_label = "Reset to Defaults"
     bl_options = {"REGISTER", "UNDO"}
@@ -139,7 +150,7 @@ class ARK_OT_reset_colors(bpy.types.Operator):
         data = color_data(obj)
         for i in range(REGIONS):
             info = region_info(obj, i)
-            entry = info and next((e for e in info["palette"] if e["id"] == info.get("default")), None)
+            entry = game_default(info) or (info and next((e for e in info["palette"] if e["id"] == info.get("default")), None))
             if entry:
                 apply_entry(obj, i, entry)
             else:
@@ -176,6 +187,11 @@ def _make_palette_menu(index):
             self.layout.label(text="Region not used by this dino")
             return
         col = self.layout.column()
+        gd = game_default(info)
+        if gd:
+            op = col.operator(ARK_OT_set_region_color.bl_idname, text="Game default", icon_value=swatch(gd))
+            op.region, op.color_id = index, -1
+            col.separator()
         for e in info["palette"]:
             op = col.operator(ARK_OT_set_region_color.bl_idname, text=f"{e['id']:>3}  {e['name']}", icon_value=swatch(e))
             op.region, op.color_id = index, e["id"]

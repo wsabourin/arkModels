@@ -1,0 +1,347 @@
+# Technical handoff
+
+For a model or developer continuing this project. Read this first, then
+[ROADMAP.md](ROADMAP.md) for what is next. [PLAN-generic-extractor.md](PLAN-generic-extractor.md)
+is the dated history: every defect found, its root cause and how it was verified.
+
+## 1. What the project does
+
+It turns an **ARK: Survival Ascended** (ASA, Unreal Engine 5) creature, read from the
+installed Steam game, into:
+
+- **`output/<name>/`**: the untouched exports (meshes, textures, per-clip animation GLBs,
+  material/colour JSON) plus manifests, kept as evidence of how faithful the result is;
+- **`output/<name>/<name>.blend`**: the mesh, bones and textures; every animation as its
+  own action; the 6 ARK dye regions editable through custom properties and the
+  `ark_colors` add-on.
+
+One command: `scripts/build_dino.sh <Dino>`. Verified creatures: Raptor, Dodo, Megalodon,
+Rex, Argentavis (`Argent --wiki Argentavis`), RockDrake (`RockDrake --wiki Rock_Drake`).
+
+## 2. Ground rules (user decisions; keep them)
+
+- **Never modify game files.** All writes go to the repo (and scratch dirs).
+- **`output/` is not in git.** The code is the source of truth; outputs are regenerated.
+- **Evidence is kept untouched.** Never overwrite an exported original with a derived
+  file; derived things (alpha, tint, layers) are done in shader nodes or as separate files.
+- **Use ASA data only.** Wiki references come only from `_ASA` files; ARK: Survival
+  Evolved images and colour sets are never used. A dino without wiki data is skipped,
+  not failed.
+- **Faithful by default, and approximations are labelled.** Where the game's behaviour
+  can't be recovered, the closest documented approximation is used and recorded.
+- **Commit only when the user asks.** The user reviews results in Blender; report
+  honestly what is verified and what is not.
+- **Target:** latest Blender (5.2); base dinos now, variants later; eyes are the user's
+  to replace.
+
+## 3. Repository map
+
+| path | role |
+|---|---|
+| `scripts/build_dino.sh` | orchestrates everything (see §4) |
+| `tools/ArkExtractor/Program.cs` | CLI verbs (`discover`, `extract`, `mesh`, `textures`, `anims`, `search`); mesh/texture export; the whole animation pipeline |
+| `tools/ArkExtractor/Discovery.cs` | asset discovery from package import tables; raw readers for material parameters; manifest; provenance |
+| `tools/ArkExtractor/Colors.cs` | colour set + game colour table + region defaults |
+| `tools/ArkExtractor/AnimGlbWriter.cs` | writes per-clip GLBs (scaffold mesh + the base file's skin + animation) |
+| `tools/ArkExtractor/GlbReader.cs` | reads the base GLB's skin (joint order, inverse bind matrices) |
+| `tools/ArkExtractor/Profile.cs` | legacy hand-written profile JSON (`config/raptor.json`), optional override |
+| `third_party/CUE4Parse/` | vendored CUE4Parse (UE asset reader) with ASA fixes (§5.6) |
+| `third_party/.../CUE4Parse-Natives/` | C++ natives (ACL animation decompression); ACL is a git submodule |
+| `scripts/validate_anims.py` | structural/byte validation of clip GLBs, frame counts, timing |
+| `scripts/merge_anims.py` | base GLB + all clip GLBs (+ layers) → `<name>_animated.glb` |
+| `scripts/fetch_reference.py` | ark.wiki.gg `<Wiki>_PaintRegion<N>_ASA.png` → `reference/` (cached) |
+| `scripts/build_blend.py` | Blender: assembles the `.blend` from the folder's own files |
+| `scripts/check_blend.py` | Blender: gates (§9) |
+| `scripts/render_regions.py`, `render_clips.py` | Blender: review renders |
+| `tools/blender_addon/ark_colors/` | Blender extension: region colour panel, timeline sync, clip info |
+| `config/Mappings.usmap` | type mappings for unversioned properties (outdated for ASA, see §5) |
+
+## 4. Pipeline (build_dino.sh)
+
+1. `dotnet build -c Release`. **Any `error CS` stops the run.** A failed build otherwise
+   leaves the old binary in place and `--no-build` runs would silently use it; this
+   happened earlier in the project.
+2. `discover <Dino>` (prints the manifest) → output folder wiped (except `reference/`) →
+   `extract <Dino>`: writes the manifest (with Steam build id + sha256 of every source
+   package), `colors.json`, mesh GLB, textures, `source/`, then every clip.
+3. Fails if any clip is suspect (§8.8).
+4. `validate_anims.py` → 5. `merge_anims.py` → 6. `fetch_reference.py` →
+7. Blender `build_blend.py` → 8. Blender `check_blend.py` (must print `GATE PASS`) →
+9. `render_regions.py`, `render_clips.py`, region-vs-wiki sheet.
+
+Takes about 20 s for a small dino and a few minutes for RockDrake (86 clips).
+
+## 5. The core difficulty: unreadable properties, so read raw bytes
+
+ASA ships **unversioned** UE5 IoStore packages (`.utoc/.ucas`; the `.pak` files are
+mostly stubs and the "unsupported version 12" warnings are harmless). Unversioned
+property streams need a `.usmap` describing every class layout; the public mappings
+predate ASA's engine-fork changes, so property parsing **fails or, worse, silently
+desyncs** for skeletons, meshes, material instances, some textures and game-data
+blueprints. Native (non-property) data after the properties is then read from the
+wrong offset.
+
+**The strategy everywhere:** don't trust the property parse. Locate the data by a
+**self-verifying binary marker** and read it directly, accepting a candidate only when
+its own structure proves it (counts that match, indices that resolve, values that
+parse). Each raw reader:
+
+| what | where | marker / validation |
+|---|---|---|
+| Package imports (discovery) | `Discovery.Imports`, `IoPackage.ImportedPackageIds` (added accessor) | zen header import tables parse fine; classes from export maps |
+| Reference skeleton (bone names, parents, ref pose) | `Program.ReadSkeletonRef` | `int32 N, N×{FName, parent}` with parent<i and a single root, then `int32 N, N×FTransform(10 doubles)`; exactly one hit required |
+| Translation retargeting modes | `Program.ReadBoneTreeModes` | USkeleton export's first property `BoneTree`: unversioned header, `int32 N`=bone count, N one-field structs (`80 03 01` = default) |
+| Material scalar parameters | `Discovery.ReadScalarParameters` | `FName, 0x02, int32 -1, float` (FMaterialParameterInfo global + value) |
+| Material texture parameters | `Discovery.ReadTextureParameters` | same record, value = negative import index resolving to a Texture |
+| Material region colours `Color0..5` | `Discovery.ReadRegionColors` | same record, value = FLinearColor (4 floats) |
+| Game colour table | `Colors.ReadColorTable` | `COREMEDIA_PrimalGameData_BP`: records `FName + FLinearColor` at fixed stride, anchored by Red=(1,0,0) then Blue=(0,0,1); ID = index+1 |
+| Skeletal mesh render data | CUE4Parse `USkeletalMesh` ASA recovery (`FindArkRenderStream`, `FindArkMaterials`, …) | reference-skeleton shape scan at **byte** steps (data is packed), any FName number, single root |
+| Texture platform data | CUE4Parse `UTexture2D.FindArkCookedPlatformData` | pixel-format FName (`PF_*`, must parse as `EPixelFormat`) + int64 end offset inside the file |
+
+What does parse normally: `DinoColorSet_*` blueprints (region names + allowed colour
+names), `UAnimSequence` headers (frame counts, `RateScale`, additive metadata,
+`bForceRootLock`, track maps) and compressed animation streams.
+
+**Debugging technique that worked:** a throwaway C# probe project referencing the
+vendored CUE4Parse (`ProjectReference` to `CUE4Parse.csproj` + `CUE4Parse-Conversion.csproj`),
+same provider setup as `Program.BuildProvider` (`GAME_ARKSurvivalAscended`,
+`FPackageFileVersion(522, 1015)`, `OrdinalIgnoreCase`, usmap, `OodleHelper.Initialize()`).
+Dump name maps, export maps, raw bytes around a known FName index; find the record shape;
+then write a validated reader. Note that CUE4Parse catches deserialisation errors and
+returns **half-built objects**, so a "loaded" object with null fields means a swallowed
+error; ArkExtractor's Serilog output shows them (`Could not read <Class> named …`).
+
+### 5.6 Changes in vendored CUE4Parse
+
+All carry comments; `grep -rn GAME_ARKSurvivalAscended third_party/CUE4Parse` finds most.
+- `USkeletalMesh.cs`: ASA render-stream recovery (byte-step scan, numbered FNames, single root).
+- `UTexture2D.cs`: ASA cooked-platform-data recovery.
+- `Legacy/AnimConverter.cs`: a missing scale track defaults to **0** for additive sequences (was 1, which scaled bones ×2).
+- `IoPackage.cs`: public `ImportedPackageIds`.
+- Other `GAME_ARKSurvivalAscended` branches (`FStaticLODModel.cs`, `FStaticMeshLODResources.cs`, `EGame.cs`, `FPakInfo.cs`) came with the vendored tree; the vendoring commit (`919d01a`) does not separate upstream ASA support from the POC's own edits.
+- `CUE4Parse-Natives/CMakeLists.txt`: Linux `.so` install destination.
+
+## 6. Discovery (Discovery.Discover)
+
+`<Dino>` → `*/Dinos/*/<Dino>_Character_BP` (PrimalEarth preferred when ambiguous) →
+BP imports: SkeletalMesh (prefer the BP folder and the dino name; others listed in
+`OtherMeshes`) and `DinoColorSet_*` → mesh imports: Skeleton and material instances →
+each MIC: textures, master material, scalar/texture/colour parameters → animations =
+every `AnimSequence` package under the BP's folder (plus any the BP imports) whose
+`ImportedPackageIds` contain the skeleton's package id. Classes, not names, filter
+montages and blendspaces.
+
+Material **blend mode**: `eye` if the name or master contains "eye"; `masked` if it's a
+feather/fur/hair master and has an opacity texture; else `opaque`.
+
+**Texture roles** come from the master's **parameter names**, which are consistent across
+dinos:
+
+| master | parameter → role |
+|---|---|
+| `MI_ASA_Dino` (body) | `Albedo Map`→base, `ColorizationMask`→regionMask, `Normal Map`→normal, `Material Map`→packed, `Detail Layer *`→detail |
+| `MI_ASA_Dino_Feather` | `Fur Diffuse`→base, `Fur Normal`→normal, `Fur Opacity`→opacity, `Fur PDO`→packed, `_M ProjectedMask`→regionMask, `_L ProjectedMask`→packed, `_BC ProjectedDarken`→projectedBase |
+| eye masters | `IrisColor` |
+
+Imports that aren't parameters (shared swatches, `base_black_d`) are kept as evidence
+with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix roles
+(`_D`, `_N`, `_M`, `_OP`, …) are only a fallback when no parameters are readable.
+
+## 7. Colour regions
+
+- Six dye regions 0–5. The region mask (`_M`, `ColorizationMask`) encodes them as pure
+  hues: **R, G, B, C, Y, M = regions 0–5**; black = untinted. Verified per region against
+  wiki `PaintRegion` images on every test dino.
+- `DinoColorSet_<X>` gives region names and allowed colour names. Missing indices and
+  empty palettes (Megalodon "N/A") = unused regions.
+- Colour names → linear RGB from the game colour table (100 colours, wiki IDs 1–100).
+- **Default colour** = the body material's `Color<i>` vector (the game's undyed colour);
+  else the feather material's; else the first allowed colour. The source is recorded in
+  `colors.json` (`DefaultSource`).
+- Shader (node group `ARK Colorize`): `base' = pow(base, Base Color Pow) × gain ×
+  ark_base_brightness`. Per region, mix towards `base' × colour` (multiply; overlay and
+  colour modes are exposed) by the hue weight × on × strength. Weights: primaries
+  `X − max(others)`, secondaries `min(pair) − third`, clamped at 0.
+- **Gain** = the instance's `Brightness Factor` when present (Dodo feathers 5.15), else
+  normalised so the tinted area's mean `pow(base)` level is 1.6 (calibrated on the Dodo
+  feathers). This is an approximation; the master graph can't be read.
+- Region colours live in **object custom properties** (`ark_region_<i>_color/_on/_strength`,
+  `ark_tint_mode`, `ark_base_brightness`) read by **Attribute (Object)** nodes, so one
+  edit recolours every material. `ark_colors_json` on the object holds names, palettes
+  (id, name, linear, hex) and defaults for the add-on.
+- **Feathers:** the atlas is sampled at UV0 × `Tiling` (Blender V flip: scale about the
+  top edge, `v' = T·v + 1 − T`). The region comes from the body mask through **UV2**
+  (projected mode), or, when the feather instance names exactly a "…tip…" region plus
+  one other `ColorN` (Raptor), root → tip along the card (`frac(UV0.v)`, smoothstep
+  0.55–0.8). Opacity: `Fur Opacity` R > 0.5, dithered.
+- Normal maps: Unreal DirectX-style, so the green channel is flipped.
+- Preview exposure: sun 1.5 + world 0.12 reproduces the wiki renders at the game-given
+  feather factor. The blend ships this rig (`ARK Sun`, `ARK World`, `ARK Camera`).
+
+## 8. Animation pipeline (Program.RunAnims)
+
+**8.1 Track mapping.** A clip's track map indexes the **USkeleton** bone tree, whose order
+differs from the mesh's (e.g. the Raptor skeleton has 4 extra eye bones and puts the
+eyelids last). Map skeleton index → name → mesh bone (`skelToMesh`). Mapping by index
+scrambled every bone after the first difference; that was the original "messed up
+animations" bug.
+
+**8.2 Decoding.**
+- **ACL** clips: `DecodeAclAtoms` via native `nReadACLData`, passing the skeleton ref pose
+  (padded to the max track index); default sub-tracks come from it. Wrap-optimised
+  (looping) clips drop the last frame, which is re-added.
+- **Legacy** (`FUECompressedAnimData`): read every track in order, even unmapped ones
+  (skipping desyncs the stream). Key times are frame indices (`ToSeconds`). Resample onto
+  a uniform grid of **the asset's `NumFrames`**, not the longest track (key-reduced tracks
+  have fewer keys). Missing channels fall back to the ref pose, or to the **additive
+  identity** for additive clips.
+
+**8.3 Order.** Absolute clips first (cached as additive bases), then additive clips.
+
+**8.4 Retargeting** (`ApplyRetargeting`, absolute clips): per-bone
+`EBoneTranslationRetargetingMode` from `BoneTree`. Animation = clip as is (all six dinos,
+every bone); Skeleton = mesh translation; AnimationScaled = scaled by mesh/skeleton length;
+anything else **throws**.
+
+**8.5 Additives** (`ComposeAdditive`):
+- **Base:** `RefPoseType`/`RefPoseSeq`/`RefFrameIndex`. `ABPT_AnimFrame` = that frame of
+  another clip; `ABPT_AnimScaled` = that clip time-scaled; `ABPT_RefPose`. An unavailable
+  or self-referencing base (Hurt-Big) or `ABPT_LocalAnimFrame` uses the ref pose, with a
+  warning.
+- **Kind:**
+  - `AAT_LocalSpaceBase`: `R = d.R × b.R`, `T = b.T + d.T`, `S = b.S × (1 + d.S)`
+    (additive scale is a delta; 0 = unchanged).
+  - `AAT_RotationOffsetMeshSpace` (aim offsets, Call, Eat-Additive): base rotations
+    accumulated to mesh space (rotation only), `ms' = d.R × ms`, back to local;
+    translation and scale as local.
+  - Anything else **throws**.
+- Every bone gets output (mesh-space changes children too).
+- **Layers** (local-space only): keyed as `local = rest × (b⁻¹ × d × b)` for Blender NLA
+  *Combine* (which computes `lower × upper` in bone space). Exact over the authored base,
+  approximate elsewhere.
+- CUE4Parse `FQuat *` equals the Hamilton product in UE order (verified on SSE; the
+  scalar fallback is commented "idk why").
+
+**8.6 Root lock** (`ApplyRootLock`): `bForceRootLock` replaces the root bone's whole
+transform per `RootMotionRootLock` (RefPose / AnimFirstFrame / Zero; others throw). Rex
+death clips key root scale 2.43, which the game never shows. `bEnableRootMotion` moves
+the actor instead; visually the same as an animated root, so the motion is kept and
+recorded.
+
+**8.7 Timing.** `RateScale` is baked into key times (`playbackDuration`). The asset frame
+count is kept; the blend runs at 30 fps.
+
+**8.8 Plausibility.** Per clip (`PlausibilityProblem`): any bone scale beyond ±25%,
+lengths outside 0.05–4× rest, frame-to-frame length jumps > 0.4. Across clips: per-bone
+median length consensus; a clip is suspect when ≥3 bones and >25% of its bones are >30%
+off the consensus. Single-bone deviations are authored squash/stretch (Dodo neck while
+pecking, RockDrake head while charging) and go to `boneLengthNotes`. Lengths that differ
+from the mesh but agree across clips are the animation rig's own proportions (Argentavis
+neck joints) and are kept, because the game uses clip translations.
+
+**8.9 Output.**
+- Clip GLBs: `EmitClipSamplers` converts UE → glTF.
+- Report fields per clip: `codec`, `additiveBase{kind,type,sequence,frame}`, `assetFrames`,
+  `rateScale`, `playbackDuration`, `forceRootLock`, `enableRootMotion`, `rootTravel`,
+  `seamlessLoop`, `layer`, `suspect`. Top level: `crossClipSuspects`, `boneLengthNotes`,
+  `translationRetargeting`, `warnings`.
+
+**Coordinate conversion** (must match CUE4Parse's glTF writer): `ConvT(v) = (x, z, y) × 0.01`
+(cm → m, Y/Z swap), `ConvR(q) = normalised (x, z, y, −w)`, `ConvS(s) = (x, z, y)`.
+Consecutive quaternions are kept in one hemisphere.
+
+**Single-pose clips:** 2 identical frames in the asset (aim offsets, blink, climb
+adjustments) are poses the game blends at runtime. Tagged `ark_kind: pose`.
+
+## 9. Blender assembly and gates
+
+`build_blend.py`:
+- **Import:** the scene is set to 30 fps, then `<name>_animated.glb` is imported.
+- **Cleanup:** the importer's icosphere bone-shape placeholder is deleted.
+- **Colours:** the custom properties are set (§7).
+- **Materials:** built from the manifest, matched to mesh slots **case-insensitively**.
+  An unmatched material stops the build.
+- **Actions:**
+  - Each action is rest-filled: every bone channel it doesn't animate gets constant
+    identity keys. Blender otherwise keeps the previous action's values, which leaked
+    scale between clips.
+  - Fake user, manual frame range, `ark_*` metadata (`ark_kind`, `ark_note`,
+    `ark_additive_space/base`, `ark_seamless_loop`, `ark_root_motion`, `ark_root_travel_m`,
+    `ark_game_speed`, `ark_game_frames`, `ark_codec`).
+  - Idle is the active action, the light rig and camera are added, and the file is saved
+    with relative texture paths.
+
+Blender 4.4+/5.x **layered actions**: an action only drives an object through a **slot**.
+Assign `obj.animation_data.action` **and** `action_slot = action.slots[0]`. Fcurves live
+in `action.layers[0].strips[0].channelbags[0]`. If a slot was created for another object
+name, rebind its identifier to `"OB" + <armature name>`, or the assignment is silently
+inert.
+
+`check_blend.py` gates, each proven to fire on the bug it targets:
+- **Textures:** every image loads.
+- **Actions:** each action moves; playing every clip then Idle leaves Idle's pose
+  bit-identical (switch leak).
+- **Extent:** no clip poses the mesh beyond 3× rest size (caught additive scale ×2).
+- **Aim semantics:** the head-weighted vertex centroid moves the named way, Up/Dwn/Lft/Rit
+  vs Center (caught the mesh-space bug).
+- **Colours:** recolouring one region changes pixels, and only where no other region
+  strongly changes.
+
+The add-on (`ark_colors`, Blender extension format):
+- **Colours:** per-region palette menus with swatches/IDs and "Game default";
+  randomise/reset.
+- **Timeline sync:** a `depsgraph_update_post` handler sets the scene range to the active
+  action's range (Blender never does this itself).
+- **Clip info:** shows the active clip's metadata.
+
+## 10. Pitfalls already paid for (don't repeat)
+
+- **Stale binaries:** always check the build for `error CS` before `--no-build` runs.
+- **Ignoring interpretation-changing metadata.** Every field that changes how data is
+  read must be handled explicitly or throw: `AdditiveAnimType`, `RefPoseType`,
+  `bForceRootLock`/`RootMotionRootLock`, `RateScale`, `EBoneTranslationRetargetingMode`,
+  codec, key format.
+- **Structural checks prove structure, not correctness.** The additive bugs passed every
+  structural check. Look at the renders, clip by clip, against their names.
+- **Suspect thresholds** need care: exactly-at-threshold values (×2.0 vs `> 2`) slipped
+  through once; authored squash produced false positives. Prefer signatures of the actual
+  failure mode (systemic, constant, discontinuous).
+- **JSON from C# is PascalCase** for records. `build_blend.lower_keys` camel-cases field
+  names but must keep data-keyed dicts verbatim (`Scalars`, `PackageSha256`). Lowercasing
+  `"Brightness Factor"` once silently disabled the gains.
+- **Scene frame range doesn't follow the active action**; the "dead space" reports came
+  from that, not from the data.
+- **Names differ in case** between packages and mesh slots.
+- **Wiki images:** the same file size doesn't mean the same image; hash them. Some regions
+  show other creatures (Raptor R2 = Tek raptor), so compare defined regions only.
+- **Root motion leaves the frame:** deaths and leaps leave a fixed camera; check them with
+  a following camera before calling them broken.
+
+## 11. Verification discipline
+
+The user caught defects that gates missed (crumpled aim offsets, exploded additives). For
+any change that touches decoding or shading:
+
+1. Run `scripts/build_dino.sh` on Raptor and Dodo (regression) plus the dino concerned.
+2. Open `preview/clips.png` and check **every** clip against its name: aim goes the
+   named way, deaths fall, nothing crumples or balloons.
+3. Open `preview/regions_vs_wiki.png` for colour or material changes.
+4. When adding a guard, revert the fix in a scratch build and prove the guard fires
+   (done for scale ×2, explode extent, aim semantics).
+5. Report what is verified and what is assumed; record approximations in
+   PLAN-generic-extractor.md (and the fidelity record once it exists).
+
+## 12. Commands
+
+```bash
+scripts/build_dino.sh Dodo                                    # full pipeline
+dotnet run -c Release --project tools/ArkExtractor -- discover Rex            # manifest only
+dotnet run -c Release --project tools/ArkExtractor -- search _Character_BP 2000 | grep /Dinos/
+ARK_OUT_DIR=/tmp/x dotnet run -c Release --project tools/ArkExtractor -- anims Raptor   # one step, elsewhere
+$BLENDER -b output/rex/rex.blend --python scripts/check_blend.py -- /tmp/gate
+$BLENDER -b output/rex/rex.blend --python scripts/render_clips.py -- /tmp/clips.png
+blender --command extension build --source-dir tools/blender_addon/ark_colors --output-dir dist
+```
+
+Local paths in this environment: game at `~/.local/share/Steam/steamapps/common/ARK Survival Ascended`,
+Blender at `~/Apps/blender-5.2.3-linux-x64/blender`, .NET at `~/.dotnet` (add it to `PATH`).

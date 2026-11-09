@@ -5,6 +5,7 @@ using CUE4Parse.ACL;
 using CUE4Parse.Compression;
 using CUE4Parse.FileProvider;
 using CUE4Parse.MappingsProvider.Usmap;
+using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports.Animation;
 using CUE4Parse.UE4.Assets.Exports.Animation.ACL;
 using CUE4Parse.UE4.Assets.Exports.Material;
@@ -51,7 +52,25 @@ public static class Program
             return await RunSearch(args[1], args.Length > 2 ? int.Parse(args[2]) : 50);
         }
 
+        if (verb == "list")
+            return RunList(args.Skip(1).ToArray());
+
         if (args.Length < 2) { Usage(); return 2; }
+        if (verb == "imports")
+        {
+            using var provider = BuildProvider();
+            foreach (var path in args.Skip(1)) Discovery.DumpPackage(provider, path);
+            return 0;
+        }
+        if (verb == "raw")
+        {
+            // debug: <package path> <out prefix> -> <out>.bin (uasset bytes) + <out>.names.json (name map)
+            using var provider = BuildProvider();
+            var pkg = (IoPackage)provider.LoadPackage($"{args[1]}.uasset");
+            File.WriteAllBytes(args[2] + ".bin", provider.Files[$"{args[1]}.uasset"].Read());
+            File.WriteAllText(args[2] + ".names.json", JsonSerializer.Serialize(pkg.NameMap.Select(n => n.Name).ToArray()));
+            return 0;
+        }
         if (verb == "discover")
         {
             using var provider = BuildProvider();
@@ -94,6 +113,9 @@ public static class Program
               anims     <dino>            animation clips -> per-clip glb (requires mesh step first)
               <dino> is a name ("Dodo"), a Character BP / package path, or a legacy profile .json
               search    <substring> [n]   list matching package paths
+              list      [--all] [--details] [--json <file>]
+                                          every creature: build argument, content area, variant guess;
+                                          --details runs discovery per creature (mesh, colour set, clips)
             env: ARK_GAME_DIR, ARK_OUT_DIR, ARK_USMAP
             """);
         return 2;
@@ -160,6 +182,77 @@ public static class Program
         return provider;
     }
 
+    // ---------------------------------------------------------------- list
+
+    private static int RunList(string[] opts)
+    {
+        var all = opts.Contains("--all");
+        var details = opts.Contains("--details");
+        var ji = Array.IndexOf(opts, "--json");
+        var jsonPath = ji >= 0 && ji + 1 < opts.Length ? opts[ji + 1] : null;
+
+        using var provider = BuildProvider();
+        var creatures = Discovery.ListCreatures(provider);
+        var shown = all ? creatures : creatures.Where(c => c.Variant == null).ToList();
+        var rows = new List<Dictionary<string, object?>>();
+        var n = 0;
+        foreach (var c in shown)
+        {
+            var row = new Dictionary<string, object?>
+            {
+                ["name"] = c.Name, ["build"] = c.BuildArg, ["area"] = c.Area, ["folder"] = c.Folder,
+                ["path"] = c.Path, ["variant"] = c.Variant,
+            };
+            if (details)
+            {
+                Console.Error.Write($"\r  discover {++n}/{shown.Count} {c.Name,-40}");
+                try
+                {
+                    var m = Discovery.Discover(provider, c.Path);
+                    row["mesh"] = Discovery.Stem(m.Mesh);
+                    row["otherMeshes"] = m.OtherMeshes.Count;
+                    row["colorSet"] = m.ColorSet != null;
+                    row["materials"] = m.Materials.Count;
+                    row["clips"] = m.Animations.Count;
+                    row["notes"] = m.Warnings.Count > 0 ? string.Join("; ", m.Warnings) : null;
+                }
+                catch (Exception e)
+                {
+                    row["error"] = $"{e.GetType().Name}: {e.Message.Split('\n')[0]}";
+                }
+            }
+            rows.Add(row);
+        }
+        if (details) Console.Error.WriteLine();
+
+        foreach (var area in rows.GroupBy(r => (string)r["area"]!))
+        {
+            Console.WriteLine($"\n== {area.Key} ({area.Count()})");
+            foreach (var r in area)
+            {
+                var line = $"  {r["build"],-28}";
+                if (!ReferenceEquals(r["build"], r["name"]) && ((string)r["build"]!).Contains('/')) line = $"  {r["name"],-28}";
+                if (r["variant"] != null) line += $" [{r["variant"]}]";
+                if (details)
+                    line += r.ContainsKey("error")
+                        ? $"  ERROR {r["error"]}"
+                        : $"  mesh {r["mesh"]}, {(true.Equals(r["colorSet"]) ? "colours" : "NO colour set")}, {r["materials"]} materials, {r["clips"]} clips" +
+                          (r["notes"] != null ? "  (" + r["notes"] + ")" : "");
+                if (((string)r["build"]!).Contains('/')) line += $"\n      build with: {r["build"]}";
+                Console.WriteLine(line);
+            }
+        }
+        var hidden = creatures.Count - shown.Count;
+        Console.WriteLine($"\n{shown.Count} creatures" + (hidden > 0 ? $" ({hidden} likely variants hidden; --all shows them)" : "") +
+                          (details ? $", {rows.Count(r => r.ContainsKey("error"))} discovery errors" : ""));
+        if (jsonPath != null)
+        {
+            File.WriteAllText(jsonPath, JsonSerializer.Serialize(rows, new JsonSerializerOptions { WriteIndented = true }));
+            Console.WriteLine($"-> {jsonPath}");
+        }
+        return 0;
+    }
+
     // ---------------------------------------------------------------- search
 
     private static async Task<int> RunSearch(string needle, int limit)
@@ -204,7 +297,7 @@ public static class Program
         Console.WriteLine($"discovered {manifest.Name}: mesh {Discovery.Stem(plan.MeshPath)}, skeleton {Discovery.Stem(plan.SkeletonPath)}, " +
                           $"{plan.MaterialPaths.Count} materials, {plan.TexturePaths.Count} textures, {plan.AnimationPaths.Count} clips");
 
-        var colors = Colors.Read(provider, manifest.ColorSet, Path.Combine(NameDir(plan), "source"));
+        var colors = Colors.Read(provider, manifest.ColorSet, Path.Combine(NameDir(plan), "source"), manifest.Materials);
         foreach (var w in colors.Warnings) Console.WriteLine($"  colors: {w}");
         WriteJson(Path.Combine(NameDir(plan), "json", $"{plan.Name}_colors.json"), colors);
         Console.WriteLine($"colors: {colors.Regions.Count} regions ({string.Join(", ", colors.Regions.Select(r => $"{r.Index} {r.Name}"))}), " +
@@ -427,6 +520,20 @@ public static class Program
                 ConvS(meshPose[b].Scale3D));
         }
 
+        // A bone deforms the mesh when a vertex is weighted to it or to a bone below it.
+        // IK targets (foot_root_ik/*_ball_ik), sockets and unweighted tips deform nothing:
+        // they move freely by design (an IK target follows the foot wherever it goes), so
+        // the plausibility checks, which look for visible decode damage, skip them.
+        var deforms = new bool[boneNodes.Length];
+        for (var b = 0; b < boneNodes.Length; b++)
+            if (baseSkin.WeightedJoints.Contains(boneNames[b]))
+                for (var a = b; a >= 0 && !deforms[a]; a = boneNodes[a].ParentIndex) deforms[a] = true;
+        if (baseSkin.WeightedJoints.Count == 0)
+            throw new InvalidDataException($"{baseGlb}: no skin weights read; cannot tell deforming bones");
+        var helperBones = boneNames.Where((_, b) => !deforms[b]).ToList();
+        if (helperBones.Count > 0)
+            Console.WriteLine($"non-deforming bones (excluded from plausibility checks): {string.Join(", ", helperBones)}");
+
         // decode each clip against the skeleton ref pose and write the GLBs
         int MeshBone(int skelIdx) => skelIdx >= 0 && skelIdx < skelToMesh.Length ? skelToMesh[skelIdx] : -1;
 
@@ -473,6 +580,7 @@ public static class Program
         // base(t) (+) delta(t) on every bone, as the engine composes it.
         var absolutePoses = new Dictionary<string, FTransform[]?[]>(StringComparer.OrdinalIgnoreCase);
         var suspects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var reviewNotes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var layers = new Dictionary<string, (FTransform[]?[] Locals, float[] Times)>(StringComparer.OrdinalIgnoreCase);
         var stats = new Dictionary<string, (double RootTravel, bool Seamless)>(StringComparer.OrdinalIgnoreCase);
         var clipLengths = new Dictionary<string, Dictionary<int, float>>(StringComparer.OrdinalIgnoreCase);
@@ -488,7 +596,8 @@ public static class Program
             if (seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None)
                 layer = ComposeAdditive(stem, seq, locals, times.Length);
             ApplyRootLock(stem, seq, locals);
-            var suspect = PlausibilityProblem(locals, meshPose, boneNodes, boneNames);
+            var suspect = PlausibilityProblem(locals, meshPose, boneNodes, boneNames, deforms, out var review);
+            if (review != null) reviewNotes[stem] = review;
             if (suspect != null)
             {
                 suspects[stem] = suspect;
@@ -506,7 +615,7 @@ public static class Program
             var med = new Dictionary<int, float>();
             for (var b = 0; b < locals.Length; b++)
             {
-                if (locals[b] is not { Length: > 0 } keys) continue;
+                if (locals[b] is not { Length: > 0 } keys || !deforms[b]) continue;
                 var par = boneNodes[b].ParentIndex;
                 if (par < 0 || boneNodes[par].ParentIndex < 0) continue;
                 var restLen = meshPose[b].Translation.Size();
@@ -871,6 +980,7 @@ public static class Program
             dino = p.Name,
             crossClipSuspects = crossClip,
             boneLengthNotes = lengthNotes,
+            reviewNotes,
             translationRetargeting = modeCounts,
             mesh = $"{p.Name}.glb",
             joints = baseSkin.JointNames.Length,
@@ -997,11 +1107,13 @@ public static class Program
     /// as x2 scale). Root and its direct children carry root motion / pelvis travel and
     /// are exempt from the length test.
     /// </summary>
-    private static string? PlausibilityProblem(FTransform[]?[] locals, FTransform[] rest, AnimGlbWriter.BoneNode[] bones, string[] names)
+    private static string? PlausibilityProblem(FTransform[]?[] locals, FTransform[] rest, AnimGlbWriter.BoneNode[] bones, string[] names, bool[] deforms, out string? review)
     {
+        review = null;
+        var jumps = new List<(int Frame, string Why)>();
         for (var b = 0; b < locals.Length; b++)
         {
-            if (locals[b] is not { } keys) continue;
+            if (locals[b] is not { } keys || !deforms[b]) continue;
             foreach (var k in keys)
             {
                 var s = k.Scale3D;
@@ -1022,8 +1134,16 @@ public static class Program
                 return $"bone {names[b]} length x{(lo < 0.25f ? lo : hi):0.##} of rest";
             for (var f = 1; f < ratios.Length; f++)
                 if (Math.Abs(ratios[f] - ratios[f - 1]) > 0.4f)
-                    return $"bone {names[b]} length jumps x{ratios[f - 1]:0.##} -> x{ratios[f]:0.##} between frames {f - 1} and {f}";
+                {
+                    jumps.Add((f, $"bone {names[b]} length jumps x{ratios[f - 1]:0.##} -> x{ratios[f]:0.##} between frames {f - 1} and {f}"));
+                    break;
+                }
         }
+        // A decode error is systemic: several bones jump together. One bone flicking for a
+        // few frames is in the source (Therizinosaurus Idle_Death_Lft claw, checked in
+        // renders: the hand stays intact); it is reported for review, not failed.
+        if (jumps.Count >= 3) return $"{jumps.Count} bones jump in length: {string.Join("; ", jumps.Take(3).Select(j => j.Why))}";
+        review = jumps.Count > 0 ? string.Join("; ", jumps.Select(j => j.Why)) : null;
         return null;
     }
 

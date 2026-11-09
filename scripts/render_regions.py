@@ -8,6 +8,8 @@ import os
 import sys
 
 import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ark_rig import find_head  # noqa: E402
 from mathutils import Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
@@ -34,7 +36,7 @@ center = (lo + hi) / 2
 size = (hi - lo).length
 
 # forward = from the root towards the head bone
-head = next((b for b in arm.pose.bones if "head" in b.name.lower()), None)
+head = find_head(arm)
 fwd = (arm.matrix_world @ head.head - arm.matrix_world @ arm.pose.bones[0].head) if head else Vector((1, 0, 0))
 fwd.z = 0
 fwd.normalize()

@@ -13,6 +13,8 @@ public sealed class GlbSkin
     /// <summary>One 16-float column-major matrix per joint, as stored in the source GLB.</summary>
     public required float[][] InverseBindMatrices { get; init; }
     public required HashSet<string> NodeNames { get; init; }
+    /// <summary>Joints that carry a non-zero skin weight on at least one vertex of any primitive.</summary>
+    public required HashSet<string> WeightedJoints { get; init; }
 }
 
 public static class GlbReader
@@ -86,7 +88,43 @@ public static class GlbReader
             for (var m = 0; m < mats.Length; m++) mats[m] = Identity();
         }
 
-        return new GlbSkin { JointNames = jointNames, InverseBindMatrices = mats, NodeNames = nodeNames };
+        var weighted = new HashSet<string>(StringComparer.Ordinal);
+        if (bin is not null && root.TryGetProperty("meshes", out var meshes))
+            foreach (var mesh in meshes.EnumerateArray())
+            foreach (var prim in mesh.GetProperty("primitives").EnumerateArray())
+            foreach (var attr in prim.GetProperty("attributes").EnumerateObject())
+            {
+                if (!attr.Name.StartsWith("JOINTS_")) continue;
+                var wName = "WEIGHTS_" + attr.Name[7..];
+                if (!prim.GetProperty("attributes").TryGetProperty(wName, out var wIdx)) continue;
+                var js = ReadVec4(root, bin, attr.Value.GetInt32());
+                var ws = ReadVec4(root, bin, wIdx.GetInt32());
+                for (var v = 0; v < js.Length; v++)
+                    if (ws[v] > 0 && js[v] < jointNames.Length) weighted.Add(jointNames[(int)js[v]]);
+            }
+
+        return new GlbSkin { JointNames = jointNames, InverseBindMatrices = mats, NodeNames = nodeNames, WeightedJoints = weighted };
+    }
+
+    /// <summary>A VEC4 accessor flattened to floats (byte/short/float components, byteStride honoured; normalised integers are not rescaled, which only matters for "> 0" tests).</summary>
+    private static float[] ReadVec4(JsonElement root, byte[] bin, int accessor)
+    {
+        var acc = root.GetProperty("accessors")[accessor];
+        var bv = root.GetProperty("bufferViews")[acc.GetProperty("bufferView").GetInt32()];
+        var start = (bv.TryGetProperty("byteOffset", out var bo) ? bo.GetInt32() : 0)
+                    + (acc.TryGetProperty("byteOffset", out var ao) ? ao.GetInt32() : 0);
+        var ct = acc.GetProperty("componentType").GetInt32();
+        var size = ct switch { 5121 => 1, 5123 => 2, 5126 => 4, _ => throw new InvalidDataException($"skin attribute component type {ct}") };
+        var stride = bv.TryGetProperty("byteStride", out var st) ? st.GetInt32() : 4 * size;
+        var count = acc.GetProperty("count").GetInt32();
+        var outv = new float[count * 4];
+        for (var i = 0; i < count; i++)
+        for (var c = 0; c < 4; c++)
+        {
+            var o = start + i * stride + c * size;
+            outv[i * 4 + c] = ct switch { 5121 => bin[o], 5123 => BitConverter.ToUInt16(bin, o), _ => BitConverter.ToSingle(bin, o) };
+        }
+        return outv;
     }
 
     public static float[] Identity()
