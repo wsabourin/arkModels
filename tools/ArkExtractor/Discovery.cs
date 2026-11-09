@@ -452,6 +452,30 @@ public static class Discovery
     }
 
     /// <summary>
+    /// Offsets of global parameter records {FName, Association 2, Index -1} in a material
+    /// instance's bytes, without the master's parameter-name table that follows the real
+    /// overrides: its entries repeat every 15 bytes, so the "value" after one is the next
+    /// entry's bytes (IceFox_Feather_MIC "Brightness Factor" 6.6e-39, an integer read as a
+    /// float). A record with another 15 bytes before or after it is a table entry.
+    /// </summary>
+    private static List<(int Offset, string Name)> ParameterRecords(byte[] data, string[] names)
+    {
+        var hits = new List<(int Offset, string Name)>();
+        for (var o = 0; o + 17 <= data.Length; o++)
+        {
+            if (data[o + 8] != 2 || BitConverter.ToInt32(data, o + 9) != -1 || BitConverter.ToInt32(data, o + 4) != 0) continue;
+            var ni = BitConverter.ToInt32(data, o);
+            if (ni >= 0 && ni < names.Length) hits.Add((o, names[ni]));
+        }
+        var at = hits.Select(h => h.Offset).ToHashSet();
+        return hits.Where(h => !at.Contains(h.Offset - 15) && !at.Contains(h.Offset + 15)).ToList();
+    }
+
+    // bytes that are not a float value (an integer, a misaligned match) read as tiny
+    // magnitudes (6.6e-39, 5.2e-23, 1.8e-9); no material parameter is set that small
+    private static bool PlausibleFloat(float v) => float.IsFinite(v) && Math.Abs(v) <= 1e6 && (v == 0 || Math.Abs(v) >= 1e-6);
+
+    /// <summary>
     /// Scalar parameter overrides of a material instance (e.g. "Base Color Pow"), read
     /// from the raw export bytes: the property parse mislabels ScalarParameterValues and
     /// drops the values. Each record is FMaterialParameterInfo {FName Name, uint8
@@ -463,14 +487,10 @@ public static class Discovery
         var result = new Dictionary<string, float>();
         var names = pkg.NameMap.Select(n => n.Name).ToArray();
         var data = provider.Files[$"{path}.uasset"].Read();
-        for (var o = 0; o + 17 <= data.Length; o++)
+        foreach (var (o, name) in ParameterRecords(data, names))
         {
-            if (data[o + 8] != 2 || BitConverter.ToInt32(data, o + 9) != -1 || BitConverter.ToInt32(data, o + 4) != 0) continue;
-            var ni = BitConverter.ToInt32(data, o);
-            if (ni < 0 || ni >= names.Length) continue;
             var v = BitConverter.ToSingle(data, o + 13);
-            if (!float.IsFinite(v) || Math.Abs(v) > 1e6) continue;
-            result.TryAdd(names[ni], v);
+            if (PlausibleFloat(v)) result.TryAdd(name, v);
         }
         return result;
     }
@@ -485,14 +505,12 @@ public static class Discovery
         var result = new Dictionary<string, float[]>();
         var names = pkg.NameMap.Select(n => n.Name).ToArray();
         var data = provider.Files[$"{path}.uasset"].Read();
-        for (var o = 0; o + 29 <= data.Length; o++)
+        foreach (var (o, name) in ParameterRecords(data, names))
         {
-            if (data[o + 8] != 2 || BitConverter.ToInt32(data, o + 9) != -1 || BitConverter.ToInt32(data, o + 4) != 0) continue;
-            var ni = BitConverter.ToInt32(data, o);
-            if (ni < 0 || ni >= names.Length || !Regex.IsMatch(names[ni], @"^Color[0-5]$")) continue;
+            if (o + 29 > data.Length || !Regex.IsMatch(name, @"^Color[0-5]$")) continue;
             var c = Enumerable.Range(0, 4).Select(k => BitConverter.ToSingle(data, o + 13 + 4 * k)).ToArray();
-            if (c.Any(x => !float.IsFinite(x) || x < 0 || x > 50)) continue;
-            result.TryAdd(names[ni], c);
+            if (c.Any(x => !PlausibleFloat(x) || x < 0 || x > 50)) continue;
+            result.TryAdd(name, c);
         }
         return result;
     }

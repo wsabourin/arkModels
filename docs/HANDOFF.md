@@ -93,9 +93,10 @@ parse). Each raw reader:
 | Package imports (discovery) | `Discovery.Imports`, `IoPackage.ImportedPackageIds` (added accessor) | zen header import tables parse fine; classes from export maps |
 | Reference skeleton (bone names, parents, ref pose) | `Program.ReadSkeletonRef` | `int32 N, N×{FName, parent}` with parent<i and a single root, then `int32 N, N×FTransform(10 doubles)`; exactly one hit required |
 | Translation retargeting modes | `Program.ReadBoneTreeModes` | USkeleton export's first property `BoneTree`: unversioned header, `int32 N`=bone count, N one-field structs (`80 03 01` = default) |
-| Material scalar parameters | `Discovery.ReadScalarParameters` | `FName, 0x02, int32 -1, float` (FMaterialParameterInfo global + value) |
+| Material scalar parameters | `Discovery.ReadScalarParameters` | `FName, 0x02, int32 -1, float` (FMaterialParameterInfo global + value). The master's parameter-name table follows the real overrides with the same prefix every **15 bytes**; its "values" are the next entry's bytes (IceFox `Brightness Factor` 6.6e-39 → black fur). `ParameterRecords` drops any match with another 15 bytes before or after it, and values below 1e-6 are rejected (integers or misaligned bytes read as floats). |
+| Mesh material slots | `Discovery.MaterialSlots` | `int32 N`, then N × 44-byte records `{import index, FName slot, …}`; every import must be one of the mesh's materials, the array unique |
 | Material texture parameters | `Discovery.ReadTextureParameters` | same record, value = negative import index resolving to a Texture |
-| Material region colours `Color0..5` | `Discovery.ReadRegionColors` | same record, value = FLinearColor (4 floats) |
+| Material region colours `Color0..5` | `Discovery.ReadRegionColors` | same record (same table filter), value = FLinearColor (4 floats) |
 | Game colour table | `Colors.ReadColorTable` | `COREMEDIA_PrimalGameData_BP`: records `FName + FLinearColor` at fixed stride, anchored by Red=(1,0,0) then Blue=(0,0,1); ID = index+1 |
 | Skeletal mesh render data | CUE4Parse `USkeletalMesh` ASA recovery (`FindArkRenderStream`, `FindArkMaterials`, …) | reference-skeleton shape scan at **byte** steps (data is packed), any FName number, single root |
 | Texture platform data | CUE4Parse `UTexture2D.FindArkCookedPlatformData` | pixel-format FName (`PF_*`, must parse as `EPixelFormat`) + int64 end offset inside the file |
@@ -200,7 +201,11 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   (id, name, linear, hex) and defaults for the add-on.
 - **Feathers:** the atlas is sampled at UV0 × `Tiling` (Blender V flip: scale about the
   top edge, `v' = T·v + 1 − T`). The region comes from the body mask through **UV2**
-  (projected mode), or, when the feather instance names exactly a "…tip…" region plus
+  (projected mode) for any fur/feather master, with or without an opacity texture
+  (Andrewsarchus fur reads as opaque), when UV2 is real **on that material's faces**
+  (a set can be real on the cards and constant on the body). The instance's own
+  `ColorizationUVIndex` overrides the channel when the mesh has it (Jackalope fur: 1;
+  on UV0, the card atlas layout, the mask scatters region colours as noise). Or, when the feather instance names exactly a "…tip…" region plus
   one other `ColorN` (Raptor), root → tip along the card (`frac(UV0.v)`, smoothstep
   0.55–0.8). Opacity: `Fur Opacity` R > 0.5, dithered.
 - Normal maps: Unreal DirectX-style, so the green channel is flipped.
@@ -344,13 +349,19 @@ inert.
   vs Center (caught the mesh-space bug). Clip names match with `-` or `_` and either
   spelling (`Aim-Down`, `Aim_Left`). The head is found by structure (`scripts/ark_rig.py`:
   common ancestor of the jaw and eye bones; Doedicurus has no head bone).
-- **Colours:** recolouring one region changes pixels, and only where no other region
-  strongly changes. A region that changes nothing fails only when the region masks paint
-  it **on faces**: coverage is sampled at the faces' UVs (the UV map the mask node reads,
-  wrapped like the game's sampler), not over the whole texture, whose unused texels
-  cannot show. A region painted on no face is a `NOTE` (it cannot show in game either).
-  Placeholder materials are see-through for these renders (Boaratos fire cards covered
-  its dorsal fur).
+- **Colours:** rendered from **six views** (four three-quarter views, top, bottom). One
+  render per region with that region set to a vivid colour, against an all-grey baseline,
+  plus a **mask render**: every material emits its region mask (its own alpha kept, so
+  fur/feather cards hide what they hide), which shows where each region is *visibly*
+  painted (nearest-texel sampling, no pixel filter, one sample: filtering between two
+  hues invents a third, yellow beside cyan reads as green). A region that **dominates**
+  pixels (weight > 0.5) which recolouring leaves unchanged **fails** (a broken shader:
+  black base, zero gain, wrong UV set); transition texels (violet: magenta 0.64, blue
+  0.36) tint a dark base too faintly to measure and are not counted. A region painted only on faces no view sees
+  is a `NOTE` with its share of the masked faces (sampled at the faces' UVs, wrapped like
+  the game's sampler); one painted on no face is a `NOTE` too (it cannot show in game).
+  Two regions strongly changing the same pixels fail. Placeholder materials are
+  see-through for these renders (Boaratos fire cards covered its dorsal fur).
 
 The add-on (`ark_colors`, Blender extension format):
 - **Colours:** per-region palette menus with swatches/IDs and "Game default";

@@ -150,24 +150,31 @@ ev.to_mesh_clear()
 lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
 hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 c, size = (lo + hi) / 2, (hi - lo).length
-# front three-quarter view, facing the head (same convention as render_regions.py)
+# Six views (four three-quarter views around the creature, top, bottom): a region
+# painted on the belly or the far side is invisible from any single view
 head = find_head(arm)
 fwd = (arm.matrix_world @ head.head - arm.matrix_world @ arm.pose.bones[0].head) if head else Vector((1, 0, 0))
 fwd.z = 0
 fwd.normalize()
-view = (fwd * 0.77 + Vector((-fwd.y, fwd.x, 0)) * 0.64).normalized()
-cam.location = c + view * size * 1.6 + Vector((0, 0, size * 0.25))
-cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+side = Vector((-fwd.y, fwd.x, 0))
+VIEWS = [(fwd * fx + side * sx).normalized() * size * 1.6 + Vector((0, 0, size * 0.25))
+         for fx, sx in ((0.77, 0.64), (0.77, -0.64), (-0.77, 0.64), (-0.77, -0.64))]
+VIEWS += [Vector((0, 0, size * 1.6)) + fwd * size * 0.01, Vector((0, 0, -size * 1.6)) + fwd * size * 0.01]
 
 
 def render(name):
-    path = os.path.join(work, f"{name}.png")
-    scene.render.filepath = path
-    bpy.ops.render.render(write_still=True)
-    img = bpy.data.images.load(path)
-    px = np.array(img.pixels[:]).reshape(img.size[1], img.size[0], 4)[..., :3]
-    bpy.data.images.remove(img)
-    return px
+    """All views of the current state, stacked into one pixel array."""
+    out = []
+    for k, offset in enumerate(VIEWS):
+        cam.location = c + offset
+        cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+        path = os.path.join(work, f"{name}_v{k}.png")
+        scene.render.filepath = path
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(path)
+        out.append(np.array(img.pixels[:]).reshape(img.size[1], img.size[0], 4)[..., :3])
+        bpy.data.images.remove(img)
+    return np.concatenate(out, axis=0)
 
 
 # Placeholder materials (effect cards, glass: no base texture) are labelled stand-ins,
@@ -185,12 +192,16 @@ for i in range(6):
     dino[f"ark_region_{i}_color"] = [0.5, 0.5, 0.5]
 dino.update_tag()
 base = render("gate_base")
-changed, strong = {}, {}
+changed, strong, moved = {}, {}, {}
 for i in defined:
     dino[f"ark_region_{i}_color"] = [0.0, 0.9, 0.0] if i % 2 else [0.9, 0.0, 0.9]
     dino.update_tag()
     diff = np.abs(render(f"gate_r{i}") - base).max(axis=2)
     changed[i] = diff > 0.05
+    # any change beyond 8-bit rounding: a broken shader (black base, zero gain, wrong UV
+    # set) leaves painted pixels exactly as they were, a faint tint over a dark base or a
+    # thin fur card still moves them (Jackalope, Bison: up to 0.047)
+    moved[i] = diff > 1.5 / 255
     strong[i] = diff > 0.25  # soft blends (feather root -> tip) share weakly changed pixels by design
     dino[f"ark_region_{i}_color"] = [0.5, 0.5, 0.5]
 # How much of the region masks each region covers (same hue weights as the shader:
@@ -238,21 +249,79 @@ for img, uvname, mi in mask_samples:
         w = (px[:, ch].min(axis=1) - px[:, others].max(axis=1)) if len(ch) == 2 else \
             (px[:, ch[0]] - px[:, others].max(axis=1))
         coverage[i] = max(coverage[i], float((w > 0.3).mean()))
+# Where each region is VISIBLY painted: every material shows its region mask as emission
+# (its own alpha kept, so fur/feather cards hide what they hide in the colour renders),
+# rendered from the same views. A region visibly painted whose pixels recolouring leaves
+# unchanged is a broken shader; one painted only on faces no view sees is a note.
+restore, restore_interp = [], []
+for mat in me.materials:
+    if not mat or not mat.node_tree or mat.get("ark_placeholder"):
+        continue
+    nt = mat.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    if not out.inputs["Surface"].is_linked:
+        continue
+    restore.append((nt, out, out.inputs["Surface"].links[0].from_socket))
+    em = nt.nodes.new("ShaderNodeEmission")
+    grp = next((n for n in nt.nodes if n.type == "GROUP" and "Mask" in n.inputs and n.inputs["Mask"].is_linked), None)
+    if grp:
+        src = grp.inputs["Mask"].links[0].from_node
+        if src.type == "TEX_IMAGE":
+            # nearest texel: filtering between two hues invents a third (yellow beside cyan
+            # blends to green), painting a region the mask does not have
+            restore_interp.append((src, src.interpolation))
+            src.interpolation = "Closest"
+        nt.links.new(grp.inputs["Mask"].links[0].from_socket, em.inputs["Color"])
+    else:
+        em.inputs["Color"].default_value = (0, 0, 0, 1)  # no regions: occludes, paints nothing
+    shader = em.outputs[0]
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf and bsdf.inputs["Alpha"].is_linked:
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(bsdf.inputs["Alpha"].links[0].from_socket, mix.inputs["Fac"])
+        nt.links.new(nt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+        nt.links.new(shader, mix.inputs[2])
+        shader = mix.outputs[0]
+    nt.links.new(shader, out.inputs["Surface"])
+view_transform, filter_size = scene.view_settings.view_transform, scene.render.filter_size
+scene.view_settings.view_transform = "Standard"
+scene.render.filter_size = 0.0  # no pixel filter: neighbouring hues are not averaged either
+samples = scene.eevee.taa_render_samples
+scene.eevee.taa_render_samples = 1  # nor across jittered samples (magenta beside cyan -> blue)
+shown = render("gate_mask")
+scene.view_settings.view_transform, scene.render.filter_size = view_transform, filter_size
+scene.eevee.taa_render_samples = samples
+for nt, out, sock in restore:
+    nt.links.new(sock, out.inputs["Surface"])
+for node, interp in restore_interp:
+    node.interpolation = interp
+shown = np.where(shown <= 0.04045, shown / 12.92, ((shown + 0.055) / 1.055) ** 2.4)  # display -> mask values
+painted = {}
+for i, ch in enumerate(HUES):
+    others = [k for k in range(3) if k not in ch]
+    w = (shown[..., ch].min(axis=-1) - shown[..., others].max(axis=-1)) if len(ch) == 2 else \
+        (shown[..., ch[0]] - shown[..., others].max(axis=-1))
+    # dominant pixels only: a transition texel (violet: magenta 0.64, blue 0.36) tints a
+    # dark base too faintly to measure, while a region weighing over half must show
+    painted[i] = w > 0.5
 for i in defined:
-    area = changed[i].mean()
-    if area == 0:
+    visible = int(painted[i].sum())
+    if visible == 0:
         if coverage[i] == 0 and not opaque_masks:
             print(f"NOTE region {i}: defined in the colour set but painted on no face by the region masks "
                   f"({len(mask_samples)} masks); nothing to show, in the game either")
         else:
-            failures.append(f"region {i}: recolouring changed no pixels although the masks paint "
-                            f"{coverage[i]:.1%} of the faces using them with it")
+            print(f"NOTE region {i}: painted on {coverage[i]:.1%} of the masked faces, none of them visible "
+                  f"from {len(VIEWS)} views (inside, covered or tiny)")
+    elif not (moved[i] & painted[i]).any():
+        failures.append(f"region {i}: the masks visibly paint {visible} px with it but recolouring changed none of them")
     for j in defined:
         if j > i:
             both = (strong[i] & strong[j]).sum() / max(1, min(strong[i].sum(), strong[j].sum()))
             if both > 0.25:
                 failures.append(f"regions {i} and {j} overlap on {both:.0%} of their changed pixels")
-print("COLOURS changed-area per region: " + ", ".join(f"R{i} {changed[i].mean():.1%}" for i in defined))
+print("COLOURS changed-area per region: " + ", ".join(f"R{i} {changed[i].mean():.1%}" for i in defined)
+      + "; visibly painted: " + ", ".join(f"R{i} {painted[i].mean():.1%}" for i in defined))
 for k, v in saved.items():
     dino[k] = v
 

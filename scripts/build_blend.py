@@ -278,13 +278,30 @@ def root_tip_mask(nt, root_region, tip_region, uv_index=0):
     return mix_rgb(nt, "MIX", ramp.outputs[0], root_rgb.outputs[0], tip_rgb.outputs[0])
 
 
-def uv_varies(index):
-    """True when UV set `index` carries real coordinates on any face (unused sets are a constant)."""
-    if index >= len(dino.data.uv_layers):
+def uv_varies(index, mat=None):
+    """True when UV set `index` carries real coordinates (unused sets are a constant) on the
+    faces of material `mat` (all faces when None): a set can be real on the fur cards and
+    constant on the body (Andrewsarchus UV2), so a whole-mesh sample is not enough."""
+    import numpy as np
+    me = dino.data
+    if index >= len(me.uv_layers):
         return False
-    data = dino.data.uv_layers[index].data
-    first = tuple(data[0].uv)
-    return any(tuple(d.uv) != first for d in data[:5000])
+    uv = np.zeros(len(me.loops) * 2)
+    me.uv_layers[index].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    if mat is not None:
+        slot = next((i for i, x in enumerate(me.materials) if x == mat), None)
+        pm = np.zeros(len(me.polygons), int)
+        me.polygons.foreach_get("material_index", pm)
+        ls = np.zeros(len(me.polygons), int)
+        me.polygons.foreach_get("loop_start", ls)
+        lt = np.zeros(len(me.polygons), int)
+        me.polygons.foreach_get("loop_total", lt)
+        sel = [np.arange(a, a + b) for a, b, m in zip(ls, lt, pm) if m == slot]
+        if not sel:
+            return False
+        uv = uv[np.concatenate(sel)]
+    return bool(len(uv)) and bool((np.abs(uv - uv[0]) > 1e-6).any())
 
 
 def common_prefix(a, b):
@@ -395,7 +412,7 @@ for m in manifest["materials"]:
 
     if mode == "eye":
         # placeholder until custom eyes: the iris the body texture paints, via UV2 when the mesh maps it
-        if body_base and uv_varies(2):
+        if body_base and uv_varies(2, mat):
             nt.links.new(tex_node(nt, body_base, 2).outputs["Color"], bsdf.inputs["Base Color"])
         else:
             bsdf.inputs["Base Color"].default_value = (0.05, 0.03, 0.02, 1.0)
@@ -421,8 +438,22 @@ for m in manifest["materials"]:
     normal = pick(texs, "normal", near=base)
     # feathers: atlas cards on UV0; UV2 maps each card back onto the body texture,
     # which is where its colour region is painted
-    mask_uv = 2 if mode == "masked" and uv_varies(2) else 0
     scalars = m.get("scalars", {})
+    # fur/feather masters project the body's region mask through UV2 whether or not the
+    # cards have an opacity texture (Andrewsarchus fur reads as opaque; on UV0, its card
+    # layout, the mask scattered region colours as noise)
+    furry = mode == "masked" or re.search(r"fur|feather", m.get("master") or "", re.I) is not None
+    mask_uv = 2 if furry and uv_varies(2, mat) else 0
+    # the instance's own ColorizationUVIndex overrides the master's default channel
+    # (Jackalope fur: 1; its mesh has no UV2, and UV0 is the fur atlas, which scattered
+    # region colours as noise)
+    if "ColorizationUVIndex" in scalars:
+        want = int(round(scalars["ColorizationUVIndex"]))
+        if uv_varies(want, mat):
+            mask_uv = want
+        else:
+            print(f"WARNING material {m['name']}: ColorizationUVIndex {want} names a UV set the mesh does not "
+                  f"have or leaves constant; mask on UV{mask_uv}")
     tiling = scalars.get("Tiling", 1.0) if mode == "masked" else 1.0
     # Feather instances name the regions they use as ColorN parameters. When that is
     # exactly a "...tip..." region plus one other (Raptor: feathers + feather tips),
