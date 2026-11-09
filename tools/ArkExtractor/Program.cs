@@ -262,6 +262,42 @@ public static class Program
             }
         }
 
+        // A BP whose mesh carries no material and which names no colour set, while
+        // subclasses extend it, is a base for them (ShoulderDragon_Character_BP: bare mesh;
+        // _Autumn/_Spring/_Summer/_Winter each import their own mesh and colour set). The
+        // subclasses are the creatures: listed and built instead of the base.
+        if (details)
+        {
+            foreach (var r in rows.ToList())
+            {
+                if (r.ContainsKey("error") || !r.ContainsKey("mesh") || !Equals(r["materials"], 0) || !Equals(r["colorSet"], false)) continue;
+                var baseBp = Discovery.Stem((string)r["path"]!);
+                var subs = creatures.Where(c => c.Variant == $"subclass of {baseBp}").ToList();
+                if (subs.Count == 0) continue;
+                r["variant"] = $"abstract parent BP (no materials or colour set; built as {string.Join(", ", subs.Select(x => x.Name))})";
+                foreach (var c in subs)
+                {
+                    var row = new Dictionary<string, object?>
+                    {
+                        ["name"] = c.Name, ["build"] = c.BuildArg, ["area"] = c.Area, ["folder"] = c.Folder,
+                        ["path"] = c.Path, ["variant"] = null,
+                    };
+                    try
+                    {
+                        var m = Discovery.Discover(provider, c.Path);
+                        row["mesh"] = Discovery.Stem(m.Mesh);
+                        row["otherMeshes"] = m.OtherMeshes.Count;
+                        row["colorSet"] = m.ColorSet != null;
+                        row["materials"] = m.Materials.Count;
+                        row["clips"] = m.Animations.Count;
+                        row["notes"] = m.Warnings.Count > 0 ? string.Join("; ", m.Warnings) : null;
+                    }
+                    catch (Exception e) { row["error"] = $"{e.GetType().Name}: {e.Message.Split('\n')[0]}"; }
+                    rows.Add(row);
+                }
+            }
+        }
+
         foreach (var area in rows.GroupBy(r => (string)r["area"]!))
         {
             Console.WriteLine($"\n== {area.Key} ({area.Count()})");

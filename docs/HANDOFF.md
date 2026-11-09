@@ -118,6 +118,12 @@ error; ArkExtractor's Serilog output shows them (`Could not read <Class> named �
 
 All carry comments; `grep -rn GAME_ARKSurvivalAscended third_party/CUE4Parse` finds most.
 - `USkeletalMesh.cs`: ASA render-stream recovery (byte-step scan, numbered FNames, single root).
+  Material slots (`FindArkMaterialArray`): the count-prefixed `SkeletalMaterials` array
+  (int32 count, 44-byte records), any FName number, imports with a material class or an
+  unresolvable one; the per-record scan is only a fallback. The old scan alone required
+  FName number 0 and a resolved material class: Bison got no slots (`MaterialSlot_N`) and
+  ShoulderDragon_Winter got one, so the whole mesh was exported as a single primitive
+  with the wings material, silently.
 - `UTexture2D.cs`: ASA cooked-platform-data recovery.
 - `Legacy/AnimConverter.cs`: a missing scale track defaults to **0** for additive sequences (was 1, which scaled bones ×2).
 - `IoPackage.cs`: public `ImportedPackageIds`.
@@ -143,7 +149,10 @@ some creature.
   outweighs gear: Direbear_LL's `SK_BearHarness` vs `Direbear_New`), then the shortest name. A BP with no mesh import anywhere (IceKaiju loads it
   at runtime) gets the mesh in its folders built on the skeleton its imported clips use.
 - **Abstract parents:** a BP with no mesh that other creature BPs extend (`Axolotl`,
-  `DinoCompanion`) is labelled by `list --details` and skipped by the batch.
+  `DinoCompanion`) is labelled by `list --details` and skipped by the batch. So is a BP
+  whose mesh has no material and which names no colour set while subclasses extend it
+  (`ShoulderDragon`: the `_Autumn/_Spring/_Summer/_Winter` subclasses import their own
+  mesh and colour set); its subclasses are listed and built instead.
 - Mesh imports: Skeleton and material instances → each MIC: textures, master, scalar /
   texture / colour parameters. An instance whose parent is another instance
   (`MoleRat_Colorize_Whiskers_MIC` → `MoleRat_Colorize_MIC` → `MI_ASA_ABLantern_Dino`)
@@ -184,7 +193,10 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   (optional: Bigfoot's regions have none), `ColorEntryNames` FName array, an optional
   float array (RockDrake; likely random weights, unused)}. Every offset is tried; the
   parse that covers the most bytes wins, and two different parses ending equally far
-  throw. Where the property parse works it must agree (compared after dropping regions
+  throw. The parse that accounts for the most colour entries wins, then the furthest
+  end (a header fragment reads part of the records; four zero bytes after a stray header
+  read as an empty region that can end past the real parse). A region needs a non-empty
+  name or a serialized entry array. Where the property parse works it must agree (compared after dropping regions
   with no colour entries, which cannot be dyed: Sinomacrops "none", Ceratosaurus ""; names
   trimmed). An empty colour set stops the build.
 - Region names are free text: an empty FString is length 0; names may hold newlines

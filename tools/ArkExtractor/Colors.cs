@@ -153,8 +153,16 @@ public static class Colors
         // A later fragment of the real header can parse on its own (Doed: 0x0400 0x0502 is
         // [0,1] skip 2 [4,5]; starting at 0x0502 reads the first two records as regions 2,3
         // and stops). The real parse covers every record, so it ends furthest.
-        var furthest = hits.Max(h => h.End);
-        var best = hits.Where(h => h.End == furthest).ToList();
+        if (Environment.GetEnvironmentVariable("ARK_DEBUG_COLORS") != null)
+            foreach (var h in hits)
+                Console.Error.WriteLine($"COLORHIT {h.Offset}..{h.End}: {string.Join(" | ", h.Defs.Select(x => $"{x.Item1}:'{x.Item2}':{x.Item3.Count}"))}");
+        // The real parse accounts for the most content: most colour entries, then the furthest
+        // end. A fragment of the real header parses part of it (Doed: reading the first two
+        // records as regions 2,3), and four zero bytes after a stray header parse as a region
+        // with no entries that can end a byte past the real one (ShoulderDragon_Autumn).
+        var most = hits.Max(h => h.Defs.Sum(x => x.Item3.Count));
+        var furthest = hits.Where(h => h.Defs.Sum(x => x.Item3.Count) == most).Max(h => h.End);
+        var best = hits.Where(h => h.End == furthest && h.Defs.Sum(x => x.Item3.Count) == most).ToList();
         string Key(List<(int, string, List<string>)> d) => string.Join("|", d.Select(x => $"{x.Item1}:{x.Item2}:{x.Item3.Count}"));
         if (best.Select(h => Key(h.Defs)).Distinct().Count() > 1)
             throw new InvalidDataException($"{path}: {best.Count} different colour set parses end at {furthest} (offsets {string.Join(", ", best.Select(h => h.Offset))})");
@@ -173,6 +181,7 @@ public static class Colors
             if (sub == null || sub.Any(x => x.Index > 2)) return null;
             string? region = null;
             var entries = new List<string>();
+            var hasEntries = false;
             foreach (var (si, sz) in sub)
             {
                 if (sz) continue;
@@ -195,6 +204,7 @@ public static class Colors
                     if (p + 4 > data.Length) return null;
                     var n = BitConverter.ToInt32(data, p); p += 4;
                     if (n < 0 || n > 256 || p + 8L * n > data.Length) return null;
+                    hasEntries = true;
                     for (var k = 0; k < n; k++, p += 8)
                     {
                         var ni = BitConverter.ToInt32(data, p);
@@ -203,8 +213,11 @@ public static class Colors
                     }
                 }
             }
-            // RegionName is optional: Bigfoot's regions carry only colours (header 0x0301 skips it)
-            if (region == null && entries.Count == 0) return null;
+            // RegionName is optional: Bigfoot's regions carry only colours (header 0x0301 skips it).
+            // A region needs evidence: a non-empty name or a serialized entry array (even an
+            // empty one: Ceratosaurus region 2). An empty name alone is four zero bytes, which
+            // follow any stray header (a false parse that ended further won on ShoulderDragon_Autumn).
+            if (string.IsNullOrEmpty(region) && !hasEntries) return null;
             defs.Add((index, region ?? "", entries));
         }
         return defs;

@@ -647,6 +647,13 @@ public partial class USkeletalMesh : USkinnedAsset
         var nameMap = Ar.NameMap;
         if (nameMap is null)
             return [];
+        // The array itself: int32 count, then count 44-byte FSkeletalMaterial records
+        // ({import index, slot FName (any number: Bison "lambert5_ncl_1"), UV channel data, ...}).
+        // Every record's import must resolve, to a material class or to an import whose class
+        // is not resolvable (zen imports: ShoulderDragon_Winter's body and eye). The longest such
+        // array wins; the per-record scan below is only the fallback when no array is found.
+        if (FindArkMaterialArray(Ar, start, end) is { Length: > 0 } array)
+            return array;
         var materials = new List<FSkeletalMaterial>();
         for (var pos = start; pos + 12 <= end; pos++)
         {
@@ -674,6 +681,50 @@ public partial class USkeletalMesh : USkinnedAsset
             });
         }
         return [.. materials];
+    }
+
+    private static FSkeletalMaterial[]? FindArkMaterialArray(FAssetArchive Ar, long start, long end)
+    {
+        const int record = 44;
+        var nameMap = Ar.NameMap!;
+        FSkeletalMaterial[]? best = null;
+        for (var pos = start; pos + 4 + record <= end; pos++)
+        {
+            int count;
+            var probe = (FAssetArchive)Ar.Clone();
+            try { probe.Position = pos; count = probe.Read<int>(); }
+            catch (Exception e) when (e is ParserException or EndOfStreamException) { break; }
+            if (count < 1 || count > 64 || pos + 4 + (long)count * record > end || (best != null && count <= best.Length))
+                continue;
+            var slots = new List<FSkeletalMaterial>();
+            for (var k = 0; k < count; k++)
+            {
+                int index, nameIndex, number;
+                try
+                {
+                    probe.Position = pos + 4 + (long)k * record;
+                    index = probe.Read<int>();
+                    nameIndex = probe.Read<int>();
+                    number = probe.Read<int>();
+                }
+                catch (Exception e) when (e is ParserException or EndOfStreamException) { break; }
+                if (index >= 0 || index < -4096 || nameIndex < 0 || nameIndex >= nameMap.Length || number < 0 || number > 1000)
+                    break;
+                var resolved = Ar.Owner?.ResolvePackageIndex(new FPackageIndex(Ar, index));
+                if (resolved is null)
+                    break;
+                var cls = resolved.Class?.Name.Text;
+                if (cls != null && !cls.Contains("Material", StringComparison.OrdinalIgnoreCase))
+                    break;
+                slots.Add(new FSkeletalMaterial(new FPackageIndex(Ar, index))
+                {
+                    MaterialSlotName = new FName(nameMap[nameIndex], nameIndex, number),
+                });
+            }
+            if (slots.Count == count)
+                best = [.. slots];
+        }
+        return best;
     }
 
     private FBoxSphereBounds ComputeRecoveredBounds()
