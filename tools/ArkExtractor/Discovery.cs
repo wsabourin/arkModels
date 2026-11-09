@@ -310,7 +310,7 @@ public static class Discovery
     [
         (new Regex(@"^Ghost_", RegexOptions.IgnoreCase), "Ghost"),
         (new Regex(@"^Bone_", RegexOptions.IgnoreCase), "Bone"),
-        (new Regex(@"^Mega(?=[A-Z])", RegexOptions.IgnoreCase), "Alpha (Mega)"), // MegaRex, MEgaMegalodon; not Megalodon
+        (new Regex(@"^Mega(?=[A-Z])", RegexOptions.None), "Alpha (Mega)"), // MegaRex, MegaRaptor; case-sensitive, or [A-Z] matches Megalodon / Megatherium
         (new Regex(@"^MEga|^Mega_", RegexOptions.None), "Alpha (Mega)"),
         (new Regex(@"Alpha", RegexOptions.IgnoreCase), "Alpha"),
         (new Regex(@"Bionic|^Tek|_Tek", RegexOptions.IgnoreCase), "Tek"),

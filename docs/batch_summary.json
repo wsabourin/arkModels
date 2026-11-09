@@ -4988,6 +4988,60 @@
    ],
    "warnings": [],
    "notes": []
+  },
+  "Megatherium": {
+   "exit": 0,
+   "seconds": 34,
+   "lastStep": "done: megatherium",
+   "status": "pass",
+   "review": [
+    "Megatherium-Attack-Bite: bone l_clavicle length jumps x1.22 -> x1.67 between frames 10 and 11",
+    "Megatherium-Attack-Claw-Charge-Additive: bone c_tongue2 length x0.03 of rest",
+    "    ~/Code/arkModels/output/megatherium/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/megatherium/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": [],
+   "notes": []
+  },
+  "Megalania": {
+   "exit": 0,
+   "seconds": 35,
+   "lastStep": "done: megalania",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/megalania/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/megalania/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": [],
+   "notes": []
+  },
+  "Megalosaurus": {
+   "exit": 0,
+   "seconds": 43,
+   "lastStep": "done: megalosaurus",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/megalosaurus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/megalosaurus/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": [],
+   "notes": [
+    "region 1: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 2: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 3: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
+   ]
+  },
+  "Megalodon": {
+   "exit": 0,
+   "seconds": 80,
+   "lastStep": "done: megalodon",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/megalodon/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/megalodon/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [],
+   "warnings": [],
+   "notes": []
   }
  },
  "causes": {
