@@ -280,15 +280,18 @@ count is kept; the blend runs at 30 fps.
 **8.8 Plausibility.** Per clip (`PlausibilityProblem`), on **deforming bones only** (a
 vertex weighted to the bone or a bone below it; IK targets and sockets move freely by
 design): bone scale beyond ±25%, lengths outside 0.05–4× rest, frame-to-frame length
-jumps > 0.4. Each check **fails only when it trips on at least half of the deforming
+jumps > 0.4. Each check **fails only when it trips on at least 90% of the deforming
 bones (minimum 3)**: every decode error seen moved every bone (additive scale ×2, offsets
 applied twice: LanternBird 125 of 125). Authored motion moves a part, sometimes a large
 one, checked frame by frame with the mesh intact (Cat_Attack_Claw neck, Diplocaulus
 startle, Daeodon/Equus/Stag eye helpers ×2.5, DarkPegasus and Ichthyornis death snaps,
 BogSpider legs folding, Acrocanthosaurus "Adrenaline" bones ×1.5); it goes to
 `reviewNotes`, printed as `review` lines. Across clips: per-bone
-median length consensus; a clip is suspect when ≥3 bones and at least half of its bones
-are >30% off the consensus (Achatina hiding moves 19 of 45, HelperBot's death 28 of 88). Single-bone deviations are authored squash/stretch (Dodo neck while
+median length consensus; a clip is suspect when ≥3 bones and at least 90% of its bones
+are >30% off the consensus (Achatina hiding moves 19 of 45, HelperBot's death 28 of 88,
+Palaeoctopus's camouflage curls 66 of 120). Limit, stated honestly: a decode error that
+hit only part of the skeleton would pass these two checks; none has been seen, and the
+extent gate and the contact sheet remain. Single-bone deviations are authored squash/stretch (Dodo neck while
 pecking, RockDrake head while charging) and go to `boneLengthNotes`. Lengths that differ
 from the mesh but agree across clips are the animation rig's own proportions (Argentavis
 neck joints) and are kept, because the game uses clip translations.

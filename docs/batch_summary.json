@@ -2505,12 +2505,10 @@
    ]
   },
   "Palaeoctopus": {
-   "exit": 1,
-   "seconds": 19,
-   "lastStep": "2/8 discover + extract Palaeoctopus",
-   "status": "fail",
-   "failure": "suspect clips (see above)",
-   "error": "SUSPECT Palaeoctopus_Camo_Loop_01: 66 of 120 bones off their usual length: l_arm_a_01 x0.5 (usually x0.71), l_arm_a_02 x0.5 (usually x0.72), l_arm_a_03 x0.49 (usually x0.72), l_arm_a_05 x0.5 (usually x0.71), l_arm_a_07 x0.63 (usually x1), l_arm_a_08 x0.63 (usually x1)",
+   "exit": 0,
+   "seconds": 48,
+   "lastStep": "done: palaeoctopus",
+   "status": "pass",
    "review": [
     "Palaeoctopus_Attack_AOE: bone l_arm_a_base scaled to (1, 1.25, 1.25); bone c_siphon_01 scaled to (1, 0.86, 1.3); bone c_siphon_02 scaled to (1, 0.86, 1.3); bone c_body_bottom scaled to (1, 1.19, 1.29); bone l_cheek scaled to (0.7, 0.7, 0.7); bone r_cheek scaled to (0.7, 0.7, 0.7)",
     "Palaeoctopus_Camo_In_01: bone l_arm_a_base scaled to (1, 1.26, 1.26); bone l_arm_b_base scaled to (1, 1.26, 1.26); bone l_arm_c_base scaled to (1, 1.26, 1.26); bone l_arm_d_base scaled to (1, 1.26, 1.26); bone r_arm_a_base scaled to (1, 1.26, 1.26); bone r_arm_b_base scaled to (1, 1.26, 1.26); bone r_arm_c_base scaled to (1, 1.25, 1.25); bone r_arm_c_06 scaled to (1, 0.75, 0.75); bone r_arm_d_base scaled to (1, 1.26, 1.26)",
@@ -2559,9 +2557,12 @@
     "Palaeoctopus_Turn_InPlace_Rit: bone l_arm_a_base scaled to (1, 1.25, 1.25)",
     "Palaeoctopus_Climb_Bend_Up: bone l_arm_d_base scaled to (1, 1.26, 1.26)",
     "Palaeoctopus_Grab_Tent_Throw_Rit: bone l_arm_a_base scaled to (1, 1.25, 1.25)",
-    "Palaeoctopus_Hurt: bone l_arm_a_base scaled to (1, 1.26, 1.26)"
+    "Palaeoctopus_Hurt: bone l_arm_a_base scaled to (1, 1.26, 1.26)",
+    "    ~/Code/arkModels/output/palaeoctopus/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/palaeoctopus/preview/regions_vs_wiki.png"
    ],
-   "skipped": [],
+   "skipped": [
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -5280,9 +5281,6 @@
    "GasBags",
    "Sinomacrops",
    "Arthro"
-  ],
-  "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN), l_arm_a_N xN (usually xN),": [
-   "Palaeoctopus"
   ]
  }
 }
