@@ -1,6 +1,6 @@
 # Plan: creature discovery and material checks from the asset registry
 
-Status: proposed (2026-11-09). Nothing below is implemented except the `registry` debug verb.
+Status: decided (2026-11-09, §5), not started. Only the `registry` debug verb exists.
 
 ## 1. Why
 
@@ -80,7 +80,8 @@ dinos (Raptor, Dodo, Megalodon, Rex, Argentavis, RockDrake) still passing and lo
   abstract and why.
 - `batch_build.py` prints creatures **new since the previous list** (diff against the
   committed `docs/creatures.json`), so a new expansion is a visible line in every run.
-- Review the new base creatures with the user before building them all (decisions in §5).
+- Apply the §5 decisions (Mods out of scope; bosses once; taming, mission and escort copies
+  are variants), then build.
 - Build Dragontopia first (Eclipsar, Umbra, Lumina, Gargantar), then the rest of the new
   base creatures as one incremental batch; fix failures by class, as before.
 
@@ -114,15 +115,15 @@ behaviour after the batch shows it agrees with what we do now, or explains a kno
 - New creatures are not "verified" by passing: region sheets against the wiki and the clip
   contact sheet are still reviewed (HANDOFF, Verification discipline).
 
-## 5. Decisions for the user
+## 5. Decisions (user, 2026-11-09)
 
-1. **`/Game/Mods/` (79 creatures):** ASA's bundled official mods (e.g. Astraeos). Base
-   creatures, variants, or out of scope?
-2. **Boss-only creatures** (Rockwell, EndBoss, Dragon boss difficulties): build the boss once
-   (no difficulty copies), or skip as not tameable?
+1. **`/Game/Mods/` (79 creatures): out of scope.** Excluded from the creature set
+   (classification `out of scope: Mods`), so they never count as failures.
+2. **Bosses: built once.** One build per boss (Rockwell, EndBoss, Dragon boss, …); the
+   difficulty copies (`_Easy/_Medium/_Hard`) are variants of it.
 3. **Taming-event copies** (`Argent_Character_BP_UmbraTaming`, `LighBacon_…_LuminaTaming`):
-   variants of their creature (proposed), not separate creatures.
-4. **Mission and escort copies** (Genesis `_Escort`, `_Hunt`, `Ocean_*`): stay variants (current).
+   **variants** of their creature.
+4. **Mission and escort copies** (Genesis `_Escort`, `_Hunt`, `Ocean_*`): **variants**.
 
 ## 6. Out of scope
 
