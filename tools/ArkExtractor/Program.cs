@@ -71,6 +71,19 @@ public static class Program
             File.WriteAllText(args[2] + ".names.json", JsonSerializer.Serialize(pkg.NameMap.Select(n => n.Name).ToArray()));
             return 0;
         }
+        if (verb == "meshmats")
+        {
+            // debug: a skeletal mesh's material slots as CUE4Parse resolves them
+            using var provider = BuildProvider();
+            var m = provider.LoadPackageObject<USkeletalMesh>(args[1]);
+            for (var i = 0; i < m.SkeletalMaterials.Length; i++)
+            {
+                var sm = m.SkeletalMaterials[i];
+                Console.WriteLine($"slot {i}: slot '{sm.MaterialSlotName?.Text}' imported '{sm.ImportedMaterialSlotName?.Text}' material {sm.MaterialInterface?.Name ?? "null"} (index {sm.MaterialInterface?.Index})");
+            }
+            Console.WriteLine($"Materials: {string.Join(", ", m.Materials.Select(x => x?.Name ?? "null"))}");
+            return 0;
+        }
         if (verb == "discover")
         {
             using var provider = BuildProvider();
@@ -194,21 +207,24 @@ public static class Program
         using var provider = BuildProvider();
         var creatures = Discovery.ListCreatures(provider);
         var shown = all ? creatures : creatures.Where(c => c.Variant == null).ToList();
-        var rows = new List<Dictionary<string, object?>>();
-        var n = 0;
-        foreach (var c in shown)
+        var rows = shown.Select(c => new Dictionary<string, object?>
         {
-            var row = new Dictionary<string, object?>
+            ["name"] = c.Name, ["build"] = c.BuildArg, ["area"] = c.Area, ["folder"] = c.Folder,
+            ["path"] = c.Path, ["variant"] = c.Variant,
+        }).ToList();
+        if (details)
+        {
+            // discovery per creature is independent and loads meshes: run it on every core,
+            // each worker thread with its own provider (no shared reader state)
+            var n = 0;
+            var providers = new System.Collections.Concurrent.ConcurrentBag<DefaultFileProvider>();
+            using var local = new ThreadLocal<DefaultFileProvider>(() => { var p = BuildProvider(); providers.Add(p); return p; });
+            Parallel.For(0, shown.Count, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
             {
-                ["name"] = c.Name, ["build"] = c.BuildArg, ["area"] = c.Area, ["folder"] = c.Folder,
-                ["path"] = c.Path, ["variant"] = c.Variant,
-            };
-            if (details)
-            {
-                Console.Error.Write($"\r  discover {++n}/{shown.Count} {c.Name,-40}");
+                var row = rows[i];
                 try
                 {
-                    var m = Discovery.Discover(provider, c.Path);
+                    var m = Discovery.Discover(local.Value!, shown[i].Path);
                     row["mesh"] = Discovery.Stem(m.Mesh);
                     row["otherMeshes"] = m.OtherMeshes.Count;
                     row["colorSet"] = m.ColorSet != null;
@@ -220,8 +236,10 @@ public static class Program
                 {
                     row["error"] = $"{e.GetType().Name}: {e.Message.Split('\n')[0]}";
                 }
-            }
-            rows.Add(row);
+                var k = Interlocked.Increment(ref n);
+                Console.Error.Write($"\r  discovered {k}/{shown.Count}   ");
+            });
+            foreach (var p in providers) p.Dispose();
         }
         if (details) Console.Error.WriteLine();
         // A BP with no mesh anywhere in its chain that other creature BPs extend is an abstract
@@ -603,6 +621,7 @@ public static class Program
         var layers = new Dictionary<string, (FTransform[]?[] Locals, float[] Times)>(StringComparer.OrdinalIgnoreCase);
         var stats = new Dictionary<string, (double RootTravel, bool Seamless)>(StringComparer.OrdinalIgnoreCase);
         var clipLengths = new Dictionary<string, Dictionary<int, float>>(StringComparer.OrdinalIgnoreCase);
+        var storedAbsoluteClips = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         void FinishClip(string stem, UAnimSequence seq, AnimGlbWriter.ClipData clip, FTransform[]?[] locals, float[] times)
         {
@@ -616,7 +635,18 @@ public static class Program
                 for (var b = 0; b < locals.Length; b++)
                     if (locals[b] is { Length: > 0 } dk)
                         Console.Error.WriteLine($"DELTA {boneNames[b]} scale f0 {dk[0].Scale3D} fmid {dk[dk.Length / 2].Scale3D} trans f0 {dk[0].Translation}");
-            if (seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None)
+            var storedAbsolute = seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None && StoredAbsolute(locals);
+            if (storedAbsolute)
+            {
+                // flagged additive, but the data is a full local pose (no base was
+                // subtracted: LanternBird-Torpid-Eat, FireLion_Roar have an empty base);
+                // composing it onto the reference pose would add every offset twice
+                warnings.Add($"{stem}: flagged additive but its tracks are absolute local poses (translations at the rest offsets, not near zero); used as an absolute clip");
+                ApplyRetargeting(locals);
+                absolutePoses[stem] = locals;
+                storedAbsoluteClips.Add(stem);
+            }
+            else if (seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None)
             {
                 NormaliseAdditiveScale(stem, locals);
                 layer = ComposeAdditive(stem, seq, locals, times.Length);
@@ -715,6 +745,25 @@ public static class Program
                     for (var f = 0; f < keys.Length; f++)
                         keys[f].Scale3D = new FVector(keys[f].Scale3D.X - 1, keys[f].Scale3D.Y - 1, keys[f].Scale3D.Z - 1);
             warnings.Add($"{stem}: additive scale stored as a ratio (1 = unchanged) on every bone; converted to the delta convention");
+        }
+
+        // An additive delta's translation is near zero; an absolute local pose's is near the
+        // bone's rest offset. Samples on bones with a measurable rest offset decide.
+        bool StoredAbsolute(FTransform[]?[] tracks)
+        {
+            int nearRest = 0, total = 0;
+            for (var b = 0; b < tracks.Length; b++)
+            {
+                if (tracks[b] is not { } keys || b >= meshPose.Length) continue;
+                var rest = meshPose[b].Translation;
+                if (rest.Size() < 1f) continue;
+                foreach (var k in keys)
+                {
+                    total++;
+                    if ((k.Translation - rest).Size() < k.Translation.Size()) nearRest++;
+                }
+            }
+            return total > 0 && nearRest >= 0.9 * total;
         }
 
         FTransform[]?[]? ComposeAdditive(string stem, UAnimSequence seq, FTransform[]?[] locals, int n)
@@ -940,7 +989,8 @@ public static class Program
                     duration = (float)Math.Round(dur, 3),
                     playbackDuration = (float)Math.Round(dur / (Math.Abs(animSeq.RateScale) > 1e-4f ? Math.Abs(animSeq.RateScale) : 1f), 3),
                     bonesAnimated = clip.Samplers.Select(s => s.BoneName).Distinct().Count(),
-                    additive,
+                    additive = additive && !storedAbsoluteClips.Contains(stem),
+                    storedAbsolute = storedAbsoluteClips.Contains(stem),
                     loops,
                     assetFrames = animSeq.NumFrames,
                     layer = layerFile,
@@ -948,7 +998,7 @@ public static class Program
                     seamlessLoop = st.Seamless,
                     rateScale = animSeq.RateScale,
                     suspect = suspects.GetValueOrDefault(stem),
-                    additiveBase = additive
+                    additiveBase = additive && !storedAbsoluteClips.Contains(stem)
                         ? new
                         {
                             kind = animSeq.AdditiveAnimType.ToString(),
@@ -1207,9 +1257,14 @@ public static class Program
         // A decode error is systemic: several bones jump together. One bone flicking for a
         // few frames is in the source (Therizinosaurus Idle_Death_Lft claw, checked in
         // renders: the hand stays intact); it is reported for review, not failed.
-        if (scaled.Count >= 3) return $"{scaled.Count} bones scaled: {string.Join("; ", scaled.Take(3))}";
-        if (extreme.Count >= 3) return $"{extreme.Count} bones far from their rest length: {string.Join("; ", extreme.Take(3))}";
-        if (jumps.Count >= 3) return $"{jumps.Count} bones jump in length: {string.Join("; ", jumps.Take(3).Select(j => j.Why))}";
+        // "Several" is a share of the tested bones, not a fixed count: three of a hundred
+        // bones stretching in a death or attack clip is authored (Cat_Attack_Claw neck,
+        // Diplocaulus startle, Wyvern death, checked frame by frame: the mesh stays intact),
+        // while the decode errors seen so far moved every bone.
+        var systemic = Math.Max(3, (int)Math.Ceiling(0.10 * deforms.Count(d => d)));
+        if (scaled.Count >= systemic) return $"{scaled.Count} bones scaled: {string.Join("; ", scaled.Take(3))}";
+        if (extreme.Count >= systemic) return $"{extreme.Count} bones far from their rest length: {string.Join("; ", extreme.Take(3))}";
+        if (jumps.Count >= systemic) return $"{jumps.Count} bones jump in length: {string.Join("; ", jumps.Take(3).Select(j => j.Why))}";
         var notes = scaled.Concat(extreme).Concat(jumps.Select(j => j.Why)).ToList();
         review = notes.Count > 0 ? string.Join("; ", notes) : null;
         return null;

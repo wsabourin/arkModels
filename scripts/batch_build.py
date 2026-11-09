@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Run build_dino.sh over every base creature and summarise failures by cause.
 
-    python3 scripts/batch_build.py [--only A,B,...] [--force] [--timeout 1800] [--no-list]
+    python3 scripts/batch_build.py [--only A,B,...] [--force] [--timeout 1800] [--no-list] [--jobs 8]
 
 - The creature list comes from `ArkExtractor list --details --json` (regenerated unless
   --no-list), written to docs/creatures.json. Likely variants are excluded by the lister.
 - Each creature's full build log goes to output/_batch/<name>.log; results accumulate in
   output/_batch/results.json, so an interrupted run resumes (--force rebuilds everything).
+- Builds run in parallel (--jobs, default 8): each creature is independent (own output
+  folder, own Blender/extractor processes); the extractor is built once up front.
 - Summary: docs/batch_summary.md (and .json): pass/fail counts, failures grouped by
   failing step + normalised first error, and the gates each passing build skipped, since a
   skipped check is not a verified one.
@@ -17,20 +19,23 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BATCH = os.path.join(ROOT, "output", "_batch")
 RESULTS = os.path.join(BATCH, "results.json")
 ENV = dict(os.environ, PATH=os.path.expanduser("~/.dotnet") + ":" + os.environ.get("PATH", ""))
+BUILD_ENV = dict(ENV, ARK_SKIP_BUILD="1")  # built once by main(); never concurrently
 
 
 def creature_list(regenerate):
     path = os.path.join(ROOT, "docs", "creatures.json")
     if regenerate:
         print("listing creatures (discovery per creature)...", flush=True)
-        subprocess.run(["dotnet", "run", "-c", "Release", "--", "list", "--details", "--json", path],
+        subprocess.run(["dotnet", "run", "-c", "Release", "--no-build", "--", "list", "--details", "--json", path],
                        cwd=os.path.join(ROOT, "tools", "ArkExtractor"), env=ENV, check=True,
                        stdout=subprocess.DEVNULL)
     return json.load(open(path))
@@ -139,9 +144,17 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--timeout", type=int, default=1800)
     ap.add_argument("--no-list", action="store_true")
+    ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     os.makedirs(BATCH, exist_ok=True)
 
+    # build once, before listing (the listing runs the current discovery code); every
+    # build_dino.sh run then skips its own build (ARK_SKIP_BUILD) so none run concurrently
+    b = subprocess.run(["dotnet", "build", "-c", "Release"], cwd=os.path.join(ROOT, "tools", "ArkExtractor"),
+                       env=ENV, capture_output=True, text=True)
+    if b.returncode != 0 or "error CS" in b.stdout:
+        print("\n".join(sorted({ln for ln in b.stdout.splitlines() if "error CS" in ln})) or b.stdout[-2000:])
+        sys.exit("extractor build failed")
     listed = creature_list(not a.no_list)
     # rows the lister labelled (abstract parent BPs found by --details) are not creatures
     creatures = [c for c in listed if not c.get("variant")]
@@ -162,25 +175,31 @@ def main():
         want = {x.lower() for x in a.only.split(",")}
         todo = [c for c in todo if c["name"].lower() in want or c["build"].lower() in want]
 
-    # build the extractor once; each run then still checks for compile errors itself
-    subprocess.run(["dotnet", "build", "-c", "Release"], cwd=os.path.join(ROOT, "tools", "ArkExtractor"),
-                   env=ENV, check=True, stdout=subprocess.DEVNULL)
-    for i, c in enumerate(todo, 1):
+    todo = [c for c in todo if not (c["name"] in results and not a.force and not a.only)]
+    lock = threading.Lock()
+    done = [0]
+
+    def build(c):
         name = c["name"]
-        if name in results and not a.force and not a.only:
-            continue
         t0 = time.time()
         try:
             p = subprocess.run(["timeout", str(a.timeout), os.path.join(ROOT, "scripts", "build_dino.sh"), c["build"]],
-                               cwd=ROOT, env=ENV, capture_output=True, text=True, errors="replace")
+                               cwd=ROOT, env=BUILD_ENV, capture_output=True, text=True, errors="replace")
             log, code = p.stdout + p.stderr, p.returncode
         except Exception as e:  # noqa: BLE001
             log, code = f"FAILED: batch runner: {e}", 1
         open(os.path.join(BATCH, f"{name}.log"), "w").write(log)
         r = analyse(log, code, time.time() - t0)
-        results[name] = r
-        json.dump(results, open(RESULTS, "w"), indent=1)
-        print(f"[{i}/{len(todo)}] {name:30} {r['status']:7} {r.get('failure') or ''} {(r.get('error') or '')[:100]}", flush=True)
+        with lock:
+            results[name] = r
+            json.dump(results, open(RESULTS, "w"), indent=1)
+            done[0] += 1
+            print(f"[{done[0]}/{len(todo)}] {name:30} {r['status']:7} {r.get('failure') or ''} {(r.get('error') or '')[:100]}", flush=True)
+
+    t_all = time.time()
+    with ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
+        list(pool.map(build, todo))
+    print(f"built {len(todo)} in {(time.time() - t_all) / 60:.1f} min with {a.jobs} jobs")
 
     md, passed = summarise(results, creatures)
     print(f"\n{passed}/{len(results)} pass -> {md}")

@@ -241,6 +241,12 @@ anything else **throws**.
   store the ratio (1 = unchanged) on every bone (Plesiosaur-Attack-Bite legacy,
   Wyvern-Fly-Attack_Fire ACL). `NormaliseAdditiveScale` converts a clip whose scale values
   are ≥95% at 1 and none near 0, with a warning.
+- **Stored absolute:** some clips are flagged additive but hold full local poses (an empty
+  `ABPT_AnimFrame` base: LanternBird-Torpid-Eat, FireLion_Roar). Composed, every offset
+  is added twice (×2 on every bone). `StoredAbsolute` checks first: when ≥90% of the
+  translation samples on bones with a rest offset sit closer to the rest offset than to
+  zero, the clip is used as absolute (`storedAbsolute: true`, `additive: false` in the
+  report) with a warning.
 - **Kind:**
   - `AAT_LocalSpaceBase`: `R = d.R × b.R`, `T = b.T + d.T`, `S = b.S × (1 + d.S)`
     (additive scale is a delta; 0 = unchanged).
@@ -267,10 +273,12 @@ count is kept; the blend runs at 30 fps.
 **8.8 Plausibility.** Per clip (`PlausibilityProblem`), on **deforming bones only** (a
 vertex weighted to the bone or a bone below it; IK targets and sockets move freely by
 design): bone scale beyond ±25%, lengths outside 0.05–4× rest, frame-to-frame length
-jumps > 0.4. Each check **fails only when 3 or more bones trip it**: decode errors are
-systemic (the additive-scale bug scaled every bone). One or two bones are authored
-(Cryolophosaurus throat pouch ×2.5, wyvern nostrils, a shoulder pet's root at 0.6, a claw
-flicking in a death) and go to `reviewNotes`, printed as `review` lines. Across clips: per-bone
+jumps > 0.4. Each check **fails only when it trips on at least 10% of the deforming bones
+(minimum 3)**: decode errors are systemic (the additive-scale bug scaled every bone).
+Fewer bones are authored (Cryolophosaurus throat pouch ×2.5, wyvern nostrils, a shoulder
+pet's root at 0.6, a claw flicking in a death; Cat_Attack_Claw's neck and Diplocaulus's
+startle snap were checked frame by frame and the mesh stays intact) and go to
+`reviewNotes`, printed as `review` lines. Across clips: per-bone
 median length consensus; a clip is suspect when ≥3 bones and >25% of its bones are >30%
 off the consensus. Single-bone deviations are authored squash/stretch (Dodo neck while
 pecking, RockDrake head while charging) and go to `boneLengthNotes`. Lengths that differ
@@ -298,7 +306,19 @@ adjustments) are poses the game blends at runtime. Tagged `ark_kind: pose`.
 - **Cleanup:** the importer's icosphere bone-shape placeholder is deleted.
 - **Colours:** the custom properties are set (§7).
 - **Materials:** built from the manifest, matched to mesh slots **case-insensitively**.
-  An unmatched material stops the build.
+  Unnamed GLB slots (`MaterialSlot_N`, when CUE4Parse leaves `SkeletalMaterials` empty:
+  Bison, Helicoprion) take their material from the manifest's `materialSlots`, which
+  `Discovery.MaterialSlots` reads from the mesh bytes (int32 count, then 44-byte records
+  starting with the material's import index and the slot FName; the count must match,
+  every import must be one of the mesh's materials, the result must be unique and agree
+  with the property parse where that exists; a parse that stops early counts as
+  truncated). A material in the slot array that no face uses (Spider-Small fur) is
+  skipped with a `WARNING`. Any other unmatched material stops the build.
+- **Texture alpha** is loaded as `CHANNEL_PACKED`: Unreal alpha is a data channel
+  (emissive or roughness masks), and straight alpha would premultiply the base colour by
+  it, which blackened BrainSlug, Eel and Phoenix (base alpha ≈ 0).
+- **Placeholders:** a material with no base texture (effect cards, glass) is flat grey,
+  printed as a `WARNING` and tagged `ark_placeholder`.
 - **Actions:**
   - Each action is rest-filled: every bone channel it doesn't animate gets constant
     identity keys. Blender otherwise keeps the previous action's values, which leaked
@@ -326,8 +346,11 @@ inert.
   common ancestor of the jaw and eye bones; Doedicurus has no head bone).
 - **Colours:** recolouring one region changes pixels, and only where no other region
   strongly changes. A region that changes nothing fails only when the region masks paint
-  it; a region the colour set defines but no mask paints is a `NOTE` (it cannot show in
-  game either).
+  it **on faces**: coverage is sampled at the faces' UVs (the UV map the mask node reads,
+  wrapped like the game's sampler), not over the whole texture, whose unused texels
+  cannot show. A region painted on no face is a `NOTE` (it cannot show in game either).
+  Placeholder materials are see-through for these renders (Boaratos fire cards covered
+  its dorsal fur).
 
 The add-on (`ark_colors`, Blender extension format):
 - **Colours:** per-region palette menus with swatches/IDs and "Game default";

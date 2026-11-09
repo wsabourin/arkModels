@@ -170,6 +170,15 @@ def render(name):
     return px
 
 
+# Placeholder materials (effect cards, glass: no base texture) are labelled stand-ins,
+# not the creature's surface; for the colour renders they are see-through so they do not
+# hide the regions under them (Boaratos fire cards over its dorsal fur)
+for mat in dino.data.materials:
+    if mat and mat.get("ark_placeholder") and mat.node_tree:
+        nt = mat.node_tree
+        out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+        nt.links.new(nt.nodes.new("ShaderNodeBsdfTransparent").outputs[0], out.inputs["Surface"])
+        mat.surface_render_method = "DITHERED"
 defined = [i for i in range(6) if dino[f"ark_region_{i}_on"] > 0]
 saved = {k: dino[k] for k in dino.keys() if k.startswith("ark_")}
 for i in range(6):
@@ -188,20 +197,42 @@ for i in defined:
 # primaries X - max(others), secondaries min(pair) - third). A region the colour set
 # defines but no mask paints cannot show in the game either: a note, not a failure.
 HUES = [(0,), (1,), (2,), (1, 2), (0, 1), (0, 2)]  # R G B C Y M = regions 0..5
-mask_images, opaque_masks = set(), False
-for mat in dino.data.materials:
+# Coverage is measured where the mesh samples the mask (its faces' UVs, wrapped as the
+# game's sampler wraps), not over the whole texture: texels no face uses cannot show.
+me = dino.data
+poly_mat = np.zeros(len(me.polygons), int)
+me.polygons.foreach_get("material_index", poly_mat)
+loop_start = np.zeros(len(me.polygons), int)
+me.polygons.foreach_get("loop_start", loop_start)
+loop_total = np.zeros(len(me.polygons), int)
+me.polygons.foreach_get("loop_total", loop_total)
+mask_samples, opaque_masks = [], False  # (image, uv map, material index)
+for mi, mat in enumerate(me.materials):
     if not mat or not mat.node_tree:
         continue
     for n in mat.node_tree.nodes:
         if n.type == "GROUP" and "Mask" in n.inputs and n.inputs["Mask"].is_linked:
             src = n.inputs["Mask"].links[0].from_node
             if src.type == "TEX_IMAGE" and src.image:
-                mask_images.add(src.image)
+                vec = src.inputs["Vector"]
+                uvn = vec.links[0].from_node if vec.is_linked else None
+                while uvn is not None and uvn.type != "UVMAP":  # through a tiling Mapping node
+                    uvn = uvn.inputs[0].links[0].from_node if uvn.inputs[0].is_linked else None
+                mask_samples.append((src.image, uvn.uv_map if uvn else me.uv_layers.active.name, mi))
             else:
                 opaque_masks = True  # synthetic mask (feather root -> tip): coverage unknown
 coverage = {i: 0.0 for i in range(6)}
-for img in mask_images:
-    px = np.array(img.pixels[:]).reshape(-1, 4)[::7, :3]  # subsample: coverage, not detail
+for img, uvname, mi in mask_samples:
+    loops = [np.arange(s, s + t) for s, t, m in zip(loop_start, loop_total, poly_mat) if m == mi]
+    if not loops:
+        continue
+    loops = np.concatenate(loops)
+    uv = np.zeros(len(me.loops) * 2)
+    me.uv_layers[uvname].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)[loops]
+    W, H = img.size
+    tex = np.array(img.pixels[:]).reshape(H, W, 4)[..., :3]
+    px = tex[(np.floor(np.mod(uv[:, 1], 1.0) * H).astype(int)) % H, (np.floor(np.mod(uv[:, 0], 1.0) * W).astype(int)) % W]
     for i, ch in enumerate(HUES):
         others = [k for k in range(3) if k not in ch]
         w = (px[:, ch].min(axis=1) - px[:, others].max(axis=1)) if len(ch) == 2 else \
@@ -211,11 +242,11 @@ for i in defined:
     area = changed[i].mean()
     if area == 0:
         if coverage[i] == 0 and not opaque_masks:
-            print(f"NOTE region {i}: defined in the colour set but painted in no region mask "
-                  f"({len(mask_images)} masks); nothing to show, in the game either")
+            print(f"NOTE region {i}: defined in the colour set but painted on no face by the region masks "
+                  f"({len(mask_samples)} masks); nothing to show, in the game either")
         else:
             failures.append(f"region {i}: recolouring changed no pixels although the masks paint "
-                            f"{coverage[i]:.1%} of their area with it")
+                            f"{coverage[i]:.1%} of the faces using them with it")
     for j in defined:
         if j > i:
             both = (strong[i] & strong[j]).sum() / max(1, min(strong[i].sum(), strong[j].sum()))

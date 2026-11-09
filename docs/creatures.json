@@ -557,7 +557,7 @@
     "colorSet": false,
     "materials": 0,
     "clips": 60,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material slot order unavailable (ShooterGame/Content/ASA/Dinos/ShoulderDragon/ShoulderDragon: material slot array not found in the raw bytes); only needed if the mesh\u0027s slots are unnamed"
   },
   {
     "name": "SpiritBear",
@@ -1117,7 +1117,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 52,
-    "notes": null
+    "notes": "material slot order unavailable (ShooterGame/Content/Genesis/Dinos/VRRex/VRRex: material slot array not found in the raw bytes); only needed if the mesh\u0027s slots are unnamed"
   },
   {
     "name": "VRTrike",
@@ -1131,7 +1131,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 58,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material slot order unavailable (ShooterGame/Content/Genesis/Dinos/VRTrike/VRTrike_RIG: material slot array not found in the raw bytes); only needed if the mesh\u0027s slots are unnamed"
   },
   {
     "name": "VRYutyrannus",
@@ -1369,7 +1369,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 41,
-    "notes": "BP imports no DinoColorSet; region colours unavailable; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material SpiderLargeLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SpiderLargeBody_Colorize_MIC; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material SpiderLargeLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SpiderLargeBody_Colorize_MIC; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material slot order unavailable (ShooterGame/Content/PrimalEarth/Dinos/Spider-Large/Spider-Large: material slot array not found in the raw bytes); only needed if the mesh\u0027s slots are unnamed"
   },
   {
     "name": "Oasisaur",
@@ -2777,7 +2777,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 41,
-    "notes": "BP imports no DinoColorSet; region colours unavailable; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material SpiderLargeLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SpiderLargeBody_Colorize_MIC; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material SpiderLargeLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SpiderLargeBody_Colorize_MIC; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material slot order unavailable (ShooterGame/Content/PrimalEarth/Dinos/Spider-Large/Spider-Large: material slot array not found in the raw bytes); only needed if the mesh\u0027s slots are unnamed"
   },
   {
     "name": "SpiderS",

@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.IO.Objects;
+using CUE4Parse.UE4.Objects.UObject;
+using CUE4Parse.UE4.Assets.Exports.SkeletalMesh;
 
 namespace ArkExtractor;
 
@@ -45,7 +47,8 @@ public static class Discovery
         string? ColorSet,
         List<MaterialInfo> Materials,
         List<string> Animations,
-        List<string> Warnings);
+        List<string> Warnings,
+        List<string> MaterialSlots);
 
     // ------------------------------------------------------------------ paths
 
@@ -91,6 +94,68 @@ public static class Discovery
     /// <summary>Package paths a package imports (empty when unreadable).</summary>
     public static List<string> ImportedPaths(DefaultFileProvider provider, string path) =>
         LoadHeader(provider, path) is { } pkg ? Imports(pkg).Select(i => i.Path).ToList() : [];
+
+    /// <summary>
+    /// The mesh's material per slot, in slot order (the order of the GLB's material slots).
+    /// CUE4Parse leaves SkeletalMaterials empty for some ASA meshes (Bison, Helicoprion), and
+    /// the exporter then names the slots MaterialSlot_N; the cooked bytes still hold the array:
+    /// int32 count, then per slot a 44-byte record starting with the material's import index
+    /// and the slot FName. The reader accepts only a count followed by exactly that many
+    /// records whose imports are this mesh's material packages, and it must be unique; when
+    /// CUE4Parse does resolve the slots the two must agree.
+    /// </summary>
+    public static List<string> MaterialSlots(DefaultFileProvider provider, string meshPath, List<string> materialPaths)
+    {
+        const int record = 44;
+        var pkg = provider.LoadPackage($"{meshPath}.uasset") as IoPackage ?? throw new InvalidDataException($"cannot read {meshPath}");
+        var data = provider.Files[$"{meshPath}.uasset"].Read();
+        var names = pkg.NameMap.Length;
+        var materialStems = materialPaths.Select(Stem).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        string? MaterialAt(int i)
+        {
+            var idx = BitConverter.ToInt32(data, i);
+            var name = BitConverter.ToInt32(data, i + 4);
+            var number = BitConverter.ToInt32(data, i + 8);
+            if (idx >= 0 || idx < -4096 || name < 0 || name >= names || number < 0 || number > 1000) return null;
+            var stem = pkg.ResolvePackageIndex(new FPackageIndex(pkg, idx))?.Name.Text;
+            return stem != null && materialStems.Contains(stem) ? stem : null;
+        }
+        var found = new List<(int Offset, List<string> Slots)>();
+        for (var i = 0; i + 4 + record <= data.Length; i++)
+        {
+            var count = BitConverter.ToInt32(data, i);
+            if (count < 1 || count > 64 || i + 4 + count * record > data.Length) continue;
+            var slots = new List<string>();
+            for (var k = 0; k < count; k++)
+            {
+                if (MaterialAt(i + 4 + k * record) is not { } m) break;
+                slots.Add(m);
+            }
+            if (slots.Count == count) found.Add((i, slots));
+        }
+        var distinct = found.Select(f => string.Join("|", f.Slots)).Distinct().ToList();
+        if (distinct.Count == 0)
+            throw new InvalidDataException($"{meshPath}: material slot array not found in the raw bytes");
+        if (distinct.Count > 1)
+            throw new InvalidDataException($"{meshPath}: several different material slot arrays in the raw bytes: {string.Join(" / ", distinct)}");
+        var result = found[0].Slots;
+        try
+        {
+            var parsed = provider.LoadPackageObject<USkeletalMesh>(meshPath).SkeletalMaterials
+                .Select(sm => sm.MaterialInterface?.Name).ToList();
+            // compared as distinct materials in order (the parse lists a material used by two
+            // slots once: Exosuit body, Crystal Wyvern); a parse that stops early (Spider-Small:
+            // 2 of 3 slots) is truncated, not contradicting
+            var rawDistinct = result.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var parsedDistinct = parsed.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (parsed.Count > 0 && !(parsedDistinct.Count <= rawDistinct.Count &&
+                                      parsedDistinct.SequenceEqual(rawDistinct.Take(parsedDistinct.Count), StringComparer.OrdinalIgnoreCase)))
+                throw new InvalidDataException($"{meshPath}: raw material slots [{string.Join(", ", result)}] disagree with the property parse [{string.Join(", ", parsed)}]");
+        }
+        catch (InvalidDataException) { throw; }
+        catch (Exception) { /* property parse unavailable: the raw read stands */ }
+        return result;
+    }
 
     private static List<(string Path, string[] Classes)> Imports(IoPackage pkg) =>
         pkg.ImportedPackages.Value
@@ -220,7 +285,21 @@ public static class Discovery
         var animations = rigs[mesh].Anims;
         if (animations.Count == 0) warnings.Add("no animation sequences found for this skeleton");
 
-        return new Manifest(dinoName.ToLowerInvariant(), bpPath, mesh, otherMeshes, skeleton, colorSet, materials, animations, warnings);
+        // the slot array is only needed when the exporter cannot name the GLB slots
+        // (build_blend fails then if it is missing); a creature without it builds normally
+        List<string> slots;
+        try
+        {
+            slots = MaterialSlots(provider, mesh, materials.Select(x => x.Path).ToList());
+            var unused = materials.Where(x => !slots.Contains(x.Name, StringComparer.OrdinalIgnoreCase)).Select(x => x.Name).ToList();
+            if (unused.Count > 0) warnings.Add($"mesh imports material(s) no slot uses: {string.Join(", ", unused)} (skipped)");
+        }
+        catch (InvalidDataException ex)
+        {
+            slots = [];
+            warnings.Add($"material slot order unavailable ({ex.Message}); only needed if the mesh's slots are unnamed");
+        }
+        return new Manifest(dinoName.ToLowerInvariant(), bpPath, mesh, otherMeshes, skeleton, colorSet, materials, animations, warnings, slots);
     }
 
     // ------------------------------------------------------------------ listing

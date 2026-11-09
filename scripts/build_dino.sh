@@ -38,18 +38,25 @@ fail() { printf '\nFAILED: %s\n' "$*"; exit 1; }
 blender() { "$BLENDER" -b "$@" 2>&1; }
 
 step "1/8 build extractor"
+# ARK_SKIP_BUILD=1: the caller (batch_build.py) built it once and checked for errors;
+# parallel builds must not rebuild the same project concurrently
+if [[ "${ARK_SKIP_BUILD:-}" == 1 ]]; then echo "skipped (built by the caller)"; else
 out=$(cd "$ROOT/tools/ArkExtractor" && dotnet build -c Release 2>&1) || { echo "$out" | tail -20; fail "dotnet build"; }
 if grep -q "error CS" <<<"$out"; then grep "error CS" <<<"$out" | sort -u; fail "compile errors (a stale binary must never run)"; fi
 echo "ok"
+fi
+# the built DLL directly: no per-call project check, safe to run concurrently
+EXTRACTOR=$(ls "$ROOT"/tools/ArkExtractor/bin/Release/net*/ArkExtractor.dll | head -1)
+ark() { (cd "$ROOT/tools/ArkExtractor" && dotnet "$EXTRACTOR" "$@"); }
 
 step "2/8 discover + extract $DINO"
-disc=$(cd "$ROOT/tools/ArkExtractor" && dotnet run -c Release --no-build -- discover "$DINO" 2>&1) || { echo "$disc" | tail -5; fail "discovery"; }
+disc=$(ark discover "$DINO" 2>&1) || { echo "$disc" | tail -5; fail "discovery"; }
 NAME=$(python3 -c 'import json,sys; t=sys.stdin.read(); print(json.loads(t[t.index("{"):])["name"])' <<<"$disc") || fail "could not read the discovered name"
 OUT="$ROOT/output/$NAME"
 if [[ $KEEP -eq 0 && -d "$OUT" ]]; then
   find "$OUT" -mindepth 1 -maxdepth 1 ! -name reference -exec rm -rf {} +
 fi
-log=$(cd "$ROOT/tools/ArkExtractor" && ARK_OUT_DIR="$ROOT/output" dotnet run -c Release --no-build -- extract "$DINO" 2>&1 | tr '\r' '\n') || {
+log=$(ARK_OUT_DIR="$ROOT/output" ark extract "$DINO" 2>&1 | tr '\r' '\n') || {
   echo "$OUT/extract.log (full log)"; mkdir -p "$OUT"; echo "$log" > "$OUT/extract.log"
   grep -oE "ERROR: .*|export failed.*|Could not read (SkeletalMesh|Texture2D|AnimSequence).*" <<<"$log" | head -8
   fail "extract"; }

@@ -21,6 +21,7 @@
 # brightness controls exist so it can be matched by eye.
 import json
 import os
+import re
 import sys
 
 import bpy
@@ -226,6 +227,10 @@ def image(stem, non_color):
     img = bpy.data.images.load(path, check_existing=True)
     img.filepath = bpy.path.relpath(path, start=root)  # resolved against the saved blend's folder
     img.colorspace_settings.name = "Non-Color" if non_color else "sRGB"
+    # Unreal texture alpha is a data channel (emissive/roughness masks), never coverage:
+    # straight-alpha loading would premultiply the colour by it and blacken a base whose
+    # alpha is ~0 (BrainSlug, Eel, Phoenix body)
+    img.alpha_mode = "CHANNEL_PACKED"
     return img
 
 
@@ -359,8 +364,25 @@ for m in manifest["materials"]:
     mat = bpy.data.materials.get(m["name"]) or next(
         (x for x in bpy.data.materials if x.name.lower() == m["name"].lower()), None)
     if mat is None:
+        # unnamed GLB slots (MaterialSlot_N: CUE4Parse could not resolve the mesh's slots)
+        # take their material from the slot array the extractor read from the mesh bytes
+        slots = [s.lower() for s in manifest.get("materialSlots") or []]
+        if len(set(slots)) != len(slots):
+            slots = []  # a material on two slots: which GLB slot index is which is unverified
+        for x in dino.data.materials:
+            slot = re.fullmatch(r"MaterialSlot_(\d+)(?:\.\d+)?", x.name) if x else None
+            if slot and int(slot.group(1)) < len(slots) and slots[int(slot.group(1))] == m["name"].lower():
+                x.name = m["name"]
+                mat = x
+                break
+    if mat is None:
+        if m["name"].lower() in [s.lower() for s in manifest.get("materialSlots") or []]:
+            # in the slot array but drawn by no section of the exported LOD (Spider-Small fur)
+            print(f"WARNING material {m['name']}: a slot of the mesh but used by no face; skipped")
+            continue
         raise SystemExit(f"material {m['name']} from the manifest is not on the mesh "
-                         f"(mesh has {[x.name for x in dino.data.materials]})")
+                         f"(mesh has {[x.name for x in dino.data.materials]}; slot order from the mesh bytes: "
+                         f"{manifest.get('materialSlots') or 'unavailable'})")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -393,6 +415,7 @@ for m in manifest["materials"]:
         params = sorted({t.get("parameter") or t["name"] for t in texs if t["role"] != "unused"})
         print(f"WARNING material {m['name']}: no base texture (master {(m.get('master') or '?').rsplit('/', 1)[-1]}, "
               f"textures {params or 'none'}); flat grey placeholder")
+        mat["ark_placeholder"] = "no base texture"  # the gates look through it
         built.append((m["name"], "placeholder: no base texture"))
         continue
     normal = pick(texs, "normal", near=base)
@@ -509,7 +532,6 @@ for a in bpy.data.actions:
     a.use_cyclic = a["ark_seamless_loop"] and kind != "layer"
 
 # the plain standing idle: <X>-Idle, <X>_Idle, <X>_Idle_01 (not Swim-Idle, Torpid-Idle, layers)
-import re  # noqa: E402
 _idle = re.compile(r"[-_]idle(?:[-_]?0*1)?$", re.IGNORECASE)
 _not_idle = re.compile(r"swim|torpid|fly|sleep|death|water|\[", re.IGNORECASE)
 idle = next((a for a in sorted(bpy.data.actions, key=lambda a: len(a.name))
