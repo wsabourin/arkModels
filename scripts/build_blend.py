@@ -87,7 +87,8 @@ regions = {r["index"]: r for r in colors["regions"]}
 for i in range(6):
     r = regions.get(i)
     default = r["default"]["linear"] if r and r.get("default") else [1.0, 1.0, 1.0]
-    dino[f"ark_region_{i}_color"] = list(default)
+    # floats always: JSON gives [1, 0, 0] for pure colours, which would make an int property
+    dino[f"ark_region_{i}_color"] = [float(x) for x in default]
     dino.id_properties_ui(f"ark_region_{i}_color").update(subtype="COLOR", min=0.0, soft_max=1.0, max=10.0,
                                                           description=f"Region {i} ({r['name'] if r else 'unused'}) colour, linear")
     dino[f"ark_region_{i}_on"] = 1.0 if r else 0.0
@@ -385,6 +386,15 @@ for m in manifest["materials"]:
     # masked: the base paired with the opacity atlas; opaque: the (greyscale, tintable) base
     # paired with the region mask (Megalodon has both megalodon_D and megalodon_colorize_d)
     base = pick(texs, "base", near=opacity) if mode == "masked" else pick(texs, "base", near=mask)
+    if base is None:
+        # no texture the master's parameters identify as a base colour (glass, fire cards,
+        # unreadable masters): a flat placeholder, reported so it is never mistaken for done
+        bsdf.inputs["Base Color"].default_value = (0.5, 0.5, 0.5, 1.0)
+        params = sorted({t.get("parameter") or t["name"] for t in texs if t["role"] != "unused"})
+        print(f"WARNING material {m['name']}: no base texture (master {(m.get('master') or '?').rsplit('/', 1)[-1]}, "
+              f"textures {params or 'none'}); flat grey placeholder")
+        built.append((m["name"], "placeholder: no base texture"))
+        continue
     normal = pick(texs, "normal", near=base)
     # feathers: atlas cards on UV0; UV2 maps each card back onto the body texture,
     # which is where its colour region is painted

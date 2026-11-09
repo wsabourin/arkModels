@@ -184,10 +184,38 @@ for i in defined:
     changed[i] = diff > 0.05
     strong[i] = diff > 0.25  # soft blends (feather root -> tip) share weakly changed pixels by design
     dino[f"ark_region_{i}_color"] = [0.5, 0.5, 0.5]
+# How much of the region masks each region covers (same hue weights as the shader:
+# primaries X - max(others), secondaries min(pair) - third). A region the colour set
+# defines but no mask paints cannot show in the game either: a note, not a failure.
+HUES = [(0,), (1,), (2,), (1, 2), (0, 1), (0, 2)]  # R G B C Y M = regions 0..5
+mask_images, opaque_masks = set(), False
+for mat in dino.data.materials:
+    if not mat or not mat.node_tree:
+        continue
+    for n in mat.node_tree.nodes:
+        if n.type == "GROUP" and "Mask" in n.inputs and n.inputs["Mask"].is_linked:
+            src = n.inputs["Mask"].links[0].from_node
+            if src.type == "TEX_IMAGE" and src.image:
+                mask_images.add(src.image)
+            else:
+                opaque_masks = True  # synthetic mask (feather root -> tip): coverage unknown
+coverage = {i: 0.0 for i in range(6)}
+for img in mask_images:
+    px = np.array(img.pixels[:]).reshape(-1, 4)[::7, :3]  # subsample: coverage, not detail
+    for i, ch in enumerate(HUES):
+        others = [k for k in range(3) if k not in ch]
+        w = (px[:, ch].min(axis=1) - px[:, others].max(axis=1)) if len(ch) == 2 else \
+            (px[:, ch[0]] - px[:, others].max(axis=1))
+        coverage[i] = max(coverage[i], float((w > 0.3).mean()))
 for i in defined:
     area = changed[i].mean()
     if area == 0:
-        failures.append(f"region {i}: recolouring changed no pixels")
+        if coverage[i] == 0 and not opaque_masks:
+            print(f"NOTE region {i}: defined in the colour set but painted in no region mask "
+                  f"({len(mask_images)} masks); nothing to show, in the game either")
+        else:
+            failures.append(f"region {i}: recolouring changed no pixels although the masks paint "
+                            f"{coverage[i]:.1%} of their area with it")
     for j in defined:
         if j > i:
             both = (strong[i] & strong[j]).sum() / max(1, min(strong[i].sum(), strong[j].sum()))

@@ -224,6 +224,25 @@ public static class Program
             rows.Add(row);
         }
         if (details) Console.Error.WriteLine();
+        // A BP with no mesh anywhere in its chain that other creature BPs extend is an abstract
+        // base (Axolotl_Character_BP -> Axolotl_Large / Axolotl_Small), not a broken creature.
+        if (details)
+        {
+            var noMesh = rows.Where(r => r.TryGetValue("error", out var e) && ((string)e!).Contains("imports no skeletal mesh")).ToList();
+            if (noMesh.Count > 0)
+            {
+                var extendedBy = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (var c in creatures)
+                    foreach (var imp in Discovery.ImportedPaths(provider, c.Path))
+                        (extendedBy.TryGetValue(imp, out var l) ? l : extendedBy[imp] = []).Add(c.Name);
+                foreach (var r in noMesh)
+                    if (extendedBy.TryGetValue((string)r["path"]!, out var kids) && kids.Count > 0)
+                    {
+                        r["variant"] = $"abstract parent BP (no mesh; extended by {string.Join(", ", kids.Distinct().Take(4))})";
+                        r.Remove("error");
+                    }
+            }
+        }
 
         foreach (var area in rows.GroupBy(r => (string)r["area"]!))
         {
@@ -233,7 +252,7 @@ public static class Program
                 var line = $"  {r["build"],-28}";
                 if (!ReferenceEquals(r["build"], r["name"]) && ((string)r["build"]!).Contains('/')) line = $"  {r["name"],-28}";
                 if (r["variant"] != null) line += $" [{r["variant"]}]";
-                if (details)
+                if (details && r.ContainsKey("mesh") | r.ContainsKey("error"))
                     line += r.ContainsKey("error")
                         ? $"  ERROR {r["error"]}"
                         : $"  mesh {r["mesh"]}, {(true.Equals(r["colorSet"]) ? "colours" : "NO colour set")}, {r["materials"]} materials, {r["clips"]} clips" +
@@ -593,8 +612,15 @@ public static class Program
                 absolutePoses[stem] = locals;
             }
             FTransform[]?[]? layer = null;
+            if (Environment.GetEnvironmentVariable("ARK_DUMP_DELTA") is { } dumpClip && dumpClip.Equals(stem, StringComparison.OrdinalIgnoreCase))
+                for (var b = 0; b < locals.Length; b++)
+                    if (locals[b] is { Length: > 0 } dk)
+                        Console.Error.WriteLine($"DELTA {boneNames[b]} scale f0 {dk[0].Scale3D} fmid {dk[dk.Length / 2].Scale3D} trans f0 {dk[0].Translation}");
             if (seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None)
+            {
+                NormaliseAdditiveScale(stem, locals);
                 layer = ComposeAdditive(stem, seq, locals, times.Length);
+            }
             ApplyRootLock(stem, seq, locals);
             var suspect = PlausibilityProblem(locals, meshPose, boneNodes, boneNames, deforms, out var review);
             if (review != null) reviewNotes[stem] = review;
@@ -663,6 +689,34 @@ public static class Program
         // before the base in parent space; the layer is therefore expressed relative to
         // the authored base, Y = base^-1 * delta * base, keyed as local = rest * Y. It is
         // exact over the authored base pose and approximate over other bases.
+        // Additive scale comes in two conventions. Most clips store a delta (0 = unchanged;
+        // the engine applies Base * (1 + d)); some store the ratio (1 = unchanged) on every
+        // bone: Plesiosaur-Attack-Bite (legacy), Wyvern-Fly-Attack_Fire (ACL), all 119 bones
+        // exactly 1. Read as deltas those double the whole creature, which the game never
+        // shows. The clip-wide distribution decides: essentially all values at 1 and none
+        // near 0 is the ratio convention, converted to deltas here.
+        void NormaliseAdditiveScale(string stem, FTransform[]?[] deltas)
+        {
+            int near1 = 0, near0 = 0, total = 0;
+            foreach (var keys in deltas)
+            {
+                if (keys == null) continue;
+                foreach (var k in keys)
+                    foreach (var v in new[] { k.Scale3D.X, k.Scale3D.Y, k.Scale3D.Z })
+                    {
+                        total++;
+                        if (Math.Abs(v - 1) < 0.02f) near1++;
+                        else if (Math.Abs(v) < 0.02f) near0++;
+                    }
+            }
+            if (total == 0 || near1 < 0.95 * total || near0 > 0) return;
+            for (var b = 0; b < deltas.Length; b++)
+                if (deltas[b] is { } keys)
+                    for (var f = 0; f < keys.Length; f++)
+                        keys[f].Scale3D = new FVector(keys[f].Scale3D.X - 1, keys[f].Scale3D.Y - 1, keys[f].Scale3D.Z - 1);
+            warnings.Add($"{stem}: additive scale stored as a ratio (1 = unchanged) on every bone; converted to the delta convention");
+        }
+
         FTransform[]?[]? ComposeAdditive(string stem, UAnimSequence seq, FTransform[]?[] locals, int n)
         {
             var kind = seq.AdditiveAnimType;
@@ -1111,6 +1165,14 @@ public static class Program
     {
         review = null;
         var jumps = new List<(int Frame, string Why)>();
+        // Decode errors scale many bones at once (the additive-scale bug: x2 on every bone).
+        // One or two scaled bones are authored: a throat pouch inflating (Cryolophosaurus
+        // x2.5), nostrils flaring, a shoulder pet's root at 0.6. Reported, not failed.
+        var scaled = new List<string>();
+        // extreme lengths likewise: a doubled offset moves many bones; one bone far from its
+        // rest length is an authored reach (Drone c_Back x4.3 while blasting) and the blend's
+        // extent gate still catches a creature that visibly blows up
+        var extreme = new List<string>();
         for (var b = 0; b < locals.Length; b++)
         {
             if (locals[b] is not { } keys || !deforms[b]) continue;
@@ -1118,7 +1180,10 @@ public static class Program
             {
                 var s = k.Scale3D;
                 if (Math.Max(Math.Abs(s.X - 1), Math.Max(Math.Abs(s.Y - 1), Math.Abs(s.Z - 1))) > 0.25f)
-                    return $"bone {names[b]} scaled to ({s.X:0.##}, {s.Y:0.##}, {s.Z:0.##})";
+                {
+                    scaled.Add($"bone {names[b]} scaled to ({s.X:0.##}, {s.Y:0.##}, {s.Z:0.##})");
+                    break;
+                }
             }
             var parent = bones[b].ParentIndex;
             if (parent < 0 || bones[parent].ParentIndex < 0) continue;
@@ -1131,7 +1196,7 @@ public static class Program
             var lo = ratios.Min();
             var hi = ratios.Max();
             if (lo < 0.05f || hi > 4f)
-                return $"bone {names[b]} length x{(lo < 0.25f ? lo : hi):0.##} of rest";
+                extreme.Add($"bone {names[b]} length x{(lo < 0.25f ? lo : hi):0.##} of rest");
             for (var f = 1; f < ratios.Length; f++)
                 if (Math.Abs(ratios[f] - ratios[f - 1]) > 0.4f)
                 {
@@ -1142,8 +1207,11 @@ public static class Program
         // A decode error is systemic: several bones jump together. One bone flicking for a
         // few frames is in the source (Therizinosaurus Idle_Death_Lft claw, checked in
         // renders: the hand stays intact); it is reported for review, not failed.
+        if (scaled.Count >= 3) return $"{scaled.Count} bones scaled: {string.Join("; ", scaled.Take(3))}";
+        if (extreme.Count >= 3) return $"{extreme.Count} bones far from their rest length: {string.Join("; ", extreme.Take(3))}";
         if (jumps.Count >= 3) return $"{jumps.Count} bones jump in length: {string.Join("; ", jumps.Take(3).Select(j => j.Why))}";
-        review = jumps.Count > 0 ? string.Join("; ", jumps.Select(j => j.Why)) : null;
+        var notes = scaled.Concat(extreme).Concat(jumps.Select(j => j.Why)).ToList();
+        review = notes.Count > 0 ? string.Join("; ", notes) : null;
         return null;
     }
 

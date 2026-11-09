@@ -88,6 +88,10 @@ public static class Discovery
             Console.WriteLine($"  import {p} [{string.Join(",", classes.Distinct())}]");
     }
 
+    /// <summary>Package paths a package imports (empty when unreadable).</summary>
+    public static List<string> ImportedPaths(DefaultFileProvider provider, string path) =>
+        LoadHeader(provider, path) is { } pkg ? Imports(pkg).Select(i => i.Path).ToList() : [];
+
     private static List<(string Path, string[] Classes)> Imports(IoPackage pkg) =>
         pkg.ImportedPackages.Value
             .Where(ip => ip != null)
@@ -113,9 +117,12 @@ public static class Discovery
             // the creature's own parent, never the generic root every creature extends
             // (Dino_Character_BP imports only generic colour sets and no mesh)
             var current = lineage[^1].Imports;
+            // a parent character BP is recognised by structure, not name: an imported
+            // blueprint class carrying a dino mesh component (Ant_Character_Base,
+            // Jugbug_Character_BaseBP, Wyvern_Character_BP_Base)
             var parent = current
                 .Where(i => i.Classes.Contains("BlueprintGeneratedClass")
-                            && Stem(i.Path).Contains("_Character_BP", StringComparison.OrdinalIgnoreCase)
+                            && i.Classes.Contains("PrimalDinoMeshComponent")
                             && !Stem(i.Path).Equals("Dino_Character_BP", StringComparison.OrdinalIgnoreCase)
                             && lineage.All(l => !l.Path.Equals(i.Path, StringComparison.OrdinalIgnoreCase)))
                 .OrderByDescending(i => Dir(i.Path).Equals(Dir(lineage[^1].Path), StringComparison.OrdinalIgnoreCase))
@@ -129,16 +136,66 @@ public static class Discovery
         // mesh: prefer the one in the BP's own folder named after the dino
         var meshes = FirstWith(i => i.Classes.Contains("SkeletalMesh")).Select(i => i.Path).ToList();
         if (meshes.Count == 0)
+        {
+            // No mesh import anywhere in the chain (IceKaiju loads its mesh at runtime), but
+            // the BP imports its clips and montages, and those name the skeleton: the mesh is
+            // the skeletal mesh in the creature's folders built on that skeleton.
+            var animPkgs = lineage.SelectMany(l => l.Imports)
+                .Where(i => i.Classes.Contains("AnimSequence") || i.Classes.Contains("AnimMontage"))
+                .Select(i => i.Path).Distinct().Take(20);
+            var skeletons = animPkgs.SelectMany(a => LoadHeader(provider, a) is { } ap ? Imports(ap) : [])
+                .Where(i => i.Classes.Contains("Skeleton")).Select(i => i.Path)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (skeletons.Count > 0)
+            {
+                var roots = lineage.Select(l => Dir(l.Path)).Concat(skeletons.Select(Dir))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).Select(d => d + "/").ToList();
+                meshes = provider.Files.Keys
+                    .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
+                                && roots.Any(r => k.StartsWith(r, StringComparison.OrdinalIgnoreCase)))
+                    .Select(k => k[..^7])
+                    .Where(k => LoadHeader(provider, k) is { } mp
+                                && ExportClasses(mp).Contains("SkeletalMesh")
+                                && Imports(mp).Any(i => skeletons.Contains(i.Path, StringComparer.OrdinalIgnoreCase)))
+                    .ToList();
+                if (meshes.Count > 0)
+                    warnings.Add($"BP imports no mesh; found {string.Join(", ", meshes.Select(Stem))} by the skeleton of its clips ({string.Join(", ", skeletons.Select(Stem))})");
+            }
+        }
+        if (meshes.Count == 0)
             throw new InvalidDataException($"{bpPath} imports no skeletal mesh (checked {string.Join(" -> ", lineage.Select(l => Stem(l.Path)))})");
         if (lineage.Count > 1 && !bpImports.Any(i => i.Classes.Contains("SkeletalMesh")))
             warnings.Add($"mesh inherited through {string.Join(" -> ", lineage.Select(l => Stem(l.Path)))}");
         var dinoName = Stem(bpPath).Replace("_Character_BP", "", StringComparison.OrdinalIgnoreCase);
+        // A BP also imports saddle, platform and turret meshes (Oasisaur_Platform_Skel,
+        // SK_SpaceWhale_Turret_TPV). The creature's mesh is the one whose skeleton the
+        // creature's clips are built for: most animation sequences wins; folder and name
+        // only break ties.
+        var allImports = lineage.SelectMany(l => l.Imports).ToList();
+        (string? Skeleton, List<string> Anims) Rig(string m)
+        {
+            var mp = LoadHeader(provider, m);
+            var sk = mp == null ? null : Imports(mp).Where(i => i.Classes.Contains("Skeleton")).Select(i => i.Path).FirstOrDefault();
+            if (sk == null) return (null, []);
+            var folders = lineage.Select(l => Dir(l.Path)).Append(Dir(sk)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            return (sk, FindAnimations(provider, folders, sk, allImports));
+        }
+        var rigs = meshes.ToDictionary(m => m, Rig, StringComparer.OrdinalIgnoreCase);
+        // Meshes on the same skeleton tie on clips (IceKaiju, IceKaijuSaddle,
+        // SK_IceKaiju_SpawnIn): saddles and effect variants add words to the creature's name,
+        // so the exact name, then the name contained, then the shortest name wins.
+        static string Core(string m) => Regex.Replace(Stem(m), @"^SK_|_Skel(etalMesh)?$", "", RegexOptions.IgnoreCase);
         var mesh = meshes
-            .OrderByDescending(m => Dir(m).StartsWith(Dir(bpPath), StringComparison.OrdinalIgnoreCase))
-            .ThenByDescending(m => Stem(m).Contains(dinoName, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(m => rigs[m].Anims.Count)
+            .ThenByDescending(m => Core(m).Equals(dinoName, StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(m => Core(m).Contains(dinoName, StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(m => Dir(m).StartsWith(Dir(bpPath), StringComparison.OrdinalIgnoreCase))
+            .ThenBy(m => Core(m).Length)
             .First();
         var otherMeshes = meshes.Where(m => m != mesh).ToList();
-        if (otherMeshes.Count > 0) warnings.Add($"BP imports {meshes.Count} skeletal meshes; using {Stem(mesh)} (others: {string.Join(", ", otherMeshes.Select(Stem))})");
+        if (otherMeshes.Count > 0)
+            warnings.Add($"BP imports {meshes.Count} skeletal meshes; using {Stem(mesh)} ({rigs[mesh].Anims.Count} clips; others: " +
+                         string.Join(", ", otherMeshes.Select(m => $"{Stem(m)} {rigs[m].Anims.Count} clips")) + ")");
 
         // colour sets are named DinoColorSet_X, SE_DinoColorSet_X, CI_DinoColorSet_X_M, ...;
         // the nearest blueprint that names one wins (generic sets are never inherited)
@@ -151,8 +208,7 @@ public static class Discovery
 
         var meshPkg = LoadHeader(provider, mesh) ?? throw new InvalidDataException($"cannot read {mesh}");
         var meshImports = Imports(meshPkg);
-        var skeleton = meshImports.Where(i => i.Classes.Contains("Skeleton")).Select(i => i.Path).SingleOrDefault()
-                       ?? throw new InvalidDataException($"{mesh} imports no skeleton");
+        var skeleton = rigs[mesh].Skeleton ?? throw new InvalidDataException($"{mesh} imports no skeleton");
 
         var materials = meshImports
             .Where(i => i.Classes.Any(c => c.StartsWith("MaterialInstance") || c == "Material"))
@@ -161,8 +217,7 @@ public static class Discovery
 
         // clips live next to the BP, a parent BP or the skeleton (Crystal Wyverns reuse the
         // Scorched Earth Wyvern skeleton and its animations)
-        var animFolders = lineage.Select(l => Dir(l.Path)).Append(Dir(skeleton)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var animations = FindAnimations(provider, animFolders, skeleton, lineage.SelectMany(l => l.Imports).ToList());
+        var animations = rigs[mesh].Anims;
         if (animations.Count == 0) warnings.Add("no animation sequences found for this skeleton");
 
         return new Manifest(dinoName.ToLowerInvariant(), bpPath, mesh, otherMeshes, skeleton, colorSet, materials, animations, warnings);
@@ -261,7 +316,7 @@ public static class Discovery
         throw new InvalidDataException($"ambiguous dino '{input}', pass one path explicitly:\n  {string.Join("\n  ", hits)}");
     }
 
-    private static MaterialInfo DescribeMaterial(DefaultFileProvider provider, string path, List<string> warnings)
+    private static MaterialInfo DescribeMaterial(DefaultFileProvider provider, string path, List<string> warnings, int depth = 0)
     {
         var pkg = LoadHeader(provider, path);
         if (pkg == null)
@@ -289,11 +344,32 @@ public static class Discovery
             })
             .ToList();
 
+        var scalars = ReadScalarParameters(provider, path, pkg);
+        var vectors = ReadRegionColors(provider, path, pkg);
+
+        // An instance can be the parent of another (MoleRat_Colorize_Whiskers_MIC ->
+        // MoleRat_Colorize_MIC -> MI_ASA_ABLantern_Dino): the child overrides some
+        // parameters and inherits the rest. Merge the parent's description in, child first,
+        // and report the material at the end of the chain as the master.
+        var masterInfo = master != null ? imports.First(i => i.Path == master) : default;
+        if (master != null && depth < 4 && masterInfo.Classes.Any(c => c.StartsWith("MaterialInstance")))
+        {
+            var parent = DescribeMaterial(provider, master, warnings, depth + 1);
+            var own = textures.Where(t => t.Parameter != null).Select(t => t.Parameter!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var inherited = parent.Textures.Where(t => t.Parameter != null && !own.Contains(t.Parameter)).ToList();
+            textures = textures.Concat(inherited).ToList();
+            foreach (var kv in parent.Scalars) scalars.TryAdd(kv.Key, kv.Value);
+            foreach (var kv in parent.Vectors) vectors.TryAdd(kv.Key, kv.Value);
+            if (inherited.Count > 0)
+                warnings.Add($"material {Stem(path)}: inherits {inherited.Count} texture parameters from parent instance {Stem(master)}");
+            master = parent.Master ?? master;
+        }
+
         var tag = $"{Stem(path)} {(master != null ? Stem(master) : "")}";
         var blend = Regex.IsMatch(tag, "eye", RegexOptions.IgnoreCase) ? "eye"
                   : Regex.IsMatch(tag, "feather|fur|hair", RegexOptions.IgnoreCase) && textures.Any(t => t.Role == "opacity") ? "masked"
                   : "opaque";
-        return new MaterialInfo(Stem(path), path, master, blend, textures, ReadScalarParameters(provider, path, pkg), ReadRegionColors(provider, path, pkg));
+        return new MaterialInfo(Stem(path), path, master, blend, textures, scalars, vectors);
     }
 
     /// <summary>
@@ -345,12 +421,17 @@ public static class Discovery
     /// <summary>Texture role from the master material's parameter name.</summary>
     public static string ParameterRole(string parameter) => parameter.Trim() switch
     {
-        "Albedo Map" or "Fur Diffuse" or "Base Color" or "BaseColor" or "Diffuse" => "base",
-        "ColorizationMask" or "_M ProjectedMask" => "regionMask",
-        "Normal Map" or "Fur Normal" or "Normal" => "normal",
-        "Fur Opacity" or "Opacity" or "Opacity Mask" => "opacity",
+        // ASA masters (MI_ASA_*) and the older fur/feather masters (MM_GEN_DinoFur_*,
+        // MM_DinoFur_Colorized_MIC, MIC_DinoFur_SplineThicken: DiffuseMap, NormalMap,
+        // OpacityMask, ProjectedMask, ProjectedDarken)
+        "Albedo Map" or "Fur Diffuse" or "Base Color" or "BaseColor" or "Diffuse" or "DiffuseMap" => "base",
+        "ColorizationMask" or "_M ProjectedMask" or "ProjectedMask" => "regionMask",
+        "Normal Map" or "Fur Normal" or "Normal" or "NormalMap" => "normal",
+        "Fur Opacity" or "Opacity" or "Opacity Mask" or "OpacityMask" => "opacity",
         "Material Map" or "_L ProjectedMask" or "Fur PDO" => "packed",
-        "_BC ProjectedDarken" => "projectedBase",
+        "_BC ProjectedDarken" or "ProjectedDarken" => "projectedBase",
+        "Emissive Map" or "EmissiveMap" or "Extra Emissive Map" => "emissive",
+        "DetailNormal Map" => "detail",
         var p when p.StartsWith("Detail Layer", StringComparison.OrdinalIgnoreCase) => "detail",
         _ => "other",
     };

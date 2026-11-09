@@ -51,11 +51,13 @@ if [[ $KEEP -eq 0 && -d "$OUT" ]]; then
 fi
 log=$(cd "$ROOT/tools/ArkExtractor" && ARK_OUT_DIR="$ROOT/output" dotnet run -c Release --no-build -- extract "$DINO" 2>&1 | tr '\r' '\n') || {
   echo "$OUT/extract.log (full log)"; mkdir -p "$OUT"; echo "$log" > "$OUT/extract.log"
-  grep -E "^ERROR|export failed|Could not read (SkeletalMesh|Texture2D|AnimSequence)|^ +at ArkExtractor" <<<"$log" | head -15
+  grep -oE "ERROR: .*|export failed.*|Could not read (SkeletalMesh|Texture2D|AnimSequence).*" <<<"$log" | head -8
   fail "extract"; }
 mkdir -p "$OUT"; echo "$log" > "$OUT/extract.log"
 grep -E "^discovered|^colors|^mesh ->|^textures ->|^animations ->|^  discover:|^  colors:" <<<"$log" || true
 [[ -f "$OUT/$NAME.glb" ]] || fail "no mesh GLB produced"
+python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["clips"] else 1)' "$OUT/json/${NAME}_report.json" \
+  || fail "no animation clips extracted (discovery found none for this skeleton; see extract.log)"
 python3 - "$OUT/json/${NAME}_report.json" <<'EOF' || fail "suspect clips (see above)"
 import json, sys
 r = json.load(open(sys.argv[1]))
@@ -84,13 +86,14 @@ python3 "$ROOT/scripts/fetch_reference.py" "$OUT" "${CANDS[@]}" || echo "  (refe
 if [[ -f "$OUT/reference/wiki_name.txt" ]]; then WIKI=$(head -1 "$OUT/reference/wiki_name.txt"); fi
 
 step "6/8 assemble $NAME.blend"
-b=$(blender --python "$ROOT/scripts/build_blend.py" -- "$OUT")
-grep -E "^MATERIAL|^FILLED|^BLEND" <<<"$b" || true
-grep -qE "^BLEND" <<<"$b" || { grep -E "Error|Traceback|line [0-9]" <<<"$b" | tail -10; fail "build_blend"; }
+# "|| true": a Blender crash must reach the error report below, not end the script silently
+b=$(blender --python "$ROOT/scripts/build_blend.py" -- "$OUT") || true
+grep -E "^MATERIAL|^FILLED|^BLEND|^WARNING" <<<"$b" || true
+grep -qE "^BLEND" <<<"$b" || { grep -E "Error|Traceback|line [0-9]|Segmentation|SystemExit|^material " <<<"$b" | tail -10; echo "$b" | tail -5; fail "build_blend"; }
 
 step "7/8 blend gates"
-g=$(blender "$OUT/$NAME.blend" --python "$ROOT/scripts/check_blend.py" -- "$OUT/preview/gate" 2>&1)
-grep -E "^TEXTURES|^ACTIONS|^SWITCH|^EXTENT|^AIM|^COLOURS|^GATE" <<<"$g" | sed 's/static (single-pose or subtle clips): .*/(+ static single-pose clips)/'
+g=$(blender "$OUT/$NAME.blend" --python "$ROOT/scripts/check_blend.py" -- "$OUT/preview/gate" 2>&1) || true
+grep -E "^TEXTURES|^ACTIONS|^SWITCH|^EXTENT|^AIM|^COLOURS|^NOTE|^GATE" <<<"$g" | sed 's/static (single-pose or subtle clips): .*/(+ static single-pose clips)/'
 grep -q "^GATE PASS" <<<"$g" || { grep -E "^GATE|Traceback|Error|^  File" <<<"$g"; fail "blend gates"; }
 
 step "8/8 previews"

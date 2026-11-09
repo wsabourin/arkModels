@@ -15,7 +15,9 @@ installed Steam game, into:
   own action; the 6 ARK dye regions editable through custom properties and the
   `ark_colors` add-on.
 
-One command: `scripts/build_dino.sh <Dino>`. Verified creatures: Raptor, Dodo, Megalodon,
+One command: `scripts/build_dino.sh <Dino>`. Generality is measured, not assumed:
+`scripts/batch_build.py` builds every base creature and writes `docs/batch_summary.md`
+(failures grouped by cause; fix the cause, not the dino). Hand-verified creatures: Raptor, Dodo, Megalodon,
 Rex, Argentavis (`Argent --wiki Argentavis`), RockDrake (`RockDrake --wiki Rock_Drake`).
 
 ## 2. Ground rules (user decisions; keep them)
@@ -123,13 +125,29 @@ All carry comments; `grep -rn GAME_ARKSurvivalAscended third_party/CUE4Parse` fi
 
 ## 6. Discovery (Discovery.Discover)
 
-`<Dino>` → `*/Dinos/*/<Dino>_Character_BP` (PrimalEarth preferred when ambiguous) →
-BP imports: SkeletalMesh (prefer the BP folder and the dino name; others listed in
-`OtherMeshes`) and `DinoColorSet_*` → mesh imports: Skeleton and material instances →
-each MIC: textures, master material, scalar/texture/colour parameters → animations =
-every `AnimSequence` package under the BP's folder (plus any the BP imports) whose
-`ImportedPackageIds` contain the skeleton's package id. Classes, not names, filter
-montages and blendspaces.
+Rule: identify things by **structure**, not by name. Every name rule so far broke on
+some creature.
+
+- `<Dino>` → `*/Dinos/*/<Dino>_Character_BP` (or `<Name>_Character_BP_<Suffix>` for
+  `<Name>_<Suffix>`; PrimalEarth preferred when ambiguous).
+- **Lineage:** a BP often inherits its mesh / colour set from a parent character BP. A
+  parent is any imported blueprint class carrying a `PrimalDinoMeshComponent`
+  (`Ant_Character_Base`, `Jugbug_Character_BaseBP`, `Wyvern_Character_BP_Base`), never
+  the generic `Dino_Character_BP`; walked up to 4 levels, nearest first.
+- **Mesh:** a BP also imports saddle/platform/turret meshes. The creature mesh is the one
+  whose skeleton has the **most animation sequences**; ties (meshes sharing a skeleton:
+  `IceKaiju`, `IceKaijuSaddle`, `SK_IceKaiju_SpawnIn`) go to the exact name, then the name
+  contained, then the shortest name. A BP with no mesh import anywhere (IceKaiju loads it
+  at runtime) gets the mesh in its folders built on the skeleton its imported clips use.
+- **Abstract parents:** a BP with no mesh that other creature BPs extend (`Axolotl`,
+  `DinoCompanion`) is labelled by `list --details` and skipped by the batch.
+- Mesh imports: Skeleton and material instances → each MIC: textures, master, scalar /
+  texture / colour parameters. An instance whose parent is another instance
+  (`MoleRat_Colorize_Whiskers_MIC` → `MoleRat_Colorize_MIC` → `MI_ASA_ABLantern_Dino`)
+  inherits every parameter it does not override; `Master` is the end of the chain.
+- Animations = every `AnimSequence` package under the lineage folders and the skeleton's
+  folder (plus any the BPs import) whose `ImportedPackageIds` contain the skeleton's
+  package id. Classes, not names, filter montages and blendspaces.
 
 Material **blend mode**: `eye` if the name or master contains "eye"; `masked` if it's a
 feather/fur/hair master and has an opacity texture; else `opaque`.
@@ -141,6 +159,8 @@ dinos:
 |---|---|
 | `MI_ASA_Dino` (body) | `Albedo Map`→base, `ColorizationMask`→regionMask, `Normal Map`→normal, `Material Map`→packed, `Detail Layer *`→detail |
 | `MI_ASA_Dino_Feather` | `Fur Diffuse`→base, `Fur Normal`→normal, `Fur Opacity`→opacity, `Fur PDO`→packed, `_M ProjectedMask`→regionMask, `_L ProjectedMask`→packed, `_BC ProjectedDarken`→projectedBase |
+| older fur masters (`MM_GEN_DinoFur_*`, `MM_DinoFur_Colorized_MIC`, `MIC_DinoFur_SplineThicken`) | `DiffuseMap`→base, `NormalMap`→normal, `OpacityMask`→opacity, `ProjectedMask`→regionMask, `ProjectedDarken`→projectedBase |
+| any | `Emissive Map`/`EmissiveMap`/`Extra Emissive Map`→emissive (not wired yet), `DetailNormal Map`→detail |
 | eye masters | `IrisColor` |
 
 Imports that aren't parameters (shared swatches, `base_black_d`) are kept as evidence
@@ -154,6 +174,15 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   wiki `PaintRegion` images on every test dino.
 - `DinoColorSet_<X>` gives region names and allowed colour names. Missing indices and
   empty palettes (Megalodon "N/A") = unused regions.
+- **Read from raw bytes** (`Colors.ReadColorSetRaw`): the property parse fails on some
+  sets (Therizino_new returns an empty object). Layout: the CDO's unversioned header
+  (uint16 fragments: skip 7 bits, has-zeros, last, value count) selects
+  `ColorSetDefinitions[0..5]`; each element has its own header over {`RegionName` FString
+  (optional: Bigfoot's regions have none), `ColorEntryNames` FName array, an optional
+  float array (RockDrake; likely random weights, unused)}. Every offset is tried; the
+  parse that covers the most bytes wins, and two different parses ending equally far
+  throw. Where the property parse works it must agree exactly (all 7 known sets do). An
+  empty colour set stops the build.
 - Colour names → linear RGB from the game colour table (100 colours, wiki IDs 1–100).
 - **Default colour** = the body material's `Color<i>` vector (the game's undyed colour);
   else the feather material's; else the first allowed colour. The source is recorded in
@@ -208,6 +237,10 @@ anything else **throws**.
   another clip; `ABPT_AnimScaled` = that clip time-scaled; `ABPT_RefPose`. An unavailable
   or self-referencing base (Hurt-Big) or `ABPT_LocalAnimFrame` uses the ref pose, with a
   warning.
+- **Scale convention:** most additive clips store scale as a delta (0 = unchanged); some
+  store the ratio (1 = unchanged) on every bone (Plesiosaur-Attack-Bite legacy,
+  Wyvern-Fly-Attack_Fire ACL). `NormaliseAdditiveScale` converts a clip whose scale values
+  are ≥95% at 1 and none near 0, with a warning.
 - **Kind:**
   - `AAT_LocalSpaceBase`: `R = d.R × b.R`, `T = b.T + d.T`, `S = b.S × (1 + d.S)`
     (additive scale is a delta; 0 = unchanged).
@@ -231,8 +264,13 @@ recorded.
 **8.7 Timing.** `RateScale` is baked into key times (`playbackDuration`). The asset frame
 count is kept; the blend runs at 30 fps.
 
-**8.8 Plausibility.** Per clip (`PlausibilityProblem`): any bone scale beyond ±25%,
-lengths outside 0.05–4× rest, frame-to-frame length jumps > 0.4. Across clips: per-bone
+**8.8 Plausibility.** Per clip (`PlausibilityProblem`), on **deforming bones only** (a
+vertex weighted to the bone or a bone below it; IK targets and sockets move freely by
+design): bone scale beyond ±25%, lengths outside 0.05–4× rest, frame-to-frame length
+jumps > 0.4. Each check **fails only when 3 or more bones trip it**: decode errors are
+systemic (the additive-scale bug scaled every bone). One or two bones are authored
+(Cryolophosaurus throat pouch ×2.5, wyvern nostrils, a shoulder pet's root at 0.6, a claw
+flicking in a death) and go to `reviewNotes`, printed as `review` lines. Across clips: per-bone
 median length consensus; a clip is suspect when ≥3 bones and >25% of its bones are >30%
 off the consensus. Single-bone deviations are authored squash/stretch (Dodo neck while
 pecking, RockDrake head while charging) and go to `boneLengthNotes`. Lengths that differ
@@ -283,9 +321,13 @@ inert.
   bit-identical (switch leak).
 - **Extent:** no clip poses the mesh beyond 3× rest size (caught additive scale ×2).
 - **Aim semantics:** the head-weighted vertex centroid moves the named way, Up/Dwn/Lft/Rit
-  vs Center (caught the mesh-space bug).
+  vs Center (caught the mesh-space bug). Clip names match with `-` or `_` and either
+  spelling (`Aim-Down`, `Aim_Left`). The head is found by structure (`scripts/ark_rig.py`:
+  common ancestor of the jaw and eye bones; Doedicurus has no head bone).
 - **Colours:** recolouring one region changes pixels, and only where no other region
-  strongly changes.
+  strongly changes. A region that changes nothing fails only when the region masks paint
+  it; a region the colour set defines but no mask paints is a `NOTE` (it cannot show in
+  game either).
 
 The add-on (`ark_colors`, Blender extension format):
 - **Colours:** per-region palette menus with swatches/IDs and "Game default";
@@ -334,6 +376,12 @@ any change that touches decoding or shading:
 ## 12. Commands
 
 ```bash
+python3 scripts/batch_build.py                                # every base creature -> docs/batch_summary.md
+python3 scripts/batch_build.py --only Rex,Dodo --no-list      # a subset, current list
+dotnet run -c Release --project tools/ArkExtractor -- list --details --json docs/creatures.json
+dotnet run -c Release --project tools/ArkExtractor -- imports <package path>   # exports + imports with classes
+dotnet run -c Release --project tools/ArkExtractor -- raw <package path> /tmp/x  # bytes + name map for probing
+ARK_DUMP_DELTA=<clip> ...anims <Dino>                         # raw additive deltas of one clip
 scripts/build_dino.sh Dodo                                    # full pipeline
 dotnet run -c Release --project tools/ArkExtractor -- discover Rex            # manifest only
 dotnet run -c Release --project tools/ArkExtractor -- search _Character_BP 2000 | grep /Dinos/

@@ -11,7 +11,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 57,
-    "notes": "BP imports 2 skeletal meshes; using Basilisk (others: Basilisk_Tail)"
+    "notes": "BP imports 2 skeletal meshes; using Basilisk (57 clips; others: Basilisk_Tail 57 clips); material Basilisk_New_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "CaveWolf",
@@ -25,7 +25,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 90,
-    "notes": null
+    "notes": "material CaveWolf_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino; material MI_CaveWolf_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive"
   },
   {
     "name": "ChupaCabra",
@@ -39,7 +39,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 64,
-    "notes": null
+    "notes": "material MI_ChupaCabra_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive; material Chupacabra_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino_NamelessTransform"
   },
   {
     "name": "Crab",
@@ -53,7 +53,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 78,
-    "notes": null
+    "notes": "material Crab_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "LanternBird",
@@ -67,7 +67,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 59,
-    "notes": null
+    "notes": "material LanternBird_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "LanternGoat",
@@ -81,7 +81,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 55,
-    "notes": null
+    "notes": "material LanternGoat_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "LanternLizard",
@@ -95,7 +95,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 64,
-    "notes": null
+    "notes": "material LanternLizard_colorizedMIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "LanternPug",
@@ -109,7 +109,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 58,
-    "notes": null
+    "notes": "material LanternPug_colorized_MIC_NEW: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino; material MI_LanternPug_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive"
   },
   {
     "name": "MoleRat",
@@ -123,7 +123,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 56,
-    "notes": null
+    "notes": "material MoleRat_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino; material MoleRat_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino; material MoleRat_Colorize_Whiskers_MIC: inherits 10 texture parameters from parent instance MoleRat_Colorize_MIC; material MI_MoleRat_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive"
   },
   {
     "name": "RockDrake",
@@ -137,7 +137,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 86,
-    "notes": null
+    "notes": "material RockDrake_colorized_NEW: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "Xenomorph",
@@ -151,7 +151,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 67,
-    "notes": null
+    "notes": "material NamelessQueen_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material NamelessQueen_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material NamelessQueenTail_MIC: inherits 6 texture parameters from parent instance NamelessQueen_MIC"
   },
   {
     "name": "Acrocanthosaurus",
@@ -193,7 +193,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 63,
-    "notes": null
+    "notes": "material Bison_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Boaratos",
@@ -207,7 +207,7 @@
     "colorSet": true,
     "materials": 5,
     "clips": 68,
-    "notes": null
+    "notes": "material Boaratos_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino_Emissive_Blackbody"
   },
   {
     "name": "Cat",
@@ -221,7 +221,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 56,
-    "notes": null
+    "notes": "material MI_Cat: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Ceratosaurus_ASA",
@@ -249,7 +249,7 @@
     "colorSet": true,
     "materials": 4,
     "clips": 68,
-    "notes": "BP imports 2 skeletal meshes; using Cerberus (others: Cerberus_VFX)"
+    "notes": "BP imports 2 skeletal meshes; using Cerberus (68 clips; others: Cerberus_VFX 68 clips)"
   },
   {
     "name": "ChalkGolem",
@@ -263,7 +263,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": "mesh inherited through ChalkGolem_Character_BP -\u003E RockGolem_Character_BP"
+    "notes": "mesh inherited through ChalkGolem_Character_BP -\u003E RockGolem_Character_BP; material RockGolem_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Chameleon",
@@ -291,7 +291,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 69,
-    "notes": null
+    "notes": "material Concavenator_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Cryolophosaurus",
@@ -319,7 +319,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 54,
-    "notes": null
+    "notes": "material MI_DarkPegasus: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "DeinosuchusASA",
@@ -347,7 +347,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 64,
-    "notes": "BP imports 2 skeletal meshes; using Deinotherium_Male_ASA (others: Deinotherium_Female_ASA)"
+    "notes": "BP imports 2 skeletal meshes; using Deinotherium_Male_ASA (64 clips; others: Deinotherium_Female_ASA 64 clips); material Deinotherium_Male_MIC_ASA: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Direbear_LL",
@@ -356,12 +356,12 @@
     "folder": "LifeLabyrinth/Direbear",
     "path": "ShooterGame/Content/ASA/Dinos/LifeLabyrinth/Direbear/Direbear_LL_Character_BP",
     "variant": null,
-    "mesh": "Direbear_New",
+    "mesh": "SK_BearHarness",
     "otherMeshes": 1,
     "colorSet": true,
-    "materials": 3,
+    "materials": 1,
     "clips": 49,
-    "notes": "mesh inherited through Direbear_LL_Character_BP -\u003E Direbear_Character_BP; BP imports 2 skeletal meshes; using Direbear_New (others: SK_BearHarness)"
+    "notes": "mesh inherited through Direbear_LL_Character_BP -\u003E Direbear_Character_BP; BP imports 2 skeletal meshes; using SK_BearHarness (49 clips; others: Direbear_New 49 clips)"
   },
   {
     "name": "Direwolf_LL",
@@ -375,7 +375,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": "mesh inherited through Direwolf_LL_Character_BP -\u003E Direwolf_Character_BP -\u003E Dino_Character_BP_Pack"
+    "notes": "mesh inherited through Direwolf_LL_Character_BP -\u003E Direwolf_Character_BP -\u003E Dino_Character_BP_Pack; material Direwolf_New_colorizedMIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dreadnoughtus",
@@ -389,7 +389,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 48,
-    "notes": null
+    "notes": "material Dreadnoughtus_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Fasola",
@@ -403,7 +403,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 63,
-    "notes": null
+    "notes": "material FasolaHead_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material FasolaHead_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material FasolaBody_Colorize_MIC: inherits 6 texture parameters from parent instance FasolaHead_Colorize_MIC"
   },
   {
     "name": "FireLion",
@@ -412,12 +412,12 @@
     "folder": "FireLion",
     "path": "ShooterGame/Content/ASA/Dinos/FireLion/FireLion_Character_BP",
     "variant": null,
-    "mesh": "SK_FireLion_Mane_Area_F",
+    "mesh": "SK_FireLion",
     "otherMeshes": 2,
     "colorSet": true,
     "materials": 2,
     "clips": 53,
-    "notes": "BP imports 3 skeletal meshes; using SK_FireLion_Mane_Area_F (others: SK_FireLion_Mane_Area_M, SK_FireLion)"
+    "notes": "BP imports 3 skeletal meshes; using SK_FireLion (53 clips; others: SK_FireLion_Mane_Area_F 53 clips, SK_FireLion_Mane_Area_M 53 clips); material MI_FireLion: inherits 6 texture parameters from parent instance MI_ASA_Dino_Fire_Parallax"
   },
   {
     "name": "Gigantoraptor",
@@ -431,7 +431,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 42,
-    "notes": null
+    "notes": "material Gigantoraptor_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "GrandTortugar",
@@ -445,7 +445,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 57,
-    "notes": null
+    "notes": "material GrandTortugar_Head_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material GrandTortugar_Head_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material GrandTortugar_Body_MIC: inherits 6 texture parameters from parent instance GrandTortugar_Head_MIC"
   },
   {
     "name": "Helicoprion",
@@ -459,7 +459,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 37,
-    "notes": null
+    "notes": "material Helicoprion_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "IceGolem",
@@ -473,7 +473,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": "mesh inherited through IceGolem_Character_BP -\u003E RockGolem_Character_BP"
+    "notes": "mesh inherited through IceGolem_Character_BP -\u003E RockGolem_Character_BP; material RockGolem_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Iceworm_Queen",
@@ -487,7 +487,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 24,
-    "notes": "mesh inherited through Iceworm_Queen_Character_BP -\u003E Deathworm_Character_BP"
+    "notes": "mesh inherited through Iceworm_Queen_Character_BP -\u003E Deathworm_Character_BP; material Deathworm_Head_Colorize_MIC_NEW: inherits 4 texture parameters from parent instance MI_ASA_Dino; material Deathworm_Tail_Colorize_MIC_NEW: inherits 4 texture parameters from parent instance Deathworm_Head_Colorize_MIC_NEW; material Deathworm_Head_Colorize_MIC_NEW: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Jackalope",
@@ -501,7 +501,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 57,
-    "notes": null
+    "notes": "material MI_Jackalope: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "LavaGolem",
@@ -515,7 +515,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": "mesh inherited through LavaGolem_Character_BP -\u003E RockGolem_Character_BP"
+    "notes": "mesh inherited through LavaGolem_Character_BP -\u003E RockGolem_Character_BP; material RockGolem_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Maelizard",
@@ -529,7 +529,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 73,
-    "notes": null
+    "notes": "material MI_Maelizard: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Shastasaurus",
@@ -543,7 +543,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 36,
-    "notes": null
+    "notes": "material MI_Shastasaurus: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "ShoulderDragon",
@@ -571,7 +571,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 59,
-    "notes": "BP imports 2 skeletal meshes; using SpiritBear (others: SpiritBear_GhostPaw)"
+    "notes": "BP imports 2 skeletal meshes; using SpiritBear (59 clips; others: SpiritBear_GhostPaw 59 clips); material MI_Clothing_Foliage_Colorized_MIC: inherits 2 texture parameters from parent instance MI_ASA_Clothing_Foliage; material MI_SpiritBearFoliage: inherits 2 texture parameters from parent instance MI_Clothing_Foliage_Colorized_MIC"
   },
   {
     "name": "ValMegaraptor",
@@ -599,7 +599,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 69,
-    "notes": "mesh inherited through Wyvern_Character_BP_Ash -\u003E Wyvern_Character_BP_Base"
+    "notes": "mesh inherited through Wyvern_Character_BP_Ash -\u003E Ragnarok_Wyvern_Override -\u003E Wyvern_Character_BP_Fire -\u003E Wyvern_Character_BP_Base; material Wyvern_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material Wyvern_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material WyvernWings_Colorize_MIC: inherits 6 texture parameters from parent instance Wyvern_Colorize_MIC"
   },
   {
     "name": "Wyvern_Ice",
@@ -613,7 +613,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 69,
-    "notes": null
+    "notes": "material WyvernIce_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material WyvernIceWings_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material MI_WyvernIce_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive"
   },
   {
     "name": "Xiphactinus_ASA",
@@ -627,7 +627,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 32,
-    "notes": null
+    "notes": "material Xiphactinus_MIC_Inst_ASA: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "YiLing",
@@ -641,7 +641,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 74,
-    "notes": null
+    "notes": "material MI_YiLing: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "EndDrone",
@@ -655,7 +655,7 @@
     "colorSet": false,
     "materials": 1,
     "clips": 22,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material Drone_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "EndDrone_Lunar",
@@ -669,7 +669,7 @@
     "colorSet": false,
     "materials": 1,
     "clips": 22,
-    "notes": "mesh inherited through EndDrone_Lunar_Character_BP -\u003E EndDrone_Character_BP; BP imports no DinoColorSet; region colours unavailable"
+    "notes": "mesh inherited through EndDrone_Lunar_Character_BP -\u003E EndDrone_Character_BP; BP imports no DinoColorSet; region colours unavailable; material Drone_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "EndTank",
@@ -683,7 +683,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 44,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material Tank_Armor_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino; material Tank_MIC: inherits 6 texture parameters from parent instance Tank_Armor_MIC; material Tank_Armor_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "EndTank_Lunar",
@@ -697,7 +697,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 44,
-    "notes": "mesh inherited through EndTank_Lunar_Character_BP -\u003E EndTank_Character_BP; BP imports no DinoColorSet; region colours unavailable"
+    "notes": "mesh inherited through EndTank_Lunar_Character_BP -\u003E EndTank_Character_BP -\u003E EndTank_Character_Base_BP; BP imports no DinoColorSet; region colours unavailable; material Tank_Armor_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino; material Tank_MIC: inherits 6 texture parameters from parent instance Tank_Armor_MIC; material Tank_Armor_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Defender",
@@ -711,7 +711,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 44,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material Tank_Armor_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino; material Tank_MIC: inherits 6 texture parameters from parent instance Tank_Armor_MIC; material Tank_Armor_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "DesertKaiju",
@@ -722,10 +722,10 @@
     "variant": null,
     "mesh": "SK_DesertKaiju_SpawnIn",
     "otherMeshes": 2,
-    "colorSet": false,
+    "colorSet": true,
     "materials": 1,
     "clips": 24,
-    "notes": "BP imports 3 skeletal meshes; using SK_DesertKaiju_SpawnIn (others: SM_KaijuDesert_RIG, SK_DesertTitan_Corruption); BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports 3 skeletal meshes; using SK_DesertKaiju_SpawnIn (24 clips; others: SM_KaijuDesert_RIG 24 clips, SK_DesertTitan_Corruption 24 clips)"
   },
   {
     "name": "Enforcer",
@@ -739,7 +739,7 @@
     "colorSet": true,
     "materials": 1,
     "clips": 63,
-    "notes": null
+    "notes": "material Enforcer2_Colorized_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "ForestKaiju",
@@ -748,12 +748,12 @@
     "folder": "ForestKaiju",
     "path": "ShooterGame/Content/Extinction/Dinos/ForestKaiju/ForestKaiju_Character_BP",
     "variant": null,
-    "mesh": "ForestKaijuRightArm",
+    "mesh": "ForestKaiju",
     "otherMeshes": 7,
     "colorSet": false,
-    "materials": 2,
+    "materials": 3,
     "clips": 75,
-    "notes": "BP imports 8 skeletal meshes; using ForestKaijuRightArm (others: SK_ForestKaiju_Shield_RightArm_Expand, SK_ForestKaiju_Shield_LeftArm_Expand, SK_ForestKaijuSpawnIn, SK_ForestKaiju_Shield_Body_Expand, ForestKaijuLeftArm, ForestKaiju, SK_ForestTitan_CorruptionNodes); BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports 8 skeletal meshes; using ForestKaiju (75 clips; others: SK_ForestKaiju_Shield_RightArm_Expand 0 clips, SK_ForestKaiju_Shield_LeftArm_Expand 0 clips, ForestKaijuRightArm 75 clips, SK_ForestKaijuSpawnIn 75 clips, SK_ForestKaiju_Shield_Body_Expand 75 clips, ForestKaijuLeftArm 75 clips, SK_ForestTitan_CorruptionNodes 75 clips); BP imports no DinoColorSet; region colours unavailable"
   },
   {
     "name": "Gacha",
@@ -767,7 +767,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 54,
-    "notes": null
+    "notes": "material GachaBody_colorized_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "GasBags",
@@ -781,7 +781,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 68,
-    "notes": null
+    "notes": "material GasBagsBody_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "IceJumper",
@@ -795,7 +795,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 79,
-    "notes": null
+    "notes": "material IceJumper_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "IceKaiju",
@@ -804,7 +804,12 @@
     "folder": "IceKaiju",
     "path": "ShooterGame/Content/Extinction/Dinos/IceKaiju/IceKaiju_Character_BP",
     "variant": null,
-    "error": "InvalidDataException: ShooterGame/Content/Extinction/Dinos/IceKaiju/IceKaiju_Character_BP imports no skeletal mesh (checked IceKaiju_Character_BP -\u003E IceKaiju_Character_BP_Interface)"
+    "mesh": "IceKaiju",
+    "otherMeshes": 3,
+    "colorSet": false,
+    "materials": 6,
+    "clips": 59,
+    "notes": "BP imports no mesh; found IceKaijuSaddle, IceKaiju, SK_IceKaijuCorruption, SK_IceKaiju_SpawnIn by the skeleton of its clips (IceKaiju_Skeleton); mesh inherited through IceKaiju_Character_BP -\u003E Dino_Character_BP_RootMotion; BP imports 4 skeletal meshes; using IceKaiju (59 clips; others: IceKaijuSaddle 59 clips, SK_IceKaijuCorruption 59 clips, SK_IceKaiju_SpawnIn 59 clips); BP imports no DinoColorSet; region colours unavailable"
   },
   {
     "name": "KingKaiju",
@@ -813,12 +818,12 @@
     "folder": "KingKaiju",
     "path": "ShooterGame/Content/Extinction/Dinos/KingKaiju/KingKaiju_Character_BP",
     "variant": null,
-    "mesh": "SK_KingKaiju_SpawnIn",
+    "mesh": "KingKaiju",
     "otherMeshes": 1,
     "colorSet": false,
-    "materials": 1,
+    "materials": 5,
     "clips": 59,
-    "notes": "BP imports 2 skeletal meshes; using SK_KingKaiju_SpawnIn (others: KingKaiju); BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports 2 skeletal meshes; using KingKaiju (59 clips; others: SK_KingKaiju_SpawnIn 59 clips); BP imports no DinoColorSet; region colours unavailable"
   },
   {
     "name": "Mek",
@@ -831,8 +836,8 @@
     "otherMeshes": 1,
     "colorSet": false,
     "materials": 2,
-    "clips": 66,
-    "notes": "BP imports 2 skeletal meshes; using Mek (others: Mek_Gun); BP imports no DinoColorSet; region colours unavailable"
+    "clips": 67,
+    "notes": "BP imports 2 skeletal meshes; using Mek (67 clips; others: Mek_Gun 0 clips); BP imports no DinoColorSet; region colours unavailable; material MekTorso2_Colorized_MIC: inherits 1 texture parameters from parent instance MekLimbs2_Colorized_MIC"
   },
   {
     "name": "Owl",
@@ -846,7 +851,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 57,
-    "notes": null
+    "notes": "material Owl_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Scout",
@@ -874,7 +879,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 78,
-    "notes": null
+    "notes": "material Spindles_colorized_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Andrewsarchus",
@@ -888,7 +893,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 53,
-    "notes": null
+    "notes": "material MM_GEN_Dino_NoMetallic_Colorized_MIC: inherits 1 texture parameters from parent instance MM_GEN_Dino_NoMetallic_MIC"
   },
   {
     "name": "Desmodus",
@@ -902,7 +907,7 @@
     "colorSet": true,
     "materials": 4,
     "clips": 76,
-    "notes": null
+    "notes": "material MI_Desmodus: inherits 6 texture parameters from parent instance MI_ASA_Dino; material MI_Desmodus_Wings: inherits 6 texture parameters from parent instance MI_Desmodus; material MI_Desmodus: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "BogSpider",
@@ -916,7 +921,7 @@
     "colorSet": true,
     "materials": 1,
     "clips": 203,
-    "notes": null
+    "notes": "material BogSpider_Colorized_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Bot",
@@ -925,12 +930,12 @@
     "folder": "Bots",
     "path": "ShooterGame/Content/Genesis/Dinos/Bots/Bot_Character_BP",
     "variant": null,
-    "mesh": "SK_HF_VR_Minion",
+    "mesh": "Human_Female_TPV",
     "otherMeshes": 1,
     "colorSet": false,
     "materials": 2,
-    "clips": 0,
-    "notes": "BP imports 2 skeletal meshes; using SK_HF_VR_Minion (others: Human_Female_TPV); BP imports no DinoColorSet; region colours unavailable; no animation sequences found for this skeleton"
+    "clips": 873,
+    "notes": "BP imports 2 skeletal meshes; using Human_Female_TPV (873 clips; others: SK_HF_VR_Minion 0 clips); BP imports no DinoColorSet; region colours unavailable; material MI_Human_Female_FacialCustomization: inherits 10 texture parameters from parent instance MI_Human_Female_Base"
   },
   {
     "name": "Cherufe",
@@ -944,7 +949,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 55,
-    "notes": null
+    "notes": "material Cherufe_colorizedMIC: inherits 6 texture parameters from parent instance MI_ASA_Dino_Emissive_Blackbody; material Cherufe_colorizedMIC: inherits 6 texture parameters from parent instance MI_ASA_Dino_Emissive_Blackbody; material CherufeRocks_colorized_MIC: inherits 6 texture parameters from parent instance Cherufe_colorizedMIC"
   },
   {
     "name": "GiantTurtle",
@@ -958,7 +963,7 @@
     "colorSet": true,
     "materials": 8,
     "clips": 75,
-    "notes": "BP imports 2 skeletal meshes; using GiantTurtle (others: SK_GiantTurtle_Platform_Skel)"
+    "notes": "BP imports 2 skeletal meshes; using GiantTurtle (75 clips; others: SK_GiantTurtle_Platform_Skel 0 clips); material GiantTurtle_Body_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material GiantTurtle_Rocks_MIC: inherits 6 texture parameters from parent instance GiantTurtle_Body_MIC; material GiantTurtle_Body_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material GiantTurtle_Body_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material GiantTurtle_Head_MIC: inherits 6 texture parameters from parent instance GiantTurtle_Body_MIC"
   },
   {
     "name": "Lunar_Salmon",
@@ -972,7 +977,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 29,
-    "notes": "mesh inherited through Lunar_Salmon_Character_BP -\u003E Salmon_Character_BP"
+    "notes": "mesh inherited through Lunar_Salmon_Character_BP -\u003E Salmon_Character_BP; material Salmon_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "RaceDolphin",
@@ -986,7 +991,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 40,
-    "notes": "mesh inherited through RaceDolphin_Character_BP -\u003E Dolphin_Character_BP"
+    "notes": "mesh inherited through RaceDolphin_Character_BP -\u003E Dolphin_Character_BP; material Dolphin_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "RaceSnow_Saber",
@@ -1000,7 +1005,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 56,
-    "notes": "mesh inherited through RaceSnow_Saber_Character_BP -\u003E Snow_Saber_Character_BP -\u003E Saber_Character_BP"
+    "notes": "mesh inherited through RaceSnow_Saber_Character_BP -\u003E Snow_Saber_Character_BP -\u003E Saber_Character_BP; material Saber_Colorize_MIC2: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Rare_Lunar_Salmon",
@@ -1014,7 +1019,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 29,
-    "notes": "mesh inherited through Rare_Lunar_Salmon_Character_BP -\u003E Lunar_Salmon_Character_BP -\u003E Salmon_Character_BP"
+    "notes": "mesh inherited through Rare_Lunar_Salmon_Character_BP -\u003E Lunar_Salmon_Character_BP -\u003E Salmon_Character_BP; material Salmon_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Shapeshifter_Small",
@@ -1037,12 +1042,12 @@
     "folder": "SpaceWhale",
     "path": "ShooterGame/Content/Genesis/Dinos/SpaceWhale/SpaceWhale_Character_BP",
     "variant": null,
-    "mesh": "SK_SpaceWhale_Turret_TPV",
+    "mesh": "SpaceWhale",
     "otherMeshes": 1,
     "colorSet": true,
-    "materials": 2,
-    "clips": 6,
-    "notes": "BP imports 2 skeletal meshes; using SK_SpaceWhale_Turret_TPV (others: SpaceWhale)"
+    "materials": 3,
+    "clips": 32,
+    "notes": "BP imports 2 skeletal meshes; using SpaceWhale (32 clips; others: SK_SpaceWhale_Turret_TPV 6 clips); material Dino_SpaceWhale_Body_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material Dino_SpaceWhale_Body_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material Dino_SpaceWhale_Tail_MIC: inherits 6 texture parameters from parent instance Dino_SpaceWhale_Body_MIC"
   },
   {
     "name": "VRDaeodon",
@@ -1056,7 +1061,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 50,
-    "notes": "mesh inherited through VRDaeodon_Character_BP -\u003E Daeodon_Character_BP"
+    "notes": "mesh inherited through VRDaeodon_Character_BP -\u003E Daeodon_Character_BP; material Daeodon_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "VREndDrone",
@@ -1140,7 +1145,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": "mesh inherited through VRYutyrannus_Character_BP -\u003E Yutyrannus_Character_BP -\u003E Carno_Character_BP"
+    "notes": "mesh inherited through VRYutyrannus_Character_BP -\u003E Yutyrannus_Character_BP -\u003E Yutyrannus_Character_Base_BP; material Yutyrannus_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "BrainSlug",
@@ -1163,12 +1168,12 @@
     "folder": "Exosuit",
     "path": "ShooterGame/Content/Genesis2/Dinos/Exosuit/Exosuit_Character_BP",
     "variant": null,
-    "mesh": "SK_ExoSuit_FPV",
+    "mesh": "SK_exoSuit",
     "otherMeshes": 1,
     "colorSet": false,
-    "materials": 2,
+    "materials": 5,
     "clips": 77,
-    "notes": "BP imports 2 skeletal meshes; using SK_ExoSuit_FPV (others: SK_exoSuit); BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports 2 skeletal meshes; using SK_exoSuit (77 clips; others: SK_ExoSuit_FPV 77 clips); BP imports no DinoColorSet; region colours unavailable"
   },
   {
     "name": "LionfishLion",
@@ -1177,12 +1182,12 @@
     "folder": "LionFishLion",
     "path": "ShooterGame/Content/Genesis2/Dinos/LionFishLion/LionfishLion_Character_BP",
     "variant": null,
-    "mesh": "SK_LionfishLion_Female",
+    "mesh": "SK_LionfishLion",
     "otherMeshes": 1,
     "colorSet": true,
     "materials": 2,
     "clips": 96,
-    "notes": "BP imports 2 skeletal meshes; using SK_LionfishLion_Female (others: SK_LionfishLion)"
+    "notes": "BP imports 2 skeletal meshes; using SK_LionfishLion (96 clips; others: SK_LionfishLion_Female 96 clips)"
   },
   {
     "name": "MilkGlider",
@@ -1210,7 +1215,7 @@
     "colorSet": true,
     "materials": 1,
     "clips": 50,
-    "notes": "BP imports 2 skeletal meshes; using SK_spaceDolphin (others: SK_spaceDolphin_Saddle_FPV)"
+    "notes": "BP imports 2 skeletal meshes; using SK_spaceDolphin (50 clips; others: SK_spaceDolphin_Saddle_FPV 50 clips)"
   },
   {
     "name": "Summoner",
@@ -1238,7 +1243,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 62,
-    "notes": null
+    "notes": "material MI_AngelFox: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "DevilFox",
@@ -1252,7 +1257,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 59,
-    "notes": "BP imports 2 skeletal meshes; using DevilFox (others: SK_DevilFox_VFX)"
+    "notes": "BP imports 2 skeletal meshes; using DevilFox (59 clips; others: SK_DevilFox_VFX 0 clips); material MI_DevilFox_BlackBody_Parallax: inherits 11 texture parameters from parent instance MI_DevilFox_BlackBody"
   },
   {
     "name": "Neophyte",
@@ -1266,7 +1271,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 76,
-    "notes": null
+    "notes": "material MI_Neophyte: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "SnowDragon",
@@ -1280,7 +1285,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 34,
-    "notes": null
+    "notes": "material SnowDragon_Colorized_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "SnowMonster",
@@ -1294,7 +1299,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 90,
-    "notes": null
+    "notes": "material SnowMonster_Colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "YoungIceFox_DinoCompanion",
@@ -1308,7 +1313,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 58,
-    "notes": null
+    "notes": "material MI_IceFox: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Amargasaurus",
@@ -1364,7 +1369,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 41,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material SpiderLargeLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SpiderLargeBody_Colorize_MIC; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Oasisaur",
@@ -1373,12 +1378,12 @@
     "folder": "Oasisaur",
     "path": "ShooterGame/Content/Packs/Frontier/Dinos/Oasisaur/Oasisaur_Character_BP",
     "variant": null,
-    "mesh": "Oasisaur_Platform_Skel",
+    "mesh": "SK_Oasisaur",
     "otherMeshes": 1,
     "colorSet": true,
-    "materials": 0,
-    "clips": 0,
-    "notes": "BP imports 2 skeletal meshes; using Oasisaur_Platform_Skel (others: SK_Oasisaur); no animation sequences found for this skeleton"
+    "materials": 2,
+    "clips": 34,
+    "notes": "BP imports 2 skeletal meshes; using SK_Oasisaur (34 clips; others: Oasisaur_Platform_Skel 0 clips); material MI_Oasisaur: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "HelperBot",
@@ -1392,7 +1397,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 57,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material MIC_Helperbot_Colorize: inherits 1 texture parameters from parent instance MM_Dino_Metallic_Emissive_Colorize_MIC"
   },
   {
     "name": "JumpingSpider",
@@ -1406,7 +1411,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 35,
-    "notes": null
+    "notes": "material JumpingSpider_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "Zeppelin",
@@ -1415,12 +1420,12 @@
     "folder": "Zeppelin",
     "path": "ShooterGame/Content/Packs/Steampunk/Dinos/Zeppelin/Zeppelin_Character_BP",
     "variant": null,
-    "mesh": "Zeppelin_Platform_Skel",
+    "mesh": "Zeppelin",
     "otherMeshes": 1,
     "colorSet": false,
-    "materials": 0,
-    "clips": 0,
-    "notes": "BP imports 2 skeletal meshes; using Zeppelin_Platform_Skel (others: Zeppelin); BP imports no DinoColorSet; region colours unavailable; no animation sequences found for this skeleton"
+    "materials": 3,
+    "clips": 13,
+    "notes": "BP imports 2 skeletal meshes; using Zeppelin (13 clips; others: Zeppelin_Platform_Skel 0 clips); BP imports no DinoColorSet; region colours unavailable; material MI_Steampunk: inherits 10 texture parameters from parent instance MI_Tek; material MI_Zeppelin_Metal: inherits 12 texture parameters from parent instance MI_Steampunk; material MI_Wood_StructureKit_A: inherits 2 texture parameters from parent instance MI_StructureKit_A; material MI_Zeppelin_Wood: inherits 9 texture parameters from parent instance MI_Wood_StructureKit_A"
   },
   {
     "name": "Axolotl",
@@ -1428,8 +1433,7 @@
     "area": "Packs/TidesOfFortune",
     "folder": "Axolotl",
     "path": "ShooterGame/Content/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Character_BP",
-    "variant": null,
-    "error": "InvalidDataException: ShooterGame/Content/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Character_BP imports no skeletal mesh (checked Axolotl_Character_BP)"
+    "variant": "abstract parent BP (no mesh; extended by Axolotl_Large, Axolotl_Small)"
   },
   {
     "name": "Axolotl_Small",
@@ -1443,7 +1447,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 61,
-    "notes": null
+    "notes": "material MI_Axolotl_Small: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Palaeoctopus",
@@ -1457,7 +1461,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 87,
-    "notes": null
+    "notes": "material MI_Palaeoctopus: inherits 6 texture parameters from parent instance MI_ASA_ABLantern_Dino"
   },
   {
     "name": "Parrot",
@@ -1471,7 +1475,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material MI_Parrot: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "DinoCompanion",
@@ -1480,7 +1484,12 @@
     "folder": "CompanionDino",
     "path": "ShooterGame/Content/Packs/Wasteland/Dinos/CompanionDino/DinoCompanion_Character_BP",
     "variant": null,
-    "error": "InvalidDataException: ShooterGame/Content/Packs/Wasteland/Dinos/CompanionDino/DinoCompanion_Character_BP imports no skeletal mesh (checked DinoCompanion_Character_BP -\u003E Dino_Character_BP_Pack)"
+    "mesh": "Hyaenodon",
+    "otherMeshes": 5,
+    "colorSet": false,
+    "materials": 3,
+    "clips": 64,
+    "notes": "BP imports no mesh; found WasteDog, Chupacabra, Hyaenodon, Hyaenodon_Anime, Hyaenodon_Backpack_Anime, SK_Hyaenodon_Backpack_RIG by the skeleton of its clips (Hyaenodon_Skeleton, Chupacabra_Skeleton, WasteDog_Skeleton); mesh inherited through DinoCompanion_Character_BP -\u003E Dino_Character_BP_Pack; BP imports 6 skeletal meshes; using Hyaenodon (64 clips; others: WasteDog 61 clips, Chupacabra 64 clips, Hyaenodon_Anime 64 clips, Hyaenodon_Backpack_Anime 64 clips, SK_Hyaenodon_Backpack_RIG 64 clips); BP imports no DinoColorSet; region colours unavailable; material Hyaenodon_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Doggo",
@@ -1494,7 +1503,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 61,
-    "notes": null
+    "notes": "material MI_WasteDog: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Achatina",
@@ -1508,7 +1517,7 @@
     "colorSet": true,
     "materials": 1,
     "clips": 39,
-    "notes": null
+    "notes": "material Achintina_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Allo",
@@ -1536,7 +1545,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 31,
-    "notes": null
+    "notes": "material AnglerFish_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Ankylo",
@@ -1550,7 +1559,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 49,
-    "notes": null
+    "notes": "material AnkyloHead_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material AnkyloBody_Colorize_MIC: inherits 6 texture parameters from parent instance AnkyloHead_Colorize_MIC; material AnkyloHead_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Ant",
@@ -1559,7 +1568,12 @@
     "folder": "Ant",
     "path": "ShooterGame/Content/PrimalEarth/Dinos/Ant/Ant_Character_BP",
     "variant": null,
-    "error": "InvalidDataException: ShooterGame/Content/PrimalEarth/Dinos/Ant/Ant_Character_BP imports no skeletal mesh (checked Ant_Character_BP)"
+    "mesh": "Ant",
+    "otherMeshes": 0,
+    "colorSet": true,
+    "materials": 1,
+    "clips": 53,
+    "notes": "mesh inherited through Ant_Character_BP -\u003E Ant_Character_Base -\u003E Insect_Character_Base; material Ant_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Archa",
@@ -1573,7 +1587,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Archaeopteryx_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Argent",
@@ -1587,7 +1601,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 52,
-    "notes": null
+    "notes": "material Argentavis_new_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Arthro",
@@ -1615,7 +1629,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 55,
-    "notes": null
+    "notes": "material Baryonyx_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Basilosaurus",
@@ -1629,7 +1643,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 34,
-    "notes": null
+    "notes": "material Basilosaurus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Bat",
@@ -1643,7 +1657,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 58,
-    "notes": null
+    "notes": "material Ony_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Beaver",
@@ -1657,7 +1671,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 47,
-    "notes": null
+    "notes": "material Beaver_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Bee",
@@ -1696,10 +1710,10 @@
     "variant": null,
     "mesh": "Bigfoot_New",
     "otherMeshes": 0,
-    "colorSet": false,
+    "colorSet": true,
     "materials": 3,
     "clips": 105,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "material Bigfoot_New_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "BoaFrill",
@@ -1713,7 +1727,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 43,
-    "notes": null
+    "notes": "material Boa_Colorize: inherits 6 texture parameters from parent instance MI_ASA_Dino; material Boa_Colorize: inherits 6 texture parameters from parent instance MI_ASA_Dino; material Boa_frill_Colorize: inherits 6 texture parameters from parent instance Boa_Colorize"
   },
   {
     "name": "BunnyOviraptor",
@@ -1727,7 +1741,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": "mesh inherited through BunnyOviraptor_Character_BP -\u003E Oviraptor_Character_BP -\u003E Dino_Character_BP_VariableAnim"
+    "notes": "mesh inherited through BunnyOviraptor_Character_BP -\u003E Oviraptor_Character_BP -\u003E Dino_Character_BP_VariableAnim; material Oviraptor_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Carcha",
@@ -1741,7 +1755,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Carcharodontosaurus2_MIC: inherits 6 texture parameters from parent instance Carcharodontosaurus_MIC"
   },
   {
     "name": "Carno",
@@ -1755,7 +1769,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 50,
-    "notes": null
+    "notes": "material Carno_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Chalico",
@@ -1783,7 +1797,7 @@
     "colorSet": false,
     "materials": 1,
     "clips": 15,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material Cnidaria_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Coel",
@@ -1797,7 +1811,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 31,
-    "notes": null
+    "notes": "material Coelacanth_Colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Compy",
@@ -1811,7 +1825,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 49,
-    "notes": null
+    "notes": "material Compy_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "CrystalWyvern_Blood",
@@ -1825,7 +1839,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 68,
-    "notes": "mesh inherited through CrystalWyvern_Character_BP_Blood -\u003E CrystalWyvern_Character_BP_Base"
+    "notes": "mesh inherited through CrystalWyvern_Character_BP_Blood -\u003E CrystalWyvern_Character_BP_Base; material CrystalWyvernWings_Colorize_MIC: inherits 1 texture parameters from parent instance CrystalWyvern_Colorize_MIC"
   },
   {
     "name": "CrystalWyvern_Ember",
@@ -1839,7 +1853,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 68,
-    "notes": "mesh inherited through CrystalWyvern_Character_BP_Ember -\u003E CrystalWyvern_Character_BP_Base"
+    "notes": "mesh inherited through CrystalWyvern_Character_BP_Ember -\u003E CrystalWyvern_Character_BP_Base; material CrystalWyvernWings_Colorize_MIC: inherits 1 texture parameters from parent instance CrystalWyvern_Colorize_MIC"
   },
   {
     "name": "CrystalWyvern_WS",
@@ -1853,7 +1867,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 68,
-    "notes": "mesh inherited through CrystalWyvern_Character_BP_WS -\u003E CrystalWyvern_Character_BP_Base"
+    "notes": "mesh inherited through CrystalWyvern_Character_BP_WS -\u003E CrystalWyvern_Character_BP_Base; material CrystalWyvernWings_Colorize_MIC: inherits 1 texture parameters from parent instance CrystalWyvern_Colorize_MIC"
   },
   {
     "name": "Daeodon",
@@ -1867,7 +1881,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 50,
-    "notes": null
+    "notes": "material Daeodon_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Deinonychus",
@@ -1881,7 +1895,7 @@
     "colorSet": true,
     "materials": 4,
     "clips": 71,
-    "notes": null
+    "notes": "material MIC_Deinonychus_colorized: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dilo",
@@ -1895,7 +1909,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 47,
-    "notes": null
+    "notes": "material Dilophosaur_Colorize: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dimetro",
@@ -1909,7 +1923,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 47,
-    "notes": null
+    "notes": "material Dimetrodon_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dimorph",
@@ -1923,7 +1937,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 48,
-    "notes": null
+    "notes": "material Dimo_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Diplocaulus",
@@ -1937,7 +1951,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 52,
-    "notes": null
+    "notes": "material Diplocaulus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Diplodocus",
@@ -1951,7 +1965,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 50,
-    "notes": null
+    "notes": "material Diplodocus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Direbear",
@@ -1965,7 +1979,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 49,
-    "notes": "BP imports 2 skeletal meshes; using Direbear_New (others: SK_BearHarness)"
+    "notes": "BP imports 2 skeletal meshes; using Direbear_New (49 clips; others: SK_BearHarness 49 clips); material DireBear_new_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Direwolf",
@@ -1979,7 +1993,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Direwolf_New_colorizedMIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dodo",
@@ -1993,7 +2007,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Dodo_Colorize: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "DodoRex",
@@ -2021,7 +2035,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 59,
-    "notes": null
+    "notes": "material Doedicurus_Colorize_Mat: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dolphin",
@@ -2035,7 +2049,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 40,
-    "notes": null
+    "notes": "material Dolphin_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dragonfly",
@@ -2049,7 +2063,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 22,
-    "notes": null
+    "notes": "material Dragonfly_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material Dragonfly_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material BugWingMIC: inherits 6 texture parameters from parent instance Dragonfly_Colorize_MIC"
   },
   {
     "name": "DungBeetle",
@@ -2063,7 +2077,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 49,
-    "notes": null
+    "notes": "material DungBeetle_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Dunkle",
@@ -2077,7 +2091,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 31,
-    "notes": null
+    "notes": "material Dunkleosteus_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Eel",
@@ -2091,7 +2105,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 37,
-    "notes": null
+    "notes": "material Eel_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Equus",
@@ -2105,7 +2119,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 59,
-    "notes": null
+    "notes": "material Equus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "FlyingAnt",
@@ -2116,10 +2130,10 @@
     "variant": null,
     "mesh": "Ant_Wings",
     "otherMeshes": 0,
-    "colorSet": false,
+    "colorSet": true,
     "materials": 1,
     "clips": 53,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "material Ant_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Galli",
@@ -2133,7 +2147,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 48,
-    "notes": null
+    "notes": "material Gallimimus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Gigant",
@@ -2147,7 +2161,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 52,
-    "notes": "mesh inherited through Gigant_Character_BP -\u003E Gigant_Character_BP_Base"
+    "notes": "mesh inherited through Gigant_Character_BP -\u003E Gigant_Character_BP_Base; material Giganotosaurus_New_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Gorilla",
@@ -2161,7 +2175,7 @@
     "colorSet": true,
     "materials": 4,
     "clips": 39,
-    "notes": null
+    "notes": "material Gorilla_Head_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material Gorilla_Head_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material Gorilla_Body_Colorize_MIC: inherits 6 texture parameters from parent instance Gorilla_Head_Colorize_MIC"
   },
   {
     "name": "Griffin",
@@ -2175,7 +2189,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 63,
-    "notes": null
+    "notes": "material Griffin_colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Hesperornis",
@@ -2189,7 +2203,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 60,
-    "notes": null
+    "notes": "material Hesperornis_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Hyaenodon",
@@ -2203,7 +2217,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 64,
-    "notes": null
+    "notes": "material Hyaenodon_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Ichthyornis",
@@ -2217,7 +2231,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 73,
-    "notes": null
+    "notes": "material Ichthyornis_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Iguanodon",
@@ -2231,7 +2245,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 71,
-    "notes": null
+    "notes": "material Iguanodon_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Kairuku",
@@ -2245,7 +2259,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": null
+    "notes": "material Kaikuru_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Kaprosuchus",
@@ -2259,7 +2273,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 58,
-    "notes": null
+    "notes": "material Kaprosuchus_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Kentro",
@@ -2273,7 +2287,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 49,
-    "notes": null
+    "notes": "material Kentrosaurus_Colorize_MIC2: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Leedsichthys",
@@ -2287,7 +2301,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 38,
-    "notes": null
+    "notes": "material Leedsichthys_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Liopleurodon",
@@ -2301,7 +2315,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 36,
-    "notes": null
+    "notes": "material Liopleurodon_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Lystro",
@@ -2315,7 +2329,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 49,
-    "notes": null
+    "notes": "material Lystrosaurus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Mammoth",
@@ -2329,7 +2343,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 58,
-    "notes": null
+    "notes": "material MIC_Mammoth_new: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Manta",
@@ -2343,7 +2357,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 36,
-    "notes": null
+    "notes": "material Manta_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Microraptor",
@@ -2357,7 +2371,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 65,
-    "notes": null
+    "notes": "material Microraptor_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Monkey",
@@ -2371,7 +2385,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 52,
-    "notes": null
+    "notes": "material MonkeytMat_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Mosa",
@@ -2385,7 +2399,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 34,
-    "notes": null
+    "notes": "material Mosasaurus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Moschops",
@@ -2399,7 +2413,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 50,
-    "notes": null
+    "notes": "material Moschop_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Otter",
@@ -2413,7 +2427,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 61,
-    "notes": null
+    "notes": "material Otter_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Oviraptor",
@@ -2427,7 +2441,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": null
+    "notes": "material Oviraptor_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Pachy",
@@ -2441,7 +2455,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 50,
-    "notes": null
+    "notes": "material Pachy_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Pachyrhino",
@@ -2455,7 +2469,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 50,
-    "notes": null
+    "notes": "material Pachyrhinosaurus_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Para",
@@ -2469,7 +2483,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 56,
-    "notes": null
+    "notes": "material Parasaur_Colorize: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Paracer",
@@ -2483,7 +2497,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 48,
-    "notes": null
+    "notes": "material Paraceratherium_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Pegomastax",
@@ -2497,7 +2511,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 69,
-    "notes": null
+    "notes": "material Pegomastax_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Pela",
@@ -2511,7 +2525,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 49,
-    "notes": null
+    "notes": "material Pelagornis_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Phiomia",
@@ -2525,7 +2539,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 47,
-    "notes": null
+    "notes": "material Phinomia_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Piranha",
@@ -2539,7 +2553,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 30,
-    "notes": null
+    "notes": "material Piranha_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Plesiosaur",
@@ -2553,7 +2567,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 37,
-    "notes": null
+    "notes": "material Plesiosaur_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Procoptodon",
@@ -2567,7 +2581,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 55,
-    "notes": null
+    "notes": "material Procomptodon_colorized_new_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Ptero",
@@ -2581,7 +2595,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 74,
-    "notes": null
+    "notes": "material Ptero_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Purlovia",
@@ -2595,7 +2609,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 58,
-    "notes": null
+    "notes": "material Purlovia_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Quetz",
@@ -2609,7 +2623,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Queltzacoatlus_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Raptor",
@@ -2623,7 +2637,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Raptor_colorized_new_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Rex",
@@ -2637,7 +2651,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 52,
-    "notes": null
+    "notes": "material RexHead_New_colorized_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material RexHead_New_colorized_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material RexLegs_New_colorized_MIC: inherits 6 texture parameters from parent instance RexHead_New_colorized_MIC"
   },
   {
     "name": "Rhino",
@@ -2651,7 +2665,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 46,
-    "notes": null
+    "notes": "material WoollyRhino_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Rhynio",
@@ -2665,7 +2679,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 93,
-    "notes": null
+    "notes": "material MIC_RhynioBody_Iridescent_Colorized: inherits 4 texture parameters from parent instance MI_ASA_Dino; material MIC_Rhynio_Wings_Colorize: inherits 6 texture parameters from parent instance MIC_RhynioBody_Iridescent_Colorized; material MIC_RhynioBody_Iridescent_Colorized: inherits 4 texture parameters from parent instance MI_ASA_Dino; material MIC_RhynioBodyExtra_Iridescent_Colorized: inherits 6 texture parameters from parent instance MIC_RhynioBody_Iridescent_Colorized; material MIC_RhynioBody_Iridescent_Colorized: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Saber",
@@ -2679,7 +2693,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 56,
-    "notes": null
+    "notes": "material Saber_Colorize_MIC2: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Salmon",
@@ -2693,7 +2707,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 29,
-    "notes": null
+    "notes": "material Salmon_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Sarco",
@@ -2707,7 +2721,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 58,
-    "notes": null
+    "notes": "material Sarco_new_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Sauropod",
@@ -2721,7 +2735,7 @@
     "colorSet": true,
     "materials": 4,
     "clips": 54,
-    "notes": null
+    "notes": "material SauropodHead_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material SauropodBody_colorize_MIC: inherits 6 texture parameters from parent instance SauropodHead_Colorize_MIC; material SauropodHead_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material SauropodHead_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material SauropodLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SauropodHead_Colorize_MIC"
   },
   {
     "name": "Scorpion",
@@ -2735,7 +2749,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 48,
-    "notes": null
+    "notes": "material ScorpionBody_Colorized_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material ScorpionBody_Colorized_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material ScorpionLegs_Colorized_MIC: inherits 4 texture parameters from parent instance ScorpionBody_Colorized_MIC"
   },
   {
     "name": "Sheep",
@@ -2749,7 +2763,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 50,
-    "notes": null
+    "notes": "material Sheep_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "SpiderL",
@@ -2763,7 +2777,7 @@
     "colorSet": false,
     "materials": 2,
     "clips": 41,
-    "notes": "BP imports no DinoColorSet; region colours unavailable"
+    "notes": "BP imports no DinoColorSet; region colours unavailable; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material SpiderLargeLegs_Colorize_MIC: inherits 6 texture parameters from parent instance SpiderLargeBody_Colorize_MIC; material SpiderLargeBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "SpiderS",
@@ -2791,7 +2805,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 65,
-    "notes": null
+    "notes": "material Spino_colorized_new_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Stag",
@@ -2805,7 +2819,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Stag_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Stego",
@@ -2819,7 +2833,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 57,
-    "notes": null
+    "notes": "material MIC_Stego_New: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Tapejara",
@@ -2833,7 +2847,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 82,
-    "notes": null
+    "notes": "material Tapejara_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "TerrorBird",
@@ -2847,7 +2861,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 49,
-    "notes": null
+    "notes": "material TerrorBird_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Therizino",
@@ -2861,7 +2875,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 56,
-    "notes": null
+    "notes": "material MI_Therizinosaurus_new: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Thylacoleo",
@@ -2875,7 +2889,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 67,
-    "notes": null
+    "notes": "material Thylacoleo_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Titanosaur",
@@ -2889,7 +2903,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material TitanosaurSpikes_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino; material TitanosaurBody_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Toad",
@@ -2903,7 +2917,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 51,
-    "notes": null
+    "notes": "material Toad_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Trike",
@@ -2917,7 +2931,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 58,
-    "notes": null
+    "notes": "material Trike_colorized_new_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Troodon",
@@ -2931,7 +2945,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 48,
-    "notes": null
+    "notes": "material Troodon_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Tropeognathus",
@@ -2959,7 +2973,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Turkey_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Turtle",
@@ -2973,7 +2987,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 47,
-    "notes": null
+    "notes": "material Carbonemys_Colorize_MIC: inherits 3 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Tusoteuthis",
@@ -2987,7 +3001,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 39,
-    "notes": null
+    "notes": "material Tusoteuthis_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Yeti",
@@ -3001,7 +3015,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 105,
-    "notes": "mesh inherited through Yeti_Character_BP -\u003E Bigfoot_Character_BP"
+    "notes": "mesh inherited through Yeti_Character_BP -\u003E Bigfoot_Character_BP -\u003E DinoCharacter_BP_Zipline; material Bigfoot_New_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Yutyrannus",
@@ -3015,7 +3029,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Yutyrannus_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "camelsaurus",
@@ -3029,7 +3043,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 51,
-    "notes": null
+    "notes": "material Camelsaurus_Colorize: inherits 3 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Deathworm",
@@ -3043,7 +3057,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 18,
-    "notes": null
+    "notes": "material Deathworm_Head_Colorize_MIC_NEW: inherits 4 texture parameters from parent instance MI_ASA_Dino; material Deathworm_Tail_Colorize_MIC_NEW: inherits 4 texture parameters from parent instance Deathworm_Head_Colorize_MIC_NEW; material Deathworm_Head_Colorize_MIC_NEW: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "DodoWyvern",
@@ -3071,7 +3085,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 55,
-    "notes": null
+    "notes": "material MI_Jerboa_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive; material Jerboa_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Jugbug_Oil",
@@ -3080,7 +3094,12 @@
     "folder": "JugBug",
     "path": "ShooterGame/Content/ScorchedEarth/Dinos/JugBug/Jugbug_Oil_Character_BP",
     "variant": null,
-    "error": "InvalidDataException: ShooterGame/Content/ScorchedEarth/Dinos/JugBug/Jugbug_Oil_Character_BP imports no skeletal mesh (checked Jugbug_Oil_Character_BP)"
+    "mesh": "Jugbug",
+    "otherMeshes": 0,
+    "colorSet": true,
+    "materials": 1,
+    "clips": 39,
+    "notes": "mesh inherited through Jugbug_Oil_Character_BP -\u003E Jugbug_Character_BaseBP -\u003E Insect_Character_Base; material Jugbug_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Jugbug_Water",
@@ -3089,7 +3108,12 @@
     "folder": "JugBug",
     "path": "ShooterGame/Content/ScorchedEarth/Dinos/JugBug/Jugbug_Water_Character_BP",
     "variant": null,
-    "error": "InvalidDataException: ShooterGame/Content/ScorchedEarth/Dinos/JugBug/Jugbug_Water_Character_BP imports no skeletal mesh (checked Jugbug_Water_Character_BP)"
+    "mesh": "Jugbug",
+    "otherMeshes": 0,
+    "colorSet": true,
+    "materials": 1,
+    "clips": 39,
+    "notes": "mesh inherited through Jugbug_Water_Character_BP -\u003E Jugbug_Character_BaseBP -\u003E Insect_Character_Base; material Jugbug_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Manticore",
@@ -3103,7 +3127,7 @@
     "colorSet": true,
     "materials": 4,
     "clips": 56,
-    "notes": null
+    "notes": "material ManticoreBody_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material ManticoreWings_Colorize_MIC: inherits 6 texture parameters from parent instance ManticoreBody_Colorize_MIC; material ManticoreBody_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Mantis",
@@ -3117,7 +3141,7 @@
     "colorSet": true,
     "materials": 1,
     "clips": 52,
-    "notes": null
+    "notes": "material Mantis_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Moth",
@@ -3131,7 +3155,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 45,
-    "notes": null
+    "notes": "material Moth_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Phoenix",
@@ -3159,7 +3183,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": null
+    "notes": "material RockGolem_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "RubbleGolem",
@@ -3173,7 +3197,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 54,
-    "notes": "mesh inherited through RubbleGolem_Character_BP -\u003E RockGolem_Character_BP"
+    "notes": "mesh inherited through RubbleGolem_Character_BP -\u003E RockGolem_Character_BP; material RockGolem_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "SpineyLizard",
@@ -3187,7 +3211,7 @@
     "colorSet": true,
     "materials": 2,
     "clips": 47,
-    "notes": null
+    "notes": "material SpineyLizard_Colorize_MIC: inherits 2 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Vulture",
@@ -3201,7 +3225,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 47,
-    "notes": null
+    "notes": "material Vulture_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material MI_Vulture_Eye_Refractive: inherits 1 texture parameters from parent instance MI_Dino_Eye_Refractive"
   },
   {
     "name": "Wyvern_Fire",
@@ -3215,7 +3239,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 64,
-    "notes": "mesh inherited through Wyvern_Character_BP_Fire -\u003E Wyvern_Character_BP_Base"
+    "notes": "mesh inherited through Wyvern_Character_BP_Fire -\u003E Wyvern_Character_BP_Base; material Wyvern_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material Wyvern_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material WyvernWings_Colorize_MIC: inherits 6 texture parameters from parent instance Wyvern_Colorize_MIC"
   },
   {
     "name": "Wyvern_Lightning",
@@ -3229,7 +3253,7 @@
     "colorSet": true,
     "materials": 3,
     "clips": 64,
-    "notes": null
+    "notes": "material WyvernLightning_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material WyvernLightning_Colorize_MIC: inherits 4 texture parameters from parent instance MI_ASA_Dino; material WyvernLightningWings_Colorize_MIC: inherits 6 texture parameters from parent instance WyvernLightning_Colorize_MIC"
   },
   {
     "name": "Wyvern_Poison",
@@ -3243,6 +3267,6 @@
     "colorSet": true,
     "materials": 3,
     "clips": 64,
-    "notes": null
+    "notes": "material WyvernPoison_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material WyvernPoison_Colorize_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino; material WyvernPoisonWings_Colorize_MIC: inherits 6 texture parameters from parent instance WyvernPoison_Colorize_MIC"
   }
 ]

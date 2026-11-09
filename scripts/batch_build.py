@@ -65,6 +65,7 @@ def analyse(log, code, seconds):
     r["review"] = re.findall(r"^  review (.+)$", log, re.M)
     r["skipped"] = [ln for ln in re.findall(r"^(AIM .*skipped.*|.*no ASA region images.*|reference: .*)$", log, re.M)]
     r["warnings"] = re.findall(r"^WARNING (.+)$", log, re.M)
+    r["notes"] = re.findall(r"^NOTE (.+)$", log, re.M)
     return r
 
 
@@ -87,6 +88,8 @@ def summarise(results, creatures):
     skipped_aim = sorted(n for n in passed if any("AIM" in s for s in results[n]["skipped"]))
     no_ref = sorted(n for n in passed if any("no ASA region images" in s for s in results[n]["skipped"]))
     reviewed = sorted(n for n in passed if results[n]["review"])
+    placeholder = sorted(n for n in passed if results[n].get("warnings"))
+    unpainted = sorted(n for n in passed if results[n].get("notes"))
     lines = [
         "# Batch build summary",
         "",
@@ -111,7 +114,9 @@ def summarise(results, creatures):
         "",
         f"- aim check skipped (no aim set or no head found): {len(skipped_aim)}: {', '.join(skipped_aim) or '-'}",
         f"- no wiki reference (regions not compared): {len(no_ref)}: {', '.join(no_ref) or '-'}",
-        f"- review notes (single-bone length jumps): {len(reviewed)}: {', '.join(reviewed) or '-'}",
+        f"- review notes (one or two bones scaled, stretched or jumping): {len(reviewed)}: {', '.join(reviewed) or '-'}",
+        f"- warnings (e.g. material without a base texture, flat placeholder): {len(placeholder)}: {', '.join(placeholder) or '-'}",
+        f"- regions defined but painted in no mask: {len(unpainted)}: {', '.join(unpainted) or '-'}",
         "",
         "## Per creature",
         "",
@@ -137,8 +142,14 @@ def main():
     a = ap.parse_args()
     os.makedirs(BATCH, exist_ok=True)
 
-    creatures = creature_list(not a.no_list)
+    listed = creature_list(not a.no_list)
+    # rows the lister labelled (abstract parent BPs found by --details) are not creatures
+    creatures = [c for c in listed if not c.get("variant")]
+    for c in listed:
+        if c.get("variant"):
+            print(f"excluded {c['name']}: {c['variant']}")
     results = json.load(open(RESULTS)) if os.path.exists(RESULTS) and not a.force else {}
+    results = {n: r for n, r in results.items() if any(c["name"] == n for c in creatures)}
     todo = [c for c in creatures if "error" not in c]
     # discovery results always come from the current list: a creature that failed discovery
     # in an earlier run (older list) but discovers now must be built, not skipped as done

@@ -40,8 +40,9 @@ public static class Colors
             var (raw, defs) = ReadColorSet(provider, colorSetPath);
             if (defs.Count == 0) throw new InvalidDataException($"{colorSetPath}: colour set has no region definitions");
             File.WriteAllText(Path.Combine(sourceDir, $"{Discovery.Stem(colorSetPath)}.json"), raw);
-            foreach (var (index, name, entries) in defs.OrderBy(d => d.Index))
+            foreach (var (index, rawName, entries) in defs.OrderBy(d => d.Index))
             {
+                var name = rawName.Length > 0 ? rawName : $"region {index}";
                 var palette = new List<ColorEntry>();
                 foreach (var e in entries)
                     if (byName.TryGetValue(e, out var c)) palette.Add(c);
@@ -191,8 +192,9 @@ public static class Colors
                     }
                 }
             }
-            if (region == null) return null; // every shipped set names its regions
-            defs.Add((index, region, entries));
+            // RegionName is optional: Bigfoot's regions carry only colours (header 0x0301 skips it)
+            if (region == null && entries.Count == 0) return null;
+            defs.Add((index, region ?? "", entries));
         }
         return defs;
     }
