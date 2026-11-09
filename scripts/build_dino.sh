@@ -96,7 +96,9 @@ step "6/8 assemble $NAME.blend"
 # "|| true": a Blender crash must reach the error report below, not end the script silently
 b=$(blender --python "$ROOT/scripts/build_blend.py" -- "$OUT") || true
 grep -E "^MATERIAL|^FILLED|^BLEND|^WARNING" <<<"$b" || true
-grep -qE "^BLEND" <<<"$b" || { grep -E "Error|Traceback|line [0-9]|Segmentation|SystemExit|^material " <<<"$b" | tail -10; echo "$b" | tail -5; fail "build_blend"; }
+# "|| true" inside: under pipefail a grep that matches nothing would end the script here,
+# silently, before the FAILED line (six eye failures showed only "== 6/8")
+grep -qE "^BLEND" <<<"$b" || { grep -E "Error|Traceback|line [0-9]|Segmentation|SystemExit|^material |^eye " <<<"$b" | tail -10 || true; echo "$b" | tail -5; fail "build_blend"; }
 
 step "7/8 blend gates"
 g=$(blender "$OUT/$NAME.blend" --python "$ROOT/scripts/check_blend.py" -- "$OUT/preview/gate" 2>&1) || true

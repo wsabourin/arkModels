@@ -631,7 +631,9 @@ public static class Discovery
         var at = records.Select(r => r.Offset).ToHashSet();
         foreach (var (o, name) in records)
         {
-            if (o + 29 > data.Length || !(at.Contains(o + 49) || at.Contains(o - 49))) continue;
+            // the next vector 49 bytes on, or after the last one the next array (its int32
+            // count, then a record: 53 on; Deinosuchus' only vector, Pupil Texcoord)
+            if (o + 29 > data.Length || !(at.Contains(o + 49) || at.Contains(o + 53) || at.Contains(o - 49))) continue;
             var v = Enumerable.Range(0, 4).Select(k => BitConverter.ToSingle(data, o + 13 + 4 * k)).ToArray();
             if (v.All(PlausibleFloat)) result.TryAdd(name, v);
         }

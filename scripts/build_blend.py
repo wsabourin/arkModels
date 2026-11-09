@@ -427,7 +427,7 @@ def normalized_gain(base, mask, opacity, pow_):
 
 
 def uv_points(index, mat):
-    """Distinct UV points of set `index` on the faces of `mat` (rounded), at most 64."""
+    """Distinct UV points of set `index` on the faces of `mat` (rounded)."""
     import numpy as np
     me = dino.data
     uv = np.zeros(len(me.loops) * 2)
@@ -444,7 +444,7 @@ def uv_points(index, mat):
     if not sel:
         return []
     pts = np.unique(np.round(uv[np.concatenate(sel)], 4), axis=0)
-    return [tuple(p) for p in pts[:65]]
+    return [tuple(p) for p in pts]
 
 
 def sclera(sc, vecs):
@@ -461,9 +461,10 @@ def build_eye(nt, bsdf, m, mat):
 
     Baked (MM_Dino_Eye_Refractive_Baked; Simple when it carries a UV1 point): the iris is
     painted into the body texture (IrisColor = the body base). UV1 holds one constant point
-    per eyeball, the iris centre on that texture; UV0 is the eyeball's own layout centred on
-    0.5. Inside `Iris UV Radius` of (0.5 + DinoPupilOffset) the body texture is sampled at
-    UV1 + offset x DinoIrisUVRadius / Iris UV Radius; outside is the sclera colour.
+    per eyeball (or a small patch), the iris centre on that texture; UV0 is the eyeball's own
+    layout centred on 0.5. Inside `Iris UV Radius` of the centre the body texture is sampled at
+    UV1 + (UV0 - 0.5) x DinoIrisUVRadius / Iris UV Radius + DinoPupilOffset x DinoIrisUVRadius;
+    outside is the sclera colour.
     Simple: the same with the iris point from the Pupil Texcoord vector (body texture or a
     dedicated eye texture), rotated by Rotate Eye and mirrored by Flip Eye.
     Texture (MM_Dino_Eye_Refractive_Texture, MM_Umbra_Eye, ...): a dedicated eye texture
@@ -497,29 +498,46 @@ def build_eye(nt, bsdf, m, mat):
             n.inputs["Scale"].default_value = scale
         return n.outputs[1] if op == "LENGTH" else n.outputs[0]
 
-    def image_node(stem, at):
+    def image_node(stem, at, repeat=False):
         t = nt.nodes.new("ShaderNodeTexImage")
         t.image = image(stem, False)
         t.label = stem
-        t.extension = "EXTEND"
+        # the body texture wraps as in the game (TA_Wrap); an eye texture clamps at its edge
+        t.extension = "REPEAT" if repeat else "EXTEND"
         nt.links.new(at, t.inputs[0])
         return t.outputs["Color"]
 
     vecs = m.get("vectors", {})
-    # an unused UV set is a constant corner ((0,0) in UE is (0,1) after the V flip)
-    points = [p for p in uv_points(1, mat) if not (p[0] in (0.0, 1.0) and p[1] in (0.0, 1.0))] \
-        if len(dino.data.uv_layers) > 1 else []
-    baked = master.endswith("_Baked") or (master.endswith("_Simple") and 0 < len(points) <= 8)
-    if baked:
-        if not 0 < len(points) <= 8:
-            raise SystemExit(f"eye {m['name']} ({master}): UV1 should hold one iris-centre point per eyeball, "
-                             f"found {len(points)} distinct points")
+    # UV1 marks where the iris sits on the body texture: one point per eyeball (Raptor) or the
+    # eyeball unwrapped into a small patch (Acrocanthosaurus, Xiphactinus). An unused set is a
+    # constant corner ((0,0) in UE is (0,1) after the V flip); a copy of UV0 is not a patch.
+    # Each eyeball may have its own point (Gorilla, GiantTurtle: 2; SpaceWhale: 7, far apart).
+    pts = [p for p in (uv_points(1, mat) if len(dino.data.uv_layers) > 1 else [])
+           if not (p[0] in (0.0, 1.0) and p[1] in (0.0, 1.0))]
+    patch = bool(pts) and (len(pts) <= 8 or (max(p[0] for p in pts) - min(p[0] for p in pts) <= 0.1 and
+                                            max(p[1] for p in pts) - min(p[1] for p in pts) <= 0.1))
+    own_texture = iris["name"] not in BODY_BASES  # a dedicated eye texture (Bison, Ceratosaurus)
+    if master.endswith("_Baked") or (master.endswith("_Simple") and patch):
         iris_r = sc.get("Iris UV Radius", 0.2)
         ratio = sc.get("DinoIrisUVRadius", iris_r) / iris_r
-        # glTF import flipped V, so a V offset changes sign
-        centre = (0.5 + sc.get("DinoPupilOffsetU", 0.0), 0.5 - sc.get("DinoPupilOffsetV", 0.0))
-        d = vec("SUBTRACT", uvmap(0), centre)
-        colour = image_node(iris["name"], vec("ADD", uvmap(1), vec("SCALE", d, scale=ratio)))
+        # The pupil offset moves the lookup on the texture, in units of DinoIrisUVRadius:
+        # GrandTortugar's UV1 sits in a corner (0.013, 0.007) and (3.9, -1.95) x 0.0984 lands
+        # on its painted eye at (0.40, 0.82) after wrapping; Bison's 10 x 0.5 is a whole
+        # number of texture widths (no shift). Fractional part, V sign flipped for glTF.
+        off = (sc.get("DinoPupilOffsetU", 0.0), sc.get("DinoPupilOffsetV", 0.0))
+        r_tex = sc.get("DinoIrisUVRadius", iris_r)
+        shift = ((off[0] * r_tex) % 1.0, (-off[1] * r_tex) % 1.0)
+        d = vec("SUBTRACT", uvmap(0), (0.5, 0.5))
+        if patch:
+            at, where = uvmap(1), f"UV1 ({len(pts)} point(s))"
+        elif own_texture:
+            at, where = (0.5, 0.5), "the centre of its eye texture"
+        else:
+            raise SystemExit(f"eye {m['name']} ({master}): no iris position: UV1 is not a small patch "
+                             f"({len(pts)} points) and {iris['name']} is the body texture")
+        look = vec("ADD", vec("SCALE", d, scale=ratio), shift)
+        colour = image_node(iris["name"], vec("ADD", at, look) if not isinstance(at, tuple) else vec("ADD", look, at),
+                            repeat=not own_texture)
         edge = nt.nodes.new("ShaderNodeMapRange")  # soft limbus
         nt.links.new(vec("LENGTH", d), edge.inputs[0])
         edge.inputs[1].default_value, edge.inputs[2].default_value = iris_r * 0.92, iris_r * 1.04
@@ -529,7 +547,7 @@ def build_eye(nt, bsdf, m, mat):
         nt.links.new(colour, mix.inputs[6])
         mix.inputs[7].default_value = sclera(sc, vecs)
         nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
-        return f"eye baked: {iris['name']} at UV1 ({len(points)} centre point(s)), iris radius {iris_r}, ratio {ratio:.3g}"
+        return f"eye baked: {iris['name']} at {where}, iris radius {iris_r}, ratio {ratio:.3g}, texture shift {tuple(round(x, 3) for x in shift)}"
     if master.endswith("_Simple"):
         # the iris point is the vector Pupil Texcoord (UE UV: on the body texture for Turkey
         # (0.712, 0.299), the centre of a dedicated eye texture for Archelon (0.5, 0.5)),
@@ -547,7 +565,7 @@ def build_eye(nt, bsdf, m, mat):
         nt.links.new(d, rot.inputs["Vector"])
         flip_u = -1.0 if sc.get("Flip Eye", 0) >= 0.5 else 1.0
         d = vec("MULTIPLY", rot.outputs[0], (flip_u * ratio, ratio))
-        colour = image_node(iris["name"], vec("ADD", d, (pt[0], 1.0 - pt[1])))
+        colour = image_node(iris["name"], vec("ADD", d, (pt[0], 1.0 - pt[1])), repeat=not own_texture)
         edge = nt.nodes.new("ShaderNodeMapRange")
         nt.links.new(vec("LENGTH", vec("SUBTRACT", uvmap(0), (0.5, 0.5))), edge.inputs[0])
         edge.inputs[1].default_value, edge.inputs[2].default_value = iris_r * 0.92, iris_r * 1.04
@@ -570,6 +588,10 @@ def build_eye(nt, bsdf, m, mat):
 
 
 
+# every base colour texture of the creature's body and feather materials: an eye whose
+# IrisColor is one of these has its iris painted into the body texture
+BODY_BASES = {t["name"] for mm in manifest["materials"] if mm["blendMode"] != "eye"
+              for t in mm["textures"] if t["role"] == "base"}
 body_base = None
 for m in manifest["materials"]:
     if m["blendMode"] == "opaque":

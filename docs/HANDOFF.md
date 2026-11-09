@@ -267,12 +267,17 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
 - **Eyes** (`build_eye`), from the eye master's parameters; refraction, iris depth and
   limbus shading become a flat iris on the eyeball surface (approximation):
   - `MM_Dino_Eye_Refractive_Baked` (145 materials): the iris is painted into the **body
-    texture** (`IrisColor` = the body base). UV1 holds one constant point per eyeball, the
-    iris centre on that texture (Raptor (0.42, 0.64) lands on the painted pupil); UV0 is the
-    eyeball's own layout, centred on 0.5. Inside `Iris UV Radius` of
-    (0.5 + `DinoPupilOffsetU`, 0.5 − `DinoPupilOffsetV`) the body texture is sampled at
-    UV1 + offset × `DinoIrisUVRadius` ÷ `Iris UV Radius`; outside is the sclera colour
-    (`DinoScleraColorInner`). No UV1 point stops the build. A constant corner is an unused set.
+    texture** (`IrisColor` = a body base). UV1 marks the iris centre on that texture: one
+    constant point per eyeball (Raptor (0.42, 0.64) lands on the painted pupil) or the
+    eyeball unwrapped into a small patch (Acrocanthosaurus, Xiphactinus; under 0.1 across).
+    When `IrisColor` is a dedicated eye texture instead (Bison, Ceratosaurus) the centre is
+    (0.5, 0.5). UV0 is the eyeball's own layout, centred on 0.5. The lookup is
+    centre + (UV0 − 0.5) × `DinoIrisUVRadius` ÷ `Iris UV Radius` + `DinoPupilOffset` ×
+    `DinoIrisUVRadius` (fractional part; the offset is in texture space, in iris radii:
+    GrandTortugar's UV1 sits in a corner and (3.9, −1.95) × 0.0984 lands on its painted eye;
+    Bison's 10 × 0.5 is a whole number of widths). Body textures repeat (`TA_Wrap`), eye
+    textures clamp. Outside `Iris UV Radius` is the sclera (`DinoScleraColorInner`). No
+    usable centre stops the build. A constant corner is an unused UV set.
   - `MM_Dino_Eye_Refractive_Simple` (8): the same, with the iris point from the
     `Pupil Texcoord` **vector** (UE UV: Turkey (0.712, 0.299) on its body texture, Archelon
     (0.5, 0.5) on a dedicated eye texture), rotated by `Rotate Eye` (turns), mirrored by
@@ -283,7 +288,9 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   - No `IrisColor`: dark placeholder with a `WARNING`.
   - Vector parameters are read by `Discovery.ReadVectorParameters` (records 49 bytes apart;
     the scalar reader returns only a vector's first component).
-  - Review: `preview/eye.png` (close-up of one eye) from `render_eyes.py`.
+  - Review: `preview/eye.png` (close-up of one eye) from `render_eyes.py`: the camera looks
+    from between the eyes outward through one, with its near clip just in front of the eye
+    and fur/feather cards see-through, so horns and fur cannot cover it.
 - Normal maps: Unreal DirectX-style, so the green channel is flipped.
 - Preview exposure: sun 1.5 + world 0.12 reproduces the wiki renders at the game-given
   feather factor. The blend ships this rig (`ARK Sun`, `ARK World`, `ARK Camera`).
