@@ -45,6 +45,8 @@ public static class Colors
                 foreach (var e in entries)
                     if (byName.TryGetValue(e, out var c)) palette.Add(c);
                     else warnings.Add($"region {index} ({name}): colour '{e}' not in the colour table");
+                // a region with no allowed colours is a placeholder ("N/A" on the Megalodon): unused
+                if (palette.Count == 0) continue;
                 // no natural/default preset is readable from the BP yet → first palette entry
                 regions.Add(new Region(index, name, palette, palette.FirstOrDefault(), "firstPaletteEntry"));
             }

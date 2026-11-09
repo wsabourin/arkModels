@@ -105,6 +105,39 @@ Bone lengths and overall size stay intact under this bug, so the scale, length a
 - **Blends are built at 30 fps** (ARK's authoring rate), so frame numbers equal game frames.
 - **The `ark_colors` add-on (0.2.0)** sets the scene range to the active clip when actions are switched; toggle with "Timeline follows clip".
 
+## Phase 4 findings (2026-11-08): one command, six dinos
+
+`scripts/build_dino.sh <Dino> [--wiki <Name>]` runs: build (compile errors stop it) → extract → suspect check → validate → merge → ASA wiki references → blend → gates → previews (`preview/clips.png`, `preview/regions_vs_wiki.png`). It wipes `output/<name>/` first and keeps `reference/`.
+
+**Passing end to end:**
+
+| Dino | Clips | Notes |
+|---|---|---|
+| Raptor | 51 | |
+| Dodo | 51 | |
+| Megalodon | 31 | |
+| Rex | 52 | |
+| Argentavis | 52 | |
+| RockDrake | 86 | Aberration DLC |
+
+**Fixed while widening:**
+- **ASA mesh recovery** (CUE4Parse `USkeletalMesh`): the reference-skeleton scan stepped 4 bytes, but unversioned data is byte-packed; it also rejected numbered FNames (`Tail_1`). Now byte steps, any name number, single root (Megalodon).
+- **ASA texture recovery** (CUE4Parse `UTexture2D`): a silently desynced property stream left textures empty ("decode mip -1"). The cooked platform data is now located by its pixel-format FName plus end offset (Megalodon textures, 4096²).
+- **`bForceRootLock`**: the engine replaces the root transform per `RootMotionRootLock`. Rex death clips key root scale 2.43 that the game never shows. Applied, and recorded per clip (`forceRootLock`, `enableRootMotion`).
+- **Translation retargeting modes** read from the USkeleton `BoneTree` raw bytes. All six dinos are Animation on every bone, so clip translations are what the game shows (the Argentavis/RockDrake neck joint spacing differs from the mesh and is kept). Skeleton and AnimationScaled are implemented; other modes throw.
+- **Texture roles** come from the instance's texture parameter names (`Albedo Map`, `ColorizationMask`, `Normal Map`, `Material Map`, `Fur Diffuse`, `Fur Opacity`, `_M ProjectedMask`, …), read from raw bytes. Imports that aren't parameters (shared swatches, `base_black_d`) are kept as evidence but marked unused; engine defaults are skipped.
+- **Colour regions with an empty palette** ("N/A") are unused (Megalodon 1–3).
+- **Material lookup is case-insensitive** (`Argentavis_new_Feather_MIC`), and an unmatched material stops the build.
+- **Plausibility checks:**
+  - Single-bone length changes are authored squash (Dodo neck while eating, RockDrake head while charging) and are listed as `boneLengthNotes` for review.
+  - A clip is suspect when ≥3 bones and >25% of its bones are off the creature's cross-clip consensus (`crossClipSuspects`), or on scale, extreme length or frame jumps.
+
+**Known approximations / review notes:**
+- RockDrake feathers: the Aberration iridescent master (`MI_ASA_ABLantern_Dino`) is not modelled, so feathers show grey instead of iridescent.
+- Rex-Sleeping: the clip data holds the pelvis at standing height with the legs folded. Faithful to the data; probably layered over a lying pose in game.
+- Hurt-Big (all dinos): the additive base is its own unshipped source, so it's composed on the ref pose.
+- The Argentavis idle region renders are taken in flight, so the legs region (R3) isn't visible for comparison.
+
 ## Phase 1: discovery (C#, `discover` verb)
 
 1. **Resolve the input** `<Dino>` → `*/Dinos/<Dino>/<Dino>_Character_BP`. A full BP/mesh path is also accepted.

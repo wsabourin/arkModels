@@ -1,4 +1,5 @@
 using CUE4Parse.UE4.Assets.Objects;
+using CUE4Parse.UE4.Exceptions;
 using CUE4Parse.UE4.Assets.Readers;
 using CUE4Parse.UE4.Objects.Core.Math;
 using CUE4Parse.UE4.Objects.Core.Misc;
@@ -23,6 +24,58 @@ public class UTexture2D : UTexture
     public override void Deserialize(FAssetArchive Ar, long validPos)
     {
         if (Ar.Game == GAME_WorldofJadeDynasty) Ar.Position += 12;
+        if (Ar.Game != GAME_ARKSurvivalAscended)
+        {
+            DeserializeTexture2D(Ar, validPos);
+            return;
+        }
+
+        // ASA: public .usmap mappings predate the engine-fork class changes, so the unversioned
+        // property stream can desync silently and the native data after it is then read from the
+        // wrong offset. The cooked platform data is self-identifying (a pixel-format FName such as
+        // PF_DXT1 followed by the absolute end offset of the block), so locate it directly.
+        var propsStart = Ar.Position;
+        try
+        {
+            DeserializeTexture2D(Ar, validPos);
+        }
+        catch (ParserException) when (FindArkCookedPlatformData(Ar, propsStart, validPos) is var (pos, serializeMips))
+        {
+            Format = EPixelFormat.PF_Unknown;
+            Ar.Position = pos;
+            DeserializeCookedPlatformData(Ar, serializeMips);
+        }
+    }
+
+    private static (long Position, bool SerializeMipData)? FindArkCookedPlatformData(FAssetArchive Ar, long start, long validPos)
+    {
+        var nameMap = Ar.NameMap;
+        if (nameMap is null) return null;
+        for (var pos = start + 4; pos + 16 <= validPos; pos++)
+        {
+            try
+            {
+                var probe = (FAssetArchive)Ar.Clone();
+                probe.Position = pos;
+                var nameIndex = probe.Read<int>();
+                var number = probe.Read<int>();
+                if (number != 0 || nameIndex < 0 || nameIndex >= nameMap.Length) continue;
+                var name = nameMap[nameIndex].Name;
+                if (!name.StartsWith("PF_", StringComparison.Ordinal) || !Enum.TryParse(name, out EPixelFormat _)) continue;
+                var blockStart = probe.AbsolutePosition;
+                var skip = probe.Read<long>();
+                if (skip <= 0 || blockStart + skip > Ar.AbsolutePosition - Ar.Position + validPos) continue;
+                probe.Position = pos - 4; // bSerializeMipData precedes the first pixel format (UE5.3+)
+                var flag = probe.Read<int>();
+                return (pos, flag != 0);
+            }
+            catch (Exception e) when (e is ParserException or EndOfStreamException or ArgumentException) { }
+        }
+        return null;
+    }
+
+    private void DeserializeTexture2D(FAssetArchive Ar, long validPos)
+    {
         base.Deserialize(Ar, validPos);
         ImportedSize = GetOrDefault<FIntPoint>(nameof(ImportedSize));
         AddressX = GetOrDefault<TextureAddress>(nameof(AddressX));

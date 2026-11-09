@@ -285,7 +285,9 @@ def common_prefix(a, b):
 
 
 def pick(textures, role, near=None):
-    cands = [t["name"] for t in textures if t["role"] == role]
+    # a texture bound to a material parameter outranks one guessed from its file suffix
+    cands = [t["name"] for t in textures if t["role"] == role and t.get("parameter")] or \
+            [t["name"] for t in textures if t["role"] == role]
     if not cands:
         return None
     if near:
@@ -347,10 +349,13 @@ for m in manifest["materials"]:
 
 built = []
 for m in manifest["materials"]:
-    mat = bpy.data.materials.get(m["name"])
+    # package and mesh-slot names can differ in case (Argentavis_new_feather_MIC vs
+    # Argentavis_new_Feather_MIC); a material that cannot be matched stops the build
+    mat = bpy.data.materials.get(m["name"]) or next(
+        (x for x in bpy.data.materials if x.name.lower() == m["name"].lower()), None)
     if mat is None:
-        print(f"WARN material {m['name']} not on the mesh")
-        continue
+        raise SystemExit(f"material {m['name']} from the manifest is not on the mesh "
+                         f"(mesh has {[x.name for x in dino.data.materials]})")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -372,9 +377,11 @@ for m in manifest["materials"]:
         continue
 
     opacity = pick(texs, "opacity")
-    base = pick(texs, "base", near=opacity) if mode == "masked" else pick(texs, "base")
-    normal = pick(texs, "normal", near=base)
     mask = pick(texs, "regionMask")
+    # masked: the base paired with the opacity atlas; opaque: the (greyscale, tintable) base
+    # paired with the region mask (Megalodon has both megalodon_D and megalodon_colorize_d)
+    base = pick(texs, "base", near=opacity) if mode == "masked" else pick(texs, "base", near=mask)
+    normal = pick(texs, "normal", near=base)
     # feathers: atlas cards on UV0; UV2 maps each card back onto the body texture,
     # which is where its colour region is painted
     mask_uv = 2 if mode == "masked" and uv_varies(2) else 0

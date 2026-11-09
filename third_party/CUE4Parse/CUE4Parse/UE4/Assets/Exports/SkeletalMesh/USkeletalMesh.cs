@@ -460,22 +460,23 @@ public partial class USkeletalMesh : USkinnedAsset
     /// <summary>
     /// Locates the cooked render stream that follows an undecodable property region by scanning for the
     /// reference skeleton. A candidate is accepted only when the bone array is self-consistent: every
-    /// parent index points backwards (parent[i] &lt; i), names resolve in the package name map, and the
-    /// pose array carries the same count - which is what makes the scan self-checking rather than
+    /// parent index points backwards (parent[i] &lt; i, bone 0 the only root), names resolve in the package
+    /// name map, and the pose array carries the same count - which is what makes the scan self-checking rather than
     /// pattern-guessing.
     /// </summary>
     private static long? FindArkRenderStream(FAssetArchive Ar, long start, long validPos)
     {
         var nameCount = Ar.NameMap?.Length ?? int.MaxValue;
         var end = Math.Min(validPos - 2048, start + 0x100000);
-        for (var pos = start; pos <= end; pos += 4)
+        // byte steps: unversioned property data is packed, so the stream need not be 4-aligned
+        for (var pos = start; pos <= end; pos++)
         {
             try
             {
                 var probe = (FAssetArchive)Ar.Clone();
                 probe.Position = pos;
                 var numBones = probe.Read<int>();
-                if (numBones is < 20 or > 4000)
+                if (numBones is < 2 or > 4000)
                     continue;
                 var bonesStart = probe.Position;
                 var valid = true;
@@ -485,7 +486,10 @@ public partial class USkeletalMesh : USkinnedAsset
                     var nameIndex = probe.Read<int>();   // FMeshBoneInfo = FName(index+number) + ParentIndex
                     var number = probe.Read<int>();
                     var parentIndex = probe.Read<int>();
-                    if (parentIndex >= b || number != 0 || nameIndex < 0 || nameIndex >= nameCount)
+                    // FName number is the "_N" suffix (Tail_1 = "Tail" #2), so any value >= 0 is legal;
+                    // exactly one root (bone 0, parent -1), every other parent earlier in the array
+                    if (number < 0 || nameIndex < 0 || nameIndex >= nameCount ||
+                        (b == 0 ? parentIndex != -1 : parentIndex < 0 || parentIndex >= b))
                     {
                         valid = false;
                         break;

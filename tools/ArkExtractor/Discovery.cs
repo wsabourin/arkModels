@@ -31,7 +31,7 @@ public static class Discovery
 {
     public const string ContentRoot = "ShooterGame/Content/";
 
-    public sealed record TextureInfo(string Name, string Path, string Role);
+    public sealed record TextureInfo(string Name, string Path, string Role, string? Parameter);
 
     public sealed record MaterialInfo(string Name, string Path, string? Master, string BlendMode, List<TextureInfo> Textures, Dictionary<string, float> Scalars);
 
@@ -153,8 +153,21 @@ public static class Discovery
         var imports = Imports(pkg);
         var master = imports.Where(i => i.Classes.Any(c => c.StartsWith("MaterialInstance") || c == "Material"))
             .Select(i => i.Path).FirstOrDefault();
-        var textures = imports.Where(i => i.Classes.Contains("Texture2D"))
-            .Select(i => new TextureInfo(Stem(i.Path), i.Path, TextureRole(Stem(i.Path))))
+        // Texture parameters (name -> texture) are authoritative for roles; the master
+        // materials name them consistently ("Albedo Map", "Fur Opacity", ...). Imported
+        // textures that are not parameters (shared swatches etc.) are kept as evidence but
+        // marked unused when the instance has parameters; engine defaults are skipped.
+        var parameters = ReadTextureParameters(provider, path, pkg);
+        var byTexture = parameters.GroupBy(kv => kv.Value, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Key, StringComparer.OrdinalIgnoreCase);
+        var textures = imports
+            .Where(i => i.Classes.Contains("Texture2D") && i.Path.StartsWith(ContentRoot, StringComparison.OrdinalIgnoreCase))
+            .Select(i =>
+            {
+                var param = byTexture.GetValueOrDefault(i.Path);
+                var role = param != null ? ParameterRole(param) : parameters.Count > 0 ? "unused" : TextureRole(Stem(i.Path));
+                return new TextureInfo(Stem(i.Path), i.Path, role, param);
+            })
             .ToList();
 
         var tag = $"{Stem(path)} {(master != null ? Stem(master) : "")}";
@@ -188,7 +201,45 @@ public static class Discovery
         return result;
     }
 
-    /// <summary>Texture role from the ARK naming suffix.</summary>
+    /// <summary>Texture role from the master material's parameter name.</summary>
+    public static string ParameterRole(string parameter) => parameter.Trim() switch
+    {
+        "Albedo Map" or "Fur Diffuse" or "Base Color" or "BaseColor" or "Diffuse" => "base",
+        "ColorizationMask" or "_M ProjectedMask" => "regionMask",
+        "Normal Map" or "Fur Normal" or "Normal" => "normal",
+        "Fur Opacity" or "Opacity" or "Opacity Mask" => "opacity",
+        "Material Map" or "_L ProjectedMask" or "Fur PDO" => "packed",
+        "_BC ProjectedDarken" => "projectedBase",
+        var p when p.StartsWith("Detail Layer", StringComparison.OrdinalIgnoreCase) => "detail",
+        _ => "other",
+    };
+
+    /// <summary>
+    /// Texture parameter overrides of a material instance, read from the raw export bytes
+    /// (same record layout as the scalars: FName, Association 2, Index -1, then the value,
+    /// here an import index resolving to a texture).
+    /// </summary>
+    public static Dictionary<string, string> ReadTextureParameters(DefaultFileProvider provider, string path, IoPackage pkg)
+    {
+        var result = new Dictionary<string, string>();
+        var names = pkg.NameMap.Select(n => n.Name).ToArray();
+        var data = provider.Files[$"{path}.uasset"].Read();
+        for (var o = 0; o + 17 <= data.Length; o++)
+        {
+            if (data[o + 8] != 2 || BitConverter.ToInt32(data, o + 9) != -1 || BitConverter.ToInt32(data, o + 4) != 0) continue;
+            var ni = BitConverter.ToInt32(data, o);
+            var value = BitConverter.ToInt32(data, o + 13);
+            if (ni < 0 || ni >= names.Length || value >= 0) continue;
+            CUE4Parse.UE4.Assets.ResolvedObject? res;
+            try { res = pkg.ResolvePackageIndex(new CUE4Parse.UE4.Objects.UObject.FPackageIndex(pkg, value)); }
+            catch { continue; }
+            if (res?.Class?.Name.Text.Contains("Texture", StringComparison.Ordinal) != true) continue;
+            result.TryAdd(names[ni], FromGamePath(res.Package.Name));
+        }
+        return result;
+    }
+
+    /// <summary>Texture role from the ARK naming suffix (fallback when no parameters are readable).</summary>
     public static string TextureRole(string stem)
     {
         var suffix = stem[(stem.LastIndexOf('_') + 1)..].ToLowerInvariant();

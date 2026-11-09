@@ -76,7 +76,9 @@ public static class Program
         catch (Exception ex)
         {
             Console.Error.WriteLine($"ERROR: {ex.GetType().Name}: {ex.Message}");
-            Console.Error.WriteLine(ex.StackTrace?.Split('\n').FirstOrDefault());
+            for (var e = ex.InnerException; e != null; e = e.InnerException)
+                Console.Error.WriteLine($"  inner {e.GetType().Name}: {e.Message.Split('\n')[0]}");
+            Console.Error.WriteLine(string.Join('\n', (ex.StackTrace ?? "").Split('\n').Take(12)));
             return 1;
         }
     }
@@ -428,6 +430,42 @@ public static class Program
         // decode each clip against the skeleton ref pose and write the GLBs
         int MeshBone(int skelIdx) => skelIdx >= 0 && skelIdx < skelToMesh.Length ? skelToMesh[skelIdx] : -1;
 
+        // Translation retargeting (USkeleton BoneTree): how the engine maps a clip's bone
+        // translations onto this mesh. Animation (0) uses the clip as is; every other mode
+        // is handled explicitly, and an unknown one throws.
+        var retargetMode = new byte[boneNames.Length];
+        var skelPoseForMesh = (FTransform[])meshPose.Clone();
+        for (var si = 0; si < skel.Names.Length; si++)
+            if (skelToMesh[si] is var mi && mi >= 0)
+            {
+                skelPoseForMesh[mi] = skel.Pose[si];
+                if (skel.RetargetModes != null) retargetMode[mi] = skel.RetargetModes[si];
+            }
+        if (skel.RetargetModes == null)
+            warnings.Add("skeleton BoneTree retargeting modes unreadable; assuming Animation (clip translations as authored) for every bone");
+        var modeCounts = retargetMode.GroupBy(m => m).ToDictionary(g => ((EBoneTranslationRetargetingMode)g.Key).ToString(), g => g.Count());
+        Console.WriteLine($"translation retargeting: {string.Join(", ", modeCounts.Select(kv => $"{kv.Key} {kv.Value}"))}");
+
+        void ApplyRetargeting(FTransform[]?[] locals)
+        {
+            for (var b = 0; b < locals.Length; b++)
+            {
+                if (locals[b] is not { } keys || retargetMode[b] == 0) continue;
+                var mesh = meshPose[b].Translation;
+                var src = skelPoseForMesh[b].Translation;
+                for (var f = 0; f < keys.Length; f++)
+                {
+                    var t = keys[f].Translation;
+                    keys[f].Translation = (EBoneTranslationRetargetingMode)retargetMode[b] switch
+                    {
+                        EBoneTranslationRetargetingMode.Skeleton => mesh,
+                        EBoneTranslationRetargetingMode.AnimationScaled => src.Size() > 1e-4f ? t * (mesh.Size() / src.Size()) : t,
+                        var m => throw new NotSupportedException($"translation retargeting mode {m} (bone {boneNames[b]}) is not implemented"),
+                    };
+                }
+            }
+        }
+
         // Additive clips are deltas authored against a base pose: a frame of another
         // sequence (ABPT_AnimFrame), that sequence time-scaled to the clip
         // (ABPT_AnimScaled), or the ref pose. Absolute clips decode first so their
@@ -437,16 +475,19 @@ public static class Program
         var suspects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var layers = new Dictionary<string, (FTransform[]?[] Locals, float[] Times)>(StringComparer.OrdinalIgnoreCase);
         var stats = new Dictionary<string, (double RootTravel, bool Seamless)>(StringComparer.OrdinalIgnoreCase);
+        var clipLengths = new Dictionary<string, Dictionary<int, float>>(StringComparer.OrdinalIgnoreCase);
 
         void FinishClip(string stem, UAnimSequence seq, AnimGlbWriter.ClipData clip, FTransform[]?[] locals, float[] times)
         {
             if (seq.AdditiveAnimType == EAdditiveAnimationType.AAT_None)
             {
+                ApplyRetargeting(locals);
                 absolutePoses[stem] = locals;
             }
             FTransform[]?[]? layer = null;
             if (seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None)
                 layer = ComposeAdditive(stem, seq, locals, times.Length);
+            ApplyRootLock(stem, seq, locals);
             var suspect = PlausibilityProblem(locals, meshPose, boneNodes, boneNames);
             if (suspect != null)
             {
@@ -461,8 +502,41 @@ public static class Program
             EmitClipSamplers(clip, locals, playTimes, boneNodes);
             if (layer != null) layers[stem] = (layer, playTimes);
             stats[stem] = ClipStats(locals, boneNodes);
+            // per-bone median length (relative to the mesh) for the cross-clip consensus check
+            var med = new Dictionary<int, float>();
+            for (var b = 0; b < locals.Length; b++)
+            {
+                if (locals[b] is not { Length: > 0 } keys) continue;
+                var par = boneNodes[b].ParentIndex;
+                if (par < 0 || boneNodes[par].ParentIndex < 0) continue;
+                var restLen = meshPose[b].Translation.Size();
+                if (restLen < 1f) continue;
+                var r = keys.Select(k => k.Translation.Size() / restLen).OrderBy(x => x).ToArray();
+                med[b] = r[r.Length / 2];
+            }
+            clipLengths[stem] = med;
         }
         loaded = loaded.OrderBy(x => x.Seq.AdditiveAnimType != EAdditiveAnimationType.AAT_None).ToList();
+
+        // bForceRootLock: the engine replaces the root bone's whole transform while the
+        // clip plays (UAnimSequence::ResetRootBoneForRootMotion), per RootMotionRootLock.
+        // Rex death clips key the root at scale 2.43 that the game never shows because of it.
+        // bEnableRootMotion moves the actor instead of the root bone, which looks the same
+        // as an animated root, so the motion is kept and only recorded.
+        void ApplyRootLock(string stem, UAnimSequence seq, FTransform[]?[] locals)
+        {
+            if (!seq.GetOrDefault<bool>("bForceRootLock") || locals.Length == 0 || locals[0] is not { Length: > 0 } root)
+                return;
+            var mode = seq.GetOrDefault<ERootMotionRootLock>("RootMotionRootLock");
+            FTransform locked = mode switch
+            {
+                ERootMotionRootLock.RefPose => meshPose[0],
+                ERootMotionRootLock.AnimFirstFrame => root[0],
+                ERootMotionRootLock.Zero => FTransform.Identity,
+                _ => throw new NotSupportedException($"RootMotionRootLock {mode} is not implemented"),
+            };
+            for (var f = 0; f < root.Length; f++) root[f] = locked;
+        }
 
         // Rebuilds an additive clip as an absolute one, the way the engine composes it.
         // Every additive kind and base-pose type is handled explicitly; an unknown one
@@ -720,6 +794,9 @@ public static class Program
                             frame = animSeq.RefFrameIndex,
                         }
                         : null,
+                    forceRootLock = animSeq.GetOrDefault<bool>("bForceRootLock")
+                        ? animSeq.GetOrDefault<ERootMotionRootLock>("RootMotionRootLock").ToString() : null,
+                    enableRootMotion = animSeq.GetOrDefault<bool>("bEnableRootMotion"),
                     codec = animSeq.CompressedDataStructure switch
                     {
                         FACLCompressedAnimData => "acl",
@@ -759,9 +836,42 @@ public static class Program
             }).ToArray(),
         });
 
+        // Cross-clip consensus: a bone whose typical length in one clip differs from its
+        // typical length across the creature's clips is a decode error (an offset applied
+        // twice shows up in a few clips, not all). A consensus that differs from the mesh is
+        // the animation rig's own proportion, shown faithfully (Animation retargeting).
+        var consensus = new Dictionary<int, float>();
+        foreach (var b in clipLengths.Values.SelectMany(m => m.Keys).Distinct())
+        {
+            var v = clipLengths.Values.Where(m => m.ContainsKey(b)).Select(m => m[b]).OrderBy(x => x).ToArray();
+            if (v.Length >= 3) consensus[b] = v[v.Length / 2];
+        }
+        // Authored squash/stretch moves one or two bones (RockDrake pulls its head in while
+        // charging); a decode error is systemic and moves many bones of the clip at once.
+        var crossClip = new Dictionary<string, string>();
+        var lengthNotes = new Dictionary<string, string>();
+        foreach (var (stem, med) in clipLengths)
+        {
+            var measured = med.Where(kv => consensus.ContainsKey(kv.Key)).ToList();
+            var off = measured.Where(kv => Math.Abs(kv.Value - consensus[kv.Key]) / consensus[kv.Key] > 0.3f).ToList();
+            if (off.Count == 0) continue;
+            var list = string.Join(", ", off.Take(6).Select(kv => $"{boneNames[kv.Key]} x{kv.Value:0.##} (usually x{consensus[kv.Key]:0.##})"));
+            if (off.Count >= 3 && off.Count > 0.25 * measured.Count)
+                crossClip[stem] = $"{off.Count} of {measured.Count} bones off their usual length: {list}";
+            else
+                lengthNotes[stem] = list;
+        }
+        foreach (var (stem, why) in crossClip) warnings.Add($"{stem}: SUSPECT {why}");
+        var rigDiff = consensus.Where(kv => Math.Abs(kv.Value - 1f) > 0.15f).Select(kv => $"{boneNames[kv.Key]} x{kv.Value:0.##}").ToList();
+        if (rigDiff.Count > 0)
+            warnings.Add($"animation rig bone lengths differ from the mesh (kept: the game uses clip translations) on: {string.Join(", ", rigDiff)}");
+
         WriteJson(Path.Combine(NameDir(p), "json", $"{p.Name}_report.json"), new
         {
             dino = p.Name,
+            crossClipSuspects = crossClip,
+            boneLengthNotes = lengthNotes,
+            translationRetargeting = modeCounts,
             mesh = $"{p.Name}.glb",
             joints = baseSkin.JointNames.Length,
             clips = report,
@@ -786,7 +896,43 @@ public static class Program
         return 2 * Math.Acos(Math.Min(1.0, dot)) <= RestRotTol;
     }
 
-    private sealed record SkeletonRef(string[] Names, int[] Parents, FTransform[] Pose);
+    private sealed record SkeletonRef(string[] Names, int[] Parents, FTransform[] Pose, byte[]? RetargetModes);
+
+    /// <summary>
+    /// Per-bone EBoneTranslationRetargetingMode from the USkeleton's BoneTree property
+    /// (TArray&lt;FBoneNode&gt;), read from the raw export: the property stream is unversioned,
+    /// BoneTree is its first property, and each element is a one-property struct
+    /// (uint16 fragment header, optional zero-mask byte, enum value byte when non-default).
+    /// Returns null when the layout does not match (the caller then assumes Animation and warns).
+    /// </summary>
+    private static byte[]? ReadBoneTreeModes(CUE4Parse.UE4.Assets.IoPackage pkg, byte[] data, int boneCount)
+    {
+        try
+        {
+            var exportsSize = pkg.ExportMap.Sum(e => (long)e.CookedSerialSize);
+            var skelExport = pkg.ExportMap.First(e => pkg.ResolveObjectIndex(e.ClassIndex)?.Name.Text == "Skeleton");
+            var o = (int)(data.Length - exportsSize + (long)skelExport.CookedSerialOffset);
+            ushort frag;
+            do { frag = BitConverter.ToUInt16(data, o); o += 2; } while ((frag & 0x100) == 0);
+            if (BitConverter.ToInt32(data, o) != boneCount) return null;
+            o += 4;
+            var modes = new byte[boneCount];
+            for (var i = 0; i < boneCount; i++)
+            {
+                frag = BitConverter.ToUInt16(data, o); o += 2;
+                var hasZero = (frag & 0x80) != 0;
+                var valueNum = frag >> 9;
+                if ((frag & 0x7F) != 0 || valueNum != 1) return null; // not the expected one-field struct
+                var zeroMask = hasZero ? data[o++] : (byte)0;
+                modes[i] = (zeroMask & 1) != 0 ? (byte)0 : data[o++];
+            }
+            return modes;
+        }
+        catch (Exception e) when (e is ArgumentException or IndexOutOfRangeException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// Reads a USkeleton's FReferenceSkeleton straight from the package bytes.
@@ -836,7 +982,8 @@ public static class Program
                     Scale3D = new FVector((float)D(t + 56), (float)D(t + 64), (float)D(t + 72)),
                 };
             }
-            hits.Add(new SkeletonRef(boneNames, parents, pose));
+            hits.Add(new SkeletonRef(boneNames, parents, pose,
+                pkg is CUE4Parse.UE4.Assets.IoPackage io ? ReadBoneTreeModes(io, data, n) : null));
         }
         if (hits.Count != 1)
             throw new InvalidDataException($"{path}: expected one reference skeleton in the export bytes, found {hits.Count}");
@@ -844,10 +991,11 @@ public static class Program
     }
 
     /// <summary>
-    /// Physical plausibility of a decoded clip. Creature animation does not scale bones
-    /// or stretch them, so either one means a decode error (the additive-scale and
-    /// additive-base bugs both showed up exactly this way). Root and its direct children
-    /// carry root motion / pelvis travel and are exempt from the length test.
+    /// Physical plausibility of a decoded clip. Creature animation does not scale bones,
+    /// and its bone-length changes are smooth; a bone scaled, or a length that is extreme,
+    /// constantly off, or jumping, means a decode error (the additive-scale bug showed up
+    /// as x2 scale). Root and its direct children carry root motion / pelvis travel and
+    /// are exempt from the length test.
     /// </summary>
     private static string? PlausibilityProblem(FTransform[]?[] locals, FTransform[] rest, AnimGlbWriter.BoneNode[] bones, string[] names)
     {
@@ -859,14 +1007,22 @@ public static class Program
                 var s = k.Scale3D;
                 if (Math.Max(Math.Abs(s.X - 1), Math.Max(Math.Abs(s.Y - 1), Math.Abs(s.Z - 1))) > 0.25f)
                     return $"bone {names[b]} scaled to ({s.X:0.##}, {s.Y:0.##}, {s.Z:0.##})";
-                var parent = bones[b].ParentIndex;
-                if (parent < 0 || bones[parent].ParentIndex < 0) continue;
-                var restLen = rest[b].Translation.Size();
-                if (restLen < 1f) continue; // < 1 cm: ratios meaningless
-                var ratio = k.Translation.Size() / restLen;
-                if (ratio > 2f || ratio < 0.5f)
-                    return $"bone {names[b]} length x{ratio:0.##} of rest";
             }
+            var parent = bones[b].ParentIndex;
+            if (parent < 0 || bones[parent].ParentIndex < 0) continue;
+            var restLen = rest[b].Translation.Size();
+            if (restLen < 1f) continue; // < 1 cm: ratios meaningless
+            // Authored squash/stretch is smooth (Dodo-eat compresses its neck to 0.36 and
+            // eases back). Decode errors are extreme, constant (an offset added twice is
+            // x2 on every frame) or discontinuous.
+            var ratios = keys.Select(k => k.Translation.Size() / restLen).ToArray();
+            var lo = ratios.Min();
+            var hi = ratios.Max();
+            if (lo < 0.05f || hi > 4f)
+                return $"bone {names[b]} length x{(lo < 0.25f ? lo : hi):0.##} of rest";
+            for (var f = 1; f < ratios.Length; f++)
+                if (Math.Abs(ratios[f] - ratios[f - 1]) > 0.4f)
+                    return $"bone {names[b]} length jumps x{ratios[f - 1]:0.##} -> x{ratios[f]:0.##} between frames {f - 1} and {f}";
         }
         return null;
     }
