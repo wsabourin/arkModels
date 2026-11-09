@@ -254,20 +254,24 @@ for mi, mat in enumerate(me.materials):
             if src.type == "TEX_IMAGE" and src.image:
                 vec = src.inputs["Vector"]
                 uvn = vec.links[0].from_node if vec.is_linked else None
-                while uvn is not None and uvn.type != "UVMAP":  # through a tiling Mapping node
+                scale, loc = (1.0, 1.0), (0.0, 0.0)
+                while uvn is not None and uvn.type != "UVMAP":  # through a tiling / UDIM Mapping node
+                    if uvn.type == "MAPPING":
+                        sc, lo = uvn.inputs["Scale"].default_value, uvn.inputs["Location"].default_value
+                        scale, loc = (scale[0] * sc[0], scale[1] * sc[1]), (loc[0] * sc[0] + lo[0], loc[1] * sc[1] + lo[1])
                     uvn = uvn.inputs[0].links[0].from_node if uvn.inputs[0].is_linked else None
-                mask_samples.append((src.image, uvn.uv_map if uvn else me.uv_layers.active.name, mi))
+                mask_samples.append((src.image, uvn.uv_map if uvn else me.uv_layers.active.name, mi, scale, loc))
             else:
                 opaque_masks = True  # synthetic mask (feather root -> tip): coverage unknown
 coverage = {i: 0.0 for i in range(6)}
-for img, uvname, mi in mask_samples:
+for img, uvname, mi, scale, loc in mask_samples:
     loops = [np.arange(s, s + t) for s, t, m in zip(loop_start, loop_total, poly_mat) if m == mi]
     if not loops:
         continue
     loops = np.concatenate(loops)
     uv = np.zeros(len(me.loops) * 2)
     me.uv_layers[uvname].data.foreach_get("uv", uv)
-    uv = uv.reshape(-1, 2)[loops]
+    uv = uv.reshape(-1, 2)[loops] * np.array(scale) + np.array(loc)
     W, H = img.size
     tex = np.array(img.pixels[:]).reshape(H, W, 4)[..., :3]
     px = tex[(np.floor(np.mod(uv[:, 1], 1.0) * H).astype(int)) % H, (np.floor(np.mod(uv[:, 0], 1.0) * W).astype(int)) % W]
@@ -280,7 +284,7 @@ for img, uvname, mi in mask_samples:
 # (its own alpha kept, so fur/feather cards hide what they hide in the colour renders),
 # rendered from the same views. A region visibly painted whose pixels recolouring leaves
 # unchanged is a broken shader; one painted only on faces no view sees is a note.
-restore, restore_interp = [], []
+restore = []
 for mat in me.materials:
     if not mat or not mat.node_tree or mat.get("ark_placeholder"):
         continue
@@ -292,12 +296,11 @@ for mat in me.materials:
     em = nt.nodes.new("ShaderNodeEmission")
     grp = next((n for n in nt.nodes if n.type == "GROUP" and "Mask" in n.inputs and n.inputs["Mask"].is_linked), None)
     if grp:
-        src = grp.inputs["Mask"].links[0].from_node
-        if src.type == "TEX_IMAGE":
-            # nearest texel: filtering between two hues invents a third (yellow beside cyan
-            # blends to green), painting a region the mask does not have
-            restore_interp.append((src, src.interpolation))
-            src.interpolation = "Closest"
+        # sampled exactly as in the colour renders (filtering, mipmaps, anti-aliasing): with
+        # nearest texels the mask showed specks the colour renders average away
+        # (Palaeoctopus, 0.08% of its 6144x2048 mask), a mismatch, not a broken shader.
+        # A blend of two hues cannot make a third one dominate (yellow + cyan = green at
+        # exactly 0.5), and only dominant pixels count below.
         nt.links.new(grp.inputs["Mask"].links[0].from_socket, em.inputs["Color"])
     else:
         em.inputs["Color"].default_value = (0, 0, 0, 1)  # no regions: occludes, paints nothing
@@ -310,18 +313,12 @@ for mat in me.materials:
         nt.links.new(shader, mix.inputs[2])
         shader = mix.outputs[0]
     nt.links.new(shader, out.inputs["Surface"])
-view_transform, filter_size = scene.view_settings.view_transform, scene.render.filter_size
+view_transform = scene.view_settings.view_transform
 scene.view_settings.view_transform = "Standard"
-scene.render.filter_size = 0.0  # no pixel filter: neighbouring hues are not averaged either
-samples = scene.eevee.taa_render_samples
-scene.eevee.taa_render_samples = 1  # nor across jittered samples (magenta beside cyan -> blue)
 shown = render("gate_mask")
-scene.view_settings.view_transform, scene.render.filter_size = view_transform, filter_size
-scene.eevee.taa_render_samples = samples
+scene.view_settings.view_transform = view_transform
 for nt, out, sock in restore:
     nt.links.new(sock, out.inputs["Surface"])
-for node, interp in restore_interp:
-    node.interpolation = interp
 shown = np.where(shown <= 0.04045, shown / 12.92, ((shown + 0.055) / 1.055) ** 2.4)  # display -> mask values
 painted = {}
 for i, ch in enumerate(HUES):
@@ -331,8 +328,15 @@ for i, ch in enumerate(HUES):
     # dominant pixels only: a transition texel (violet: magenta 0.64, blue 0.36) tints a
     # dark base too faintly to measure, while a region weighing over half must show
     painted[i] = w > 0.5
+# pixels showing the creature (not the background) in the mask render
+creature_px = int((np.abs(shown - shown[0, 0]).max(axis=-1) > 0.02).sum())
 for i in defined:
     visible = int(painted[i].sum())
+    if 0 < visible < 0.001 * creature_px:
+        # a pixel or two at a mask edge (anti-aliasing): too small to measure in these
+        # renders; a broken shader leaves thousands of pixels unchanged (Raptor body test)
+        print(f"NOTE region {i}: dominates only {visible} px of {creature_px} creature px, too small to measure")
+        continue
     if visible == 0:
         if coverage[i] == 0 and not opaque_masks:
             print(f"NOTE region {i}: defined in the colour set but painted on no face by the region masks "

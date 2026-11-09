@@ -234,6 +234,45 @@ def image(stem, non_color):
     return img
 
 
+def png_size(path):
+    """(width, height) from a PNG header."""
+    import struct
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24]) if head[:8] == b"\x89PNG\r\n\x1a\n" else (0, 0)
+
+
+CURRENT_MATERIAL = None  # the material being built (tex_node reads its faces' UV extent)
+_uv_tiles = {}
+
+
+def uv_tiles(index, mat):
+    """How many UDIM tiles the faces of `mat` span in U and V on UV set `index`."""
+    import math as _m
+    import numpy as np
+    key = (index, mat.name if mat else None)
+    if key not in _uv_tiles:
+        me = dino.data
+        uv = np.zeros(len(me.loops) * 2)
+        me.uv_layers[index].data.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2)
+        if mat is not None:
+            slot = next((i for i, x in enumerate(me.materials) if x == mat), None)
+            pm = np.zeros(len(me.polygons), int)
+            me.polygons.foreach_get("material_index", pm)
+            ls = np.zeros(len(me.polygons), int)
+            me.polygons.foreach_get("loop_start", ls)
+            lt = np.zeros(len(me.polygons), int)
+            me.polygons.foreach_get("loop_total", lt)
+            sel = [np.arange(a, a + b) for a, b, m in zip(ls, lt, pm) if m == slot]
+            uv = uv[np.concatenate(sel)] if sel else uv[:0]
+        if len(uv) == 0 or uv.min() < -1e-4:
+            _uv_tiles[key] = (1, 1)
+        else:
+            _uv_tiles[key] = (max(1, _m.ceil(uv[:, 0].max() - 1e-4)), max(1, _m.ceil(uv[:, 1].max() - 1e-4)))
+    return _uv_tiles[key]
+
+
 def tex_node(nt, stem, uv_index, non_color=False, tiling=1.0):
     t = nt.nodes.new("ShaderNodeTexImage")
     t.image = image(stem, non_color)
@@ -241,6 +280,24 @@ def tex_node(nt, stem, uv_index, non_color=False, tiling=1.0):
     uv = nt.nodes.new("ShaderNodeUVMap")
     uv.uv_map = dino.data.uv_layers[uv_index].name
     src = uv.outputs[0]
+    # UDIM in one virtual texture: the texture is exactly N:1 and the faces' UVs run past 1
+    # but within N tiles (Lumina: UVs 0..4, T_Lumina_colorized_BC 16384x4096), so tile n is
+    # the n-th of N parts of the strip: sample at U/N. Wrapping instead overlays every tile on the whole
+    # image. A square texture under UVs past 1 (fur cards, Mammoth) keeps wrapping.
+    tiles_u, tiles_v = uv_tiles(uv_index, CURRENT_MATERIAL)
+    w, h = png_size(os.path.join(tex_dir, f"{stem}.png"))  # image.size is 0 until pixels load
+    strip = w // h if h and w % h == 0 else 1  # an N:1 texture holds N tiles side by side
+    # the faces use tiles within the strip (Lumina's wings only tile 3 of 4)
+    if strip > 1 and 1 < tiles_u <= strip and tiles_v == 1:
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.label = f"UDIM {strip}x1"
+        mp.inputs["Scale"].default_value = (1.0 / strip, 1.0, 1.0)
+        nt.links.new(src, mp.inputs["Vector"])
+        src = mp.outputs[0]
+        if tiling != 1.0:
+            raise SystemExit(f"texture {stem}: UDIM strip with Tiling {tiling} is not implemented")
+    elif tiles_v > 1 and strip == 1 and h and w * tiles_v == h * tiles_u:
+        raise SystemExit(f"texture {stem}: {tiles_u}x{tiles_v} UDIM tiles (more than one row) are not implemented")
     if tiling != 1.0:
         # the material samples at UV * Tiling in Unreal's top-left UV space; the
         # glTF import flipped V, so scale about the top edge (v' = T*v + 1 - T)
@@ -400,6 +457,7 @@ for m in manifest["materials"]:
         raise SystemExit(f"material {m['name']} from the manifest is not on the mesh "
                          f"(mesh has {[x.name for x in dino.data.materials]}; slot order from the mesh bytes: "
                          f"{manifest.get('materialSlots') or 'unavailable'})")
+    CURRENT_MATERIAL = mat
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -428,11 +486,16 @@ for m in manifest["materials"]:
     if base is None:
         # no texture the master's parameters identify as a base colour (glass, fire cards,
         # unreadable masters): a flat placeholder, reported so it is never mistaken for done
+        # effect cards and glass (fire overlays, beams) are not the creature's surface: the
+        # placeholder is see-through, so it does not hide or masquerade as skin (Lumina's fire
+        # cards read as grey webbing on the legs). Material tagged; set alpha to show it.
         bsdf.inputs["Base Color"].default_value = (0.5, 0.5, 0.5, 1.0)
+        bsdf.inputs["Alpha"].default_value = 0.0
+        mat.surface_render_method = "DITHERED"
         params = sorted({t.get("parameter") or t["name"] for t in texs if t["role"] != "unused"})
         print(f"WARNING material {m['name']}: no base texture (master {(m.get('master') or '?').rsplit('/', 1)[-1]}, "
-              f"textures {params or 'none'}); flat grey placeholder")
-        mat["ark_placeholder"] = "no base texture"  # the gates look through it
+              f"textures {params or 'none'}); see-through placeholder")
+        mat["ark_placeholder"] = "no base texture (effect/glass); see-through, set Alpha to show"
         built.append((m["name"], "placeholder: no base texture"))
         continue
     normal = pick(texs, "normal", near=base)

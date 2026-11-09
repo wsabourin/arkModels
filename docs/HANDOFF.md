@@ -256,6 +256,13 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   on UV0, the card atlas layout, the mask scatters region colours as noise). Or, when the feather instance names exactly a "…tip…" region plus
   one other `ColorN` (Raptor), root → tip along the card (`frac(UV0.v)`, smoothstep
   0.55–0.8). Opacity: `Fur Opacity` R > 0.5, dithered.
+- **UDIM strips:** some creatures lay their UVs over several UDIM tiles (Lumina 0–4 in U,
+  wings in tile 3) and ship one virtual texture holding the tiles side by side (16384×4096,
+  exactly 4:1). When a texture is exactly N:1 and the material's faces run past U = 1 but
+  stay within N tiles, `tex_node` samples at U/N (a `Mapping` node labelled `UDIM Nx1`).
+  Wrapping instead overlays every tile on the whole image (scrambled patches). Square
+  textures under UVs past 1 (fur cards) keep wrapping; several rows of tiles stop the
+  build. The image size is read from the PNG header (`image.size` is 0 until loaded).
 - Normal maps: Unreal DirectX-style, so the green channel is flipped.
 - Preview exposure: sun 1.5 + world 0.12 reproduces the wiki renders at the game-given
   feather factor. The blend ships this rig (`ARK Sun`, `ARK World`, `ARK Camera`).
@@ -374,8 +381,10 @@ adjustments) are poses the game blends at runtime. Tagged `ark_kind: pose`.
 - **Texture alpha** is loaded as `CHANNEL_PACKED`: Unreal alpha is a data channel
   (emissive or roughness masks), and straight alpha would premultiply the base colour by
   it, which blackened BrainSlug, Eel and Phoenix (base alpha ≈ 0).
-- **Placeholders:** a material with no base texture (effect cards, glass) is flat grey,
-  printed as a `WARNING` and tagged `ark_placeholder`.
+- **Placeholders:** a material with no base texture (effect cards, glass: Lumina's fire
+  cards, Boaratos' fire cards) is **see-through** (alpha 0, dithered), printed as a
+  `WARNING` and tagged `ark_placeholder`; set its Alpha to show it. Opaque grey cards read
+  as part of the creature (Lumina's looked like webbing on the legs).
 - **Actions:**
   - Each action is rest-filled: every bone channel it doesn't animate gets constant
     identity keys. Blender otherwise keeps the previous action's values, which leaked
@@ -412,11 +421,15 @@ inert.
   render per region with that region set to a vivid colour, against an all-grey baseline,
   plus a **mask render**: every material emits its region mask (its own alpha kept, so
   fur/feather cards hide what they hide), which shows where each region is *visibly*
-  painted (nearest-texel sampling, no pixel filter, one sample: filtering between two
-  hues invents a third, yellow beside cyan reads as green). A region that **dominates**
-  pixels (weight > 0.5) which recolouring leaves unchanged **fails** (a broken shader:
-  black base, zero gain, wrong UV set); transition texels (violet: magenta 0.64, blue
-  0.36) tint a dark base too faintly to measure and are not counted. A region painted only on faces no view sees
+  painted. It samples exactly like the colour renders (filtering, mipmaps, anti-aliasing):
+  nearest texels showed specks the colour renders average away (Palaeoctopus). A region
+  that **dominates** pixels (weight > 0.5) which recolouring leaves unchanged **fails** (a
+  broken shader: black base, zero gain, wrong UV set). A blend of two hues cannot make a
+  third dominate (yellow + cyan = green at exactly 0.5), and transition texels (violet:
+  magenta 0.64, blue 0.36) tint a dark base too faintly to measure, so neither counts. A
+  region dominating under 0.1% of the creature's rendered pixels is a "too small to
+  measure" `NOTE` (Pachy: 1 px at a mask edge); a broken body leaves thousands unchanged
+  (proven by zeroing the Raptor body's gain). A region painted only on faces no view sees
   is a `NOTE` with its share of the masked faces (sampled at the faces' UVs, wrapped like
   the game's sampler); one painted on no face is a `NOTE` too (it cannot show in game).
   Two regions strongly changing the same pixels fail. Placeholder materials are
