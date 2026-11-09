@@ -356,12 +356,12 @@
     "folder": "LifeLabyrinth/Direbear",
     "path": "ShooterGame/Content/ASA/Dinos/LifeLabyrinth/Direbear/Direbear_LL_Character_BP",
     "variant": null,
-    "mesh": "SK_BearHarness",
+    "mesh": "Direbear_New",
     "otherMeshes": 1,
     "colorSet": true,
-    "materials": 1,
+    "materials": 3,
     "clips": 49,
-    "notes": "mesh inherited through Direbear_LL_Character_BP -\u003E Direbear_Character_BP; BP imports 2 skeletal meshes; using SK_BearHarness (49 clips; others: Direbear_New 49 clips)"
+    "notes": "mesh inherited through Direbear_LL_Character_BP -\u003E Direbear_Character_BP; BP imports 2 skeletal meshes; using Direbear_New (49 clips; others: SK_BearHarness 49 clips); material DireBear_new_colorized_MIC: inherits 6 texture parameters from parent instance MI_ASA_Dino"
   },
   {
     "name": "Direwolf_LL",

@@ -101,6 +101,17 @@ def head_pos(action):
 
 
 HEAD = find_head(arm)
+
+
+def head_joint(action):
+    """World position of the head bone's joint at the action's first frame."""
+    arm.animation_data.action = action
+    if action.slots:
+        arm.animation_data.action_slot = action.slots[0]
+    scene.frame_set(int(action.frame_start))
+    return arm.matrix_world @ arm.pose.bones[HEAD.name].head
+
+
 # Head geometry: vertices whose weights on the head bone and every bone below it sum past
 # one half. The head bone found by structure (jaw/eye common ancestor, e.g. Neck_Top_Jnt)
 # often carries few weights itself; its children (head, jaw, eyes) carry the head.
@@ -121,6 +132,9 @@ if HEAD is None:
     print("AIM no head bone found (no jaw/eye bones or head-named bone), skipped")
 elif {"Center", "Up", "Dwn", "Lft", "Rit"} <= aims.keys():
     c, up, dn, lf, rt = (head_pos(aims[k]) for k in ("Center", "Up", "Dwn", "Lft", "Rit"))
+    # and the head joint itself: on a manta the head subtree is most of the flat body, so
+    # pitching up raises the joint 8 cm while the body's centroid swings forward and down
+    jc, jup, jdn = (head_joint(aims[k]) for k in ("Center", "Up", "Dwn"))
     fwd = c - arm.matrix_world @ arm.pose.bones[0].head
     fwd.z = 0
     fwd.normalize()
@@ -130,8 +144,10 @@ elif {"Center", "Up", "Dwn", "Lft", "Rit"} <= aims.keys():
     zs = [(dino.matrix_world @ v.co).z for v in dino.data.vertices]
     tol = 0.01 * (max(zs) - min(zs))
     checks = {
-        "Up above Center": up.z > c.z + tol,
-        "Dwn below Center": dn.z < c.z - tol,
+        # either measure going the named way passes; a wrongly composed clip (mesh-space
+        # offsets applied as local, swapped clips) moves both the wrong way
+        "Up above Center": up.z > c.z + tol or jup.z > jc.z + tol,
+        "Dwn below Center": dn.z < c.z - tol or jdn.z < jc.z - tol,
         "Lft and Rit on opposite sides": (lf - c).dot(side) * (rt - c).dot(side) < 0,
     }
     print("AIM " + ", ".join(f"{k}: {'ok' if v else 'FAIL'}" for k, v in checks.items()))

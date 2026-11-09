@@ -138,7 +138,9 @@ some creature.
 - **Mesh:** a BP also imports saddle/platform/turret meshes. The creature mesh is the one
   whose skeleton has the **most animation sequences**; ties (meshes sharing a skeleton:
   `IceKaiju`, `IceKaijuSaddle`, `SK_IceKaiju_SpawnIn`) go to the exact name, then the name
-  contained, then the shortest name. A BP with no mesh import anywhere (IceKaiju loads it
+  contained, then the BP's folder, then a name that does not extend another candidate's
+  (`Hyaenodon_Anime` is a variant of `Hyaenodon`), then the **larger package** (the body
+  outweighs gear: Direbear_LL's `SK_BearHarness` vs `Direbear_New`), then the shortest name. A BP with no mesh import anywhere (IceKaiju loads it
   at runtime) gets the mesh in its folders built on the skeleton its imported clips use.
 - **Abstract parents:** a BP with no mesh that other creature BPs extend (`Axolotl`,
   `DinoCompanion`) is labelled by `list --details` and skipped by the batch.
@@ -350,7 +352,10 @@ inert.
   vertices are those whose weights on the head bone **and every bone below it** sum past
   0.5 (the structural head, e.g. `Neck_Top_Jnt`, carries few weights itself; with only its
   own group the set was empty and 10 creatures failed). Up/Dwn must move by more than 1%
-  of the creature's height (Piranha, 0.36 m, raises its head 7 mm). Clip names match with `-` or `_` and either
+  of the creature's height (Piranha, 0.36 m, raises its head 7 mm), measured on the head
+  centroid **or** the head joint (a manta's head subtree is most of its flat body: pitching
+  up raises the joint 8 cm while that centroid swings forward); a wrong clip moves both
+  the wrong way. Clip names match with `-` or `_` and either
   spelling (`Aim-Down`, `Aim_Left`). The head is found by structure (`scripts/ark_rig.py`:
   common ancestor of the jaw and eye bones; Doedicurus has no head bone).
 - **Colours:** rendered from **six views** (four three-quarter views, top, bottom). One

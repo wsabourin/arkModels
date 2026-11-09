@@ -157,6 +157,11 @@ public static class Discovery
         return result;
     }
 
+    /// <summary>A package's cooked size (export data plus bulk and optional bulk data).</summary>
+    private static long PackageBytes(DefaultFileProvider provider, string path) =>
+        new[] { ".uasset", ".ubulk", ".uptnl" }
+            .Sum(ext => provider.Files.TryGetValue(path + ext, out var f) ? f.Size : 0L);
+
     private static List<(string Path, string[] Classes)> Imports(IoPackage pkg) =>
         pkg.ImportedPackages.Value
             .Where(ip => ip != null)
@@ -255,6 +260,14 @@ public static class Discovery
             .ThenByDescending(m => Core(m).Equals(dinoName, StringComparison.OrdinalIgnoreCase))
             .ThenByDescending(m => Core(m).Contains(dinoName, StringComparison.OrdinalIgnoreCase))
             .ThenByDescending(m => Dir(m).StartsWith(Dir(bpPath), StringComparison.OrdinalIgnoreCase))
+            // then structure: the creature's body outweighs gear on the same skeleton
+            // (Direbear_LL: SK_BearHarness and Direbear_New, 49 clips each, neither name
+            // matching; the shortest name picked the harness)
+            // a name extending another candidate's is a variant of it (Hyaenodon_Anime of
+            // Hyaenodon, IceKaijuSaddle of IceKaiju)
+            .ThenBy(m => meshes.Any(o => o != m && Core(m).Length > Core(o).Length &&
+                                         Core(m).StartsWith(Core(o), StringComparison.OrdinalIgnoreCase)))
+            .ThenByDescending(m => PackageBytes(provider, m))
             .ThenBy(m => Core(m).Length)
             .First();
         var otherMeshes = meshes.Where(m => m != mesh).ToList();

@@ -1,9 +1,9 @@
 # Batch build summary
 
-Generated 2026-11-09 12:59 by `scripts/batch_build.py`; 237 of 237 listed creatures run.
+Generated 2026-11-09 13:07 by `scripts/batch_build.py`; 237 of 237 listed creatures run.
 
-- **pass** (all gates): 215
-- **fail**: 22
+- **pass** (all gates): 217
+- **fail**: 20
 - **timeout**: 0
 
 Passing is not the same as correct: the gates check structure, motion and that each
@@ -31,10 +31,6 @@ Ceratosaurus_ASA
 ### 1 × suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_thigh_muscle_N length jumps xN -> xN between frames N and N; bone c_neck_muscle_N length jumps xN -> xN between f
 
 DarkPegasus
-
-### 1 × blend gates :: GATE FAIL: aim check: no vertices weighted to the head bone c_head or below it; aim semantics: Up above Center violated; aim semantics: Dwn below Center violate
-
-Direbear_LL
 
 ### 1 × suspect clips (see above) :: discover: material slot order unavailable (<path> material slot array not found in the raw bytes); only needed if the mesh's slots are unnamed
 
@@ -72,10 +68,6 @@ Achatina
 
 Ichthyornis
 
-### 1 × blend gates :: GATE FAIL: aim semantics: Up above Center violated
-
-Manta
-
 ### 1 × suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleBN xN (
 
 Tusoteuthis
@@ -83,10 +75,10 @@ Tusoteuthis
 ## Passing builds with checks that could not run
 
 - aim check skipped (no aim set or no head found): 70: Amargasaurus, Andrewsarchus, AngelFox, Archelon_ASA, Axolotl_Small, Basilisk, Bison, BoaFrill, BrainSlug, Cat, Cerberus, Chameleon, Cherufe, Cnidaria, Concavenator, Crab, Cryolophosaurus, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dinopithecus, Doggo, Dreadnoughtus, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, Fasola, FireLion, Gigant, Gigantoraptor, GrandTortugar, Griffin, IceKaiju, Iceworm_Queen, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kaprosuchus, LionfishLion, Mek, Moth, Neophyte, Parrot, Ptero, Sarco, Shapeshifter_Small, Shastasaurus, SnowDragon, SnowMonster, SpineyLizard, SpiritBear, Stego, Therizino, VREndDrone, VRGigant, ValMegaraptor, Vulture, Xiphactinus_ASA, YiLing, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
-- no wiki reference (regions not compared): 135: Allo, Amargasaurus, Andrewsarchus, AngelFox, Ankylo, Ant, Archa, Archelon_ASA, Axolotl_Small, Bat, Beaver, Bee, Bee_Queen, Bigfoot, BoaFrill, Bot, BrainSlug, BunnyOviraptor, Carno, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Crab, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Defender, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dilo, DinoCompanion, Dinopithecus, Diplocaulus, Direbear, DodoRex, DodoWyvern, Doggo, Dolphin, Dragonfly, DungBeetle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, FireLion, FlyingAnt, ForestKaiju, Galli, GiantTurtle, Gorilla, Griffin, Helicoprion, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Jackalope, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kentro, KingKaiju, LanternGoat, LanternLizard, LanternPug, LavaGolem, LionfishLion, Lunar_Salmon, Lystro, Maelizard, Manticore, MilkGlider, MoleRat, Monkey, Mosa, Moth, Neophyte, Owl, Pachyrhino, Para, Pela, Ptero, Quetz, RaceDolphin, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Saber, Salmon, Sauropod, Scorpion, Shapeshifter_Small, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, SpiritBear, TerrorBird, Toad, Trike, Tropeognathus, Turtle, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
-- review notes (one or two bones scaled, stretched or jumping): 215: Allo, Amargasaurus, Andrewsarchus, AngelFox, Angler, Ankylo, Ant, Archa, Archelon_ASA, Argent, Axolotl_Small, Baryonyx, Basilisk, Basilosaurus, Bat, Beaver, Bee, Bee_Queen, Bigfoot, Bison, BoaFrill, Boaratos, Bot, BrainSlug, BunnyOviraptor, Carcha, Carno, Cat, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Compy, Concavenator, Crab, Cryolophosaurus, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dilo, Dimetro, Dimorph, DinoCompanion, Dinopithecus, Diplocaulus, Diplodocus, Direbear, Direwolf, Direwolf_LL, Dodo, DodoRex, DodoWyvern, Doed, Doggo, Dolphin, Dragonfly, Dreadnoughtus, DungBeetle, Dunkle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Enforcer, Exosuit, Fasola, FireLion, FlyingAnt, ForestKaiju, Gacha, Galli, GiantTurtle, Gigant, Gigantoraptor, Gorilla, GrandTortugar, Griffin, Helicoprion, Hesperornis, Hyaenodon, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Iguanodon, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kairuku, Kaprosuchus, Kentro, KingKaiju, LanternBird, LanternGoat, LanternLizard, LanternPug, LavaGolem, Leedsichthys, LionfishLion, Liopleurodon, Lunar_Salmon, Lystro, Maelizard, Mammoth, Manticore, Mantis, Megalania, Megalodon, Megalosaurus, Megatherium, Mek, Microraptor, MilkGlider, MoleRat, Monkey, Mosa, Moschops, Moth, Neophyte, Otter, Oviraptor, Owl, Pachy, Pachyrhino, Para, Paracer, Parrot, Pegomastax, Pela, Phiomia, Phoenix, Piranha, Plesiosaur, Procoptodon, Ptero, Purlovia, Quetz, RaceDolphin, RaceSnow_Saber, Raptor, Rare_Lunar_Salmon, Rex, Rhino, Rhynio, RockDrake, RockGolem, RubbleGolem, Saber, Salmon, Sarco, Sauropod, Scorpion, Scout, Shapeshifter_Small, Shastasaurus, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, Spino, SpiritBear, Stego, Tapejara, TerrorBird, Therizino, Thylacoleo, Titanosaur, Toad, Trike, Troodon, Tropeognathus, Turkey, Turtle, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xenomorph, Xiphactinus_ASA, Yeti, YiLing, YoungIceFox_DinoCompanion, Yutyrannus, Zeppelin, camelsaurus
+- no wiki reference (regions not compared): 136: Allo, Amargasaurus, Andrewsarchus, AngelFox, Ankylo, Ant, Archa, Archelon_ASA, Axolotl_Small, Bat, Beaver, Bee, Bee_Queen, Bigfoot, BoaFrill, Bot, BrainSlug, BunnyOviraptor, Carno, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Crab, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Defender, DeinosuchusASA, DeinotheriumASA, DesertKaiju, DevilFox, Dilo, DinoCompanion, Dinopithecus, Diplocaulus, Direbear, Direbear_LL, DodoRex, DodoWyvern, Doggo, Dolphin, Dragonfly, DungBeetle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Exosuit, FireLion, FlyingAnt, ForestKaiju, Galli, GiantTurtle, Gorilla, Griffin, Helicoprion, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Jackalope, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kentro, KingKaiju, LanternGoat, LanternLizard, LanternPug, LavaGolem, LionfishLion, Lunar_Salmon, Lystro, Maelizard, Manticore, MilkGlider, MoleRat, Monkey, Mosa, Moth, Neophyte, Owl, Pachyrhino, Para, Pela, Ptero, Quetz, RaceDolphin, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Saber, Salmon, Sauropod, Scorpion, Shapeshifter_Small, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, SpiritBear, TerrorBird, Toad, Trike, Tropeognathus, Turtle, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion, Zeppelin, camelsaurus
+- review notes (one or two bones scaled, stretched or jumping): 217: Allo, Amargasaurus, Andrewsarchus, AngelFox, Angler, Ankylo, Ant, Archa, Archelon_ASA, Argent, Axolotl_Small, Baryonyx, Basilisk, Basilosaurus, Bat, Beaver, Bee, Bee_Queen, Bigfoot, Bison, BoaFrill, Boaratos, Bot, BrainSlug, BunnyOviraptor, Carcha, Carno, Cat, CaveWolf, Cerberus, Chalico, ChalkGolem, Chameleon, Cherufe, ChupaCabra, Cnidaria, Coel, Compy, Concavenator, Crab, Cryolophosaurus, CrystalWyvern_Blood, CrystalWyvern_Ember, CrystalWyvern_WS, Deathworm, Defender, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dilo, Dimetro, Dimorph, DinoCompanion, Dinopithecus, Diplocaulus, Diplodocus, Direbear, Direbear_LL, Direwolf, Direwolf_LL, Dodo, DodoRex, DodoWyvern, Doed, Doggo, Dolphin, Dragonfly, Dreadnoughtus, DungBeetle, Dunkle, Eel, EndDrone, EndDrone_Lunar, EndTank, EndTank_Lunar, Enforcer, Exosuit, Fasola, FireLion, FlyingAnt, ForestKaiju, Gacha, Galli, GiantTurtle, Gigant, Gigantoraptor, Gorilla, GrandTortugar, Griffin, Helicoprion, Hesperornis, Hyaenodon, IceGolem, IceJumper, IceKaiju, Iceworm_Queen, Iguanodon, Jackalope, Jerboa, Jugbug_Oil, Jugbug_Water, JumpingSpider, Kairuku, Kaprosuchus, Kentro, KingKaiju, LanternBird, LanternGoat, LanternLizard, LanternPug, LavaGolem, Leedsichthys, LionfishLion, Liopleurodon, Lunar_Salmon, Lystro, Maelizard, Mammoth, Manta, Manticore, Mantis, Megalania, Megalodon, Megalosaurus, Megatherium, Mek, Microraptor, MilkGlider, MoleRat, Monkey, Mosa, Moschops, Moth, Neophyte, Otter, Oviraptor, Owl, Pachy, Pachyrhino, Para, Paracer, Parrot, Pegomastax, Pela, Phiomia, Phoenix, Piranha, Plesiosaur, Procoptodon, Ptero, Purlovia, Quetz, RaceDolphin, RaceSnow_Saber, Raptor, Rare_Lunar_Salmon, Rex, Rhino, Rhynio, RockDrake, RockGolem, RubbleGolem, Saber, Salmon, Sarco, Sauropod, Scorpion, Scout, Shapeshifter_Small, Shastasaurus, Sheep, SnowDragon, SnowMonster, SpaceDolphin, SpiderL, SpiderL_VAL, SpiderS, Spindles, SpineyLizard, Spino, SpiritBear, Stego, Tapejara, TerrorBird, Therizino, Thylacoleo, Titanosaur, Toad, Trike, Troodon, Tropeognathus, Turkey, Turtle, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, VRYutyrannus, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Wyvern_Poison, Xenomorph, Xiphactinus_ASA, Yeti, YiLing, YoungIceFox_DinoCompanion, Yutyrannus, Zeppelin, camelsaurus
 - warnings (e.g. material without a base texture, flat placeholder): 20: Archelon_ASA, Boaratos, Deathworm, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Dragonfly, Exosuit, Iceworm_Queen, Maelizard, Scout, SpaceDolphin, SpiderS, VREndDrone, VRGigant, VRRaptor, VRRex, VRTrike, Xiphactinus_ASA, Zeppelin
-- regions defined but painted in no mask: 89: AngelFox, Ant, Archa, Archelon_ASA, Beaver, Bigfoot, Bison, Boaratos, BrainSlug, Carno, Cat, Cerberus, ChalkGolem, Chameleon, Cryolophosaurus, Deathworm, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dinopithecus, Direbear, Direwolf, Direwolf_LL, DodoWyvern, Doggo, Eel, Enforcer, Fasola, FireLion, FlyingAnt, Gacha, Gorilla, Helicoprion, IceGolem, IceJumper, Iceworm_Queen, Jackalope, JumpingSpider, LanternGoat, LanternLizard, LanternPug, LavaGolem, Lunar_Salmon, Maelizard, Mammoth, Mantis, Megalosaurus, Microraptor, Moschops, Pachy, Pachyrhino, Paracer, Parrot, Pegomastax, Pela, Phoenix, Piranha, Procoptodon, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Salmon, Sarco, Sheep, SpaceDolphin, SpiderS, Tapejara, TerrorBird, Titanosaur, Tropeognathus, Turtle, VRGigant, VRRaptor, VRRex, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Xenomorph, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion
+- regions defined but painted in no mask: 91: AngelFox, Ant, Archa, Archelon_ASA, Beaver, Bigfoot, Bison, Boaratos, BrainSlug, Carno, Cat, Cerberus, ChalkGolem, Chameleon, Cryolophosaurus, Deathworm, Deinonychus, DeinosuchusASA, DeinotheriumASA, DesertKaiju, Desmodus, DevilFox, Dinopithecus, Direbear, Direbear_LL, Direwolf, Direwolf_LL, DodoWyvern, Doggo, Eel, Enforcer, Fasola, FireLion, FlyingAnt, Gacha, Gorilla, Helicoprion, IceGolem, IceJumper, Iceworm_Queen, Jackalope, JumpingSpider, LanternGoat, LanternLizard, LanternPug, LavaGolem, Lunar_Salmon, Maelizard, Mammoth, Manta, Mantis, Megalosaurus, Microraptor, Moschops, Pachy, Pachyrhino, Paracer, Parrot, Pegomastax, Pela, Phoenix, Piranha, Procoptodon, RaceSnow_Saber, Rare_Lunar_Salmon, Rhino, RockGolem, RubbleGolem, Salmon, Sarco, Sheep, SpaceDolphin, SpiderS, Tapejara, TerrorBird, Titanosaur, Tropeognathus, Turtle, VRGigant, VRRaptor, VRRex, ValMegaraptor, Vulture, Wyvern_Ash, Wyvern_Fire, Wyvern_Ice, Wyvern_Lightning, Xenomorph, Xiphactinus_ASA, Yeti, YoungIceFox_DinoCompanion
 
 ## Per creature
 
@@ -159,7 +151,7 @@ Tusoteuthis
 | Diplocaulus | pass |  |  | 38 |
 | Diplodocus | pass |  |  | 43 |
 | Direbear | pass |  |  | 67 |
-| Direbear_LL | fail | blend gates | GATE FAIL: aim check: no vertices weighted to the head bone c_head or below it; aim semantics: Up above Center violated; | 23 |
+| Direbear_LL | pass |  |  | 44 |
 | Direwolf | pass |  |  | 71 |
 | Direwolf_LL | pass |  |  | 60 |
 | Dodo | pass |  |  | 41 |
@@ -224,7 +216,7 @@ Tusoteuthis
 | Lystro | pass |  |  | 33 |
 | Maelizard | pass |  |  | 40 |
 | Mammoth | pass |  |  | 70 |
-| Manta | fail | blend gates | GATE FAIL: aim semantics: Up above Center violated | 24 |
+| Manta | pass |  |  | 20 |
 | Manticore | pass |  |  | 62 |
 | Mantis | pass |  |  | 45 |
 | Megalania | pass |  |  | 47 |

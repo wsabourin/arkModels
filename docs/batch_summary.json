@@ -410,24 +410,22 @@
    ]
   },
   "Direbear_LL": {
-   "exit": 1,
-   "seconds": 23,
-   "lastStep": "7/8 blend gates",
-   "status": "fail",
-   "failure": "blend gates",
-   "error": "GATE FAIL: aim check: no vertices weighted to the head bone c_head or below it; aim semantics: Up above Center violated; aim semantics: Dwn below Center violated; aim semantics: Lft and Rit on opposite sides violated",
-   "review": [],
+   "exit": 0,
+   "seconds": 44,
+   "lastStep": "done: direbear_ll",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/direbear_ll/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/direbear_ll/preview/regions_vs_wiki.png"
+   ],
    "skipped": [
     "reference: no ASA region images under Direbear_LL, Direbear"
    ],
    "warnings": [],
    "notes": [
-    "region 0: defined in the colour set but painted on no face by the region masks (0 masks); nothing to show, in the game either",
-    "region 1: defined in the colour set but painted on no face by the region masks (0 masks); nothing to show, in the game either",
-    "region 2: defined in the colour set but painted on no face by the region masks (0 masks); nothing to show, in the game either",
-    "region 3: defined in the colour set but painted on no face by the region masks (0 masks); nothing to show, in the game either",
-    "region 4: defined in the colour set but painted on no face by the region masks (0 masks); nothing to show, in the game either",
-    "region 5: defined in the colour set but painted on no face by the region masks (0 masks); nothing to show, in the game either"
+    "region 1: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 2: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 3: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 4: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
    ]
   },
   "Concavenator": {
@@ -3721,13 +3719,13 @@
    "notes": []
   },
   "Manta": {
-   "exit": 1,
-   "seconds": 24,
-   "lastStep": "7/8 blend gates",
-   "status": "fail",
-   "failure": "blend gates",
-   "error": "GATE FAIL: aim semantics: Up above Center violated",
-   "review": [],
+   "exit": 0,
+   "seconds": 20,
+   "lastStep": "done: manta",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/manta/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/manta/preview/regions_vs_wiki.png"
+   ],
    "skipped": [],
    "warnings": [],
    "notes": [
@@ -5019,9 +5017,6 @@
   "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_thigh_muscle_N length jumps xN -> xN between frames N and N; bone c_neck_muscle_N length jumps xN -> xN between f": [
    "DarkPegasus"
   ],
-  "blend gates :: GATE FAIL: aim check: no vertices weighted to the head bone c_head or below it; aim semantics: Up above Center violated; aim semantics: Dwn below Center violate": [
-   "Direbear_LL"
-  ],
   "suspect clips (see above) :: discover: material slot order unavailable (<path> material slot array not found in the raw bytes); only needed if the mesh's slots are unnamed": [
    "ShoulderDragon"
   ],
@@ -5059,9 +5054,6 @@
   ],
   "suspect clips (see above) :: SUSPECT <name>: N bones jump in length: bone l_clavicle length jumps xN -> xN between frames N and N; bone l_shoulder length jumps xN -> xN between frames N and": [
    "Ichthyornis"
-  ],
-  "blend gates :: GATE FAIL: aim semantics: Up above Center violated": [
-   "Manta"
   ],
   "suspect clips (see above) :: SUSPECT <name>: N of N bones off their usual length: r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleDN xN (usually xN), r_tentacleBN xN (": [
    "Tusoteuthis"
