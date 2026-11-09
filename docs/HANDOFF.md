@@ -135,19 +135,49 @@ All carry comments; `grep -rn GAME_ARKSurvivalAscended third_party/CUE4Parse` fi
 Rule: identify things by **structure**, not by name. Every name rule so far broke on
 some creature.
 
-- `<Dino>` → `*/Dinos/*/<Dino>_Character_BP` (or `<Name>_Character_BP_<Suffix>` for
-  `<Name>_<Suffix>`; PrimalEarth preferred when ambiguous).
+- **Creatures come from the asset registry** (`Registry.cs`, `ShooterGame/AssetRegistry.bin`,
+  2.6 s): every blueprint whose `NativeParentClass` is `PrimalDinoCharacter`, in any folder
+  (Dragontopia uses `Dragons/`) with any file name (`Pteroteuthis_Char_BP`,
+  `Lamprey_Character`). An unreadable registry, or one with no such blueprint, is an error.
+  `ParentClass` gives each BP's parent. Plan and decisions: `docs/PLAN-registry.md`.
+- **Name:** `CreatureName` drops `_Character_BP` (unchanged for every earlier creature:
+  `Wyvern_Character_BP_Fire` → `Wyvern_Fire`), else a `_Char`/`_Character` part and a
+  trailing `_BP`. `<Name>` resolves against the registry set; several matches prefer
+  non-Mods, then PrimalEarth; still ambiguous is an error listing the paths.
+- **Classification** (`ListCreatures`, then `list --details` once discovery has run); a
+  variant carries its reason in `creatures.json`:
+  - `/Game/Mods/` out of scope; name labels (Ghost, Alpha, Tek, Aberrant, Brute, mission
+    and biome copies, boss difficulty copies `_Easy/_Med/_Hard`, taming-event copies
+    `…Taming`); `/Test…/` folders; actors under `/Structures/` or `/Skills/`; under
+    `/Missions/` with a creature parent outside `CoreBlueprints` (Gauntlet `_STA`, outposts).
+    Bosses are built once.
+  - **Subclass:** class inheritance alone is not variance (Deinonychus extends Raptor,
+    Maelizard MilkGlider, Desmodus Tapejara, each with its own mesh). A subclass is a
+    variant only if its parent is a creature with a mesh and the subclass imports neither
+    a mesh nor a colour set of its own (VR, Lunar, race and Life Labyrinth copies, Rubble
+    Golem, Iceworm Queen). Its own colour set makes a creature (Chalk/Ice/Lava Golem, Yeti).
+  - **Template:** a BP whose mesh lives in a descendant's folder, not its own, is abstract
+    (`Draco_Character_BP` in `Dragons/Base` uses `Eclipsar/Umbra/Umbra`).
+  - **Copy** (after discovery): same mesh, colour set **and** materials as its registry
+    parent or as the BP its mesh came from (`EndBoss_Character` → EndBossDragon,
+    `ScrapGolem_ClubARK` → RockGolem, `Wyvern_Ash` → `Wyvern_Fire`).
+  - The batch prints base creatures new or gone since the previous `creatures.json`.
 - **Lineage:** a BP often inherits its mesh / colour set from a parent character BP. A
   parent is any imported blueprint class carrying a `PrimalDinoMeshComponent`
   (`Ant_Character_Base`, `Jugbug_Character_BaseBP`, `Wyvern_Character_BP_Base`), never
   the generic `Dino_Character_BP`; walked up to 4 levels, nearest first.
-- **Mesh:** a BP also imports saddle/platform/turret meshes. The creature mesh is the one
-  whose skeleton has the **most animation sequences**; ties (meshes sharing a skeleton:
+- **Mesh:** candidates come from the whole lineage (a boss BP that imports only its saddle
+  must not hide the parent's body). Order: a mesh with clips before one without (saddles,
+  hats), then the nearest BP (Desmodus' own mesh before parent Tapejara's), then the most
+  animation sequences within it; ties (meshes sharing a skeleton:
   `IceKaiju`, `IceKaijuSaddle`, `SK_IceKaiju_SpawnIn`) go to the exact name, then the name
   contained, then the BP's folder, then a name that does not extend another candidate's
   (`Hyaenodon_Anime` is a variant of `Hyaenodon`), then the **larger package** (the body
-  outweighs gear: Direbear_LL's `SK_BearHarness` vs `Direbear_New`), then the shortest name. A BP with no mesh import anywhere (IceKaiju loads it
-  at runtime) gets the mesh in its folders built on the skeleton its imported clips use.
+  outweighs gear: Direbear_LL's `SK_BearHarness` vs `Direbear_New`), then the shortest name.
+  A BP with no mesh import anywhere (IceKaiju loads it at runtime) gets the mesh in **its own
+  lineage folders** (never the skeleton's folder, never `CoreBlueprints`) built on the
+  skeleton its imported clips use. Searching the skeleton's folder gave a swarm that imports
+  human clips `Human_Male_TPV`, after minutes of loading.
 - **Abstract parents:** a BP with no mesh that other creature BPs extend (`Axolotl`,
   `DinoCompanion`) is labelled by `list --details` and skipped by the batch. So is a BP
   whose mesh has no material and which names no colour set while subclasses extend it

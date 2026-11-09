@@ -229,7 +229,7 @@ public static class Program
         var rows = shown.Select(c => new Dictionary<string, object?>
         {
             ["name"] = c.Name, ["build"] = c.BuildArg, ["area"] = c.Area, ["folder"] = c.Folder,
-            ["path"] = c.Path, ["variant"] = c.Variant,
+            ["path"] = c.Path, ["variant"] = c.Variant, ["parent"] = c.Parent,
         }).ToList();
         if (details)
         {
@@ -241,12 +241,19 @@ public static class Program
             Parallel.For(0, shown.Count, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
             {
                 var row = rows[i];
+                var sw = System.Diagnostics.Stopwatch.StartNew();
                 try
                 {
                     var m = Discovery.Discover(local.Value!, shown[i].Path);
+                    if (Environment.GetEnvironmentVariable("ARK_TIMING") != null)
+                        Console.Error.WriteLine($"\nTIMING {sw.Elapsed.TotalSeconds:0.0}s {shown[i].Name}");
                     row["mesh"] = Discovery.Stem(m.Mesh);
                     row["otherMeshes"] = m.OtherMeshes.Count;
                     row["colorSet"] = m.ColorSet != null;
+                    row["meshPath"] = m.Mesh;
+                    row["colorSetPath"] = m.ColorSet;
+                    row["meshFrom"] = m.MeshFrom;
+                    row["materialPaths"] = string.Join("|", m.Materials.Select(x => x.Path).OrderBy(x => x, StringComparer.OrdinalIgnoreCase));
                     row["materials"] = m.Materials.Count;
                     row["clips"] = m.Animations.Count;
                     row["notes"] = m.Warnings.Count > 0 ? string.Join("; ", m.Warnings) : null;
@@ -290,16 +297,17 @@ public static class Program
             foreach (var r in rows.ToList())
             {
                 if (r.ContainsKey("error") || !r.ContainsKey("mesh") || !Equals(r["materials"], 0) || !Equals(r["colorSet"], false)) continue;
-                var baseBp = Discovery.Stem((string)r["path"]!);
-                var subs = creatures.Where(c => c.Variant == $"subclass of {baseBp}").ToList();
+                // the registry's children of this BP (some may already be listed as creatures:
+                // the seasons bring their own mesh and colour set)
+                var subs = creatures.Where(c => string.Equals(c.Parent, (string)r["path"]!, StringComparison.OrdinalIgnoreCase)).ToList();
                 if (subs.Count == 0) continue;
                 r["variant"] = $"abstract parent BP (no materials or colour set; built as {string.Join(", ", subs.Select(x => x.Name))})";
-                foreach (var c in subs)
+                foreach (var c in subs.Where(c => !rows.Any(x => string.Equals((string)x["path"]!, c.Path, StringComparison.OrdinalIgnoreCase))))
                 {
                     var row = new Dictionary<string, object?>
                     {
                         ["name"] = c.Name, ["build"] = c.BuildArg, ["area"] = c.Area, ["folder"] = c.Folder,
-                        ["path"] = c.Path, ["variant"] = null,
+                        ["path"] = c.Path, ["variant"] = null, ["parent"] = c.Parent,
                     };
                     try
                     {
@@ -307,6 +315,10 @@ public static class Program
                         row["mesh"] = Discovery.Stem(m.Mesh);
                         row["otherMeshes"] = m.OtherMeshes.Count;
                         row["colorSet"] = m.ColorSet != null;
+                    row["meshPath"] = m.Mesh;
+                    row["colorSetPath"] = m.ColorSet;
+                    row["meshFrom"] = m.MeshFrom;
+                    row["materialPaths"] = string.Join("|", m.Materials.Select(x => x.Path).OrderBy(x => x, StringComparer.OrdinalIgnoreCase));
                         row["materials"] = m.Materials.Count;
                         row["clips"] = m.Animations.Count;
                         row["notes"] = m.Warnings.Count > 0 ? string.Join("; ", m.Warnings) : null;
@@ -315,6 +327,24 @@ public static class Program
                     rows.Add(row);
                 }
             }
+        }
+
+        // A copy of its parent: discovery resolved the same mesh, colour set and materials as
+        // the parent creature (own materials make a look: Wyvern_Ash vs Wyvern_Fire). "Parent" is
+        // the registry parent or the BP discovery took the mesh from (EndBoss_Character's class
+        // parent is the generic root; its mesh comes from EndBossDragon) (a subclass importing only gear: EndBoss_Character -> EndBossDragon,
+        // ScrapGolem_ClubARK -> RockGolem with a hat). Decided here, where the chosen mesh is known.
+        if (details)
+        {
+            var byPath = rows.Where(r => r["variant"] == null && !r.ContainsKey("error") && r.ContainsKey("meshPath"))
+                .ToDictionary(r => (string)r["path"]!, StringComparer.OrdinalIgnoreCase);
+            foreach (var r in byPath.Values.ToList())
+                foreach (var parent in new[] { r["parent"] as string, r["meshFrom"] as string }.Where(x => x != null).Distinct(StringComparer.OrdinalIgnoreCase))
+                if (r["variant"] == null && byPath.TryGetValue(parent!, out var pr) && pr != r &&
+                    string.Equals((string?)r["meshPath"], (string?)pr["meshPath"], StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals((string?)r["colorSetPath"], (string?)pr["colorSetPath"], StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals((string?)r["materialPaths"], (string?)pr["materialPaths"], StringComparison.OrdinalIgnoreCase))
+                    r["variant"] = $"copy of {pr["name"]} (same mesh, colour set and materials)";
         }
 
         foreach (var area in rows.GroupBy(r => (string)r["area"]!))

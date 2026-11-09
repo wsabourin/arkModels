@@ -32,13 +32,24 @@ BUILD_ENV = dict(ENV, ARK_SKIP_BUILD="1")  # built once by main(); never concurr
 
 
 def creature_list(regenerate):
+    """The base creature list; when regenerated, the base creatures that appeared or left since
+    the previous list are printed and returned (a new expansion shows up here)."""
     path = os.path.join(ROOT, "docs", "creatures.json")
+    before = {c["path"].lower(): c["name"] for c in json.load(open(path)) if not c.get("variant")} \
+        if os.path.exists(path) else {}
     if regenerate:
         print("listing creatures (discovery per creature)...", flush=True)
         subprocess.run(["dotnet", "run", "-c", "Release", "--no-build", "--", "list", "--details", "--json", path],
                        cwd=os.path.join(ROOT, "tools", "ArkExtractor"), env=ENV, check=True,
                        stdout=subprocess.DEVNULL)
-    return json.load(open(path))
+    listed = json.load(open(path))
+    after = {c["path"].lower(): c["name"] for c in listed if not c.get("variant")}
+    changes = {"new": sorted(after[p] for p in after.keys() - before.keys()),
+               "gone": sorted(before[p] for p in before.keys() - after.keys())} if regenerate and before else {}
+    for k, names in changes.items():
+        if names:
+            print(f"{k} since the previous list ({len(names)}): {', '.join(names)}")
+    return listed, changes
 
 
 def analyse(log, code, seconds):
@@ -84,7 +95,7 @@ def cause_key(r):
     return f"{r.get('failure')} :: {e[:160]}"
 
 
-def summarise(results, creatures):
+def summarise(results, creatures, changes=None):
     by = defaultdict(list)
     for name, r in results.items():
         if r["status"] != "pass":
@@ -104,6 +115,11 @@ def summarise(results, creatures):
         f"- **pass** (all gates): {len(passed)}",
         f"- **fail**: {sum(1 for r in results.values() if r['status'] == 'fail')}",
         f"- **timeout**: {sum(1 for r in results.values() if r['status'] == 'timeout')}",
+        "",
+        *([f"- **new base creatures since the previous list** ({len(changes['new'])}): {', '.join(changes['new'])}"]
+          if changes and changes.get("new") else []),
+        *([f"- **base creatures gone since the previous list** ({len(changes['gone'])}): {', '.join(changes['gone'])}"]
+          if changes and changes.get("gone") else []),
         "",
         "Passing is not the same as correct: the gates check structure, motion and that each",
         "region recolours its own area. Region placement still needs the wiki sheet, and",
@@ -155,7 +171,7 @@ def main():
     if b.returncode != 0 or "error CS" in b.stdout:
         print("\n".join(sorted({ln for ln in b.stdout.splitlines() if "error CS" in ln})) or b.stdout[-2000:])
         sys.exit("extractor build failed")
-    listed = creature_list(not a.no_list)
+    listed, changes = creature_list(not a.no_list)
     # rows the lister labelled (abstract parent BPs found by --details) are not creatures
     creatures = [c for c in listed if not c.get("variant")]
     for c in listed:
@@ -201,7 +217,7 @@ def main():
         list(pool.map(build, todo))
     print(f"built {len(todo)} in {(time.time() - t_all) / 60:.1f} min with {a.jobs} jobs")
 
-    md, passed = summarise(results, creatures)
+    md, passed = summarise(results, creatures, changes)
     print(f"\n{passed}/{len(results)} pass -> {md}")
 
 

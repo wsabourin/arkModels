@@ -1,6 +1,6 @@
 # Plan: creature discovery and material checks from the asset registry
 
-Status: decided (2026-11-09, §5), not started. Only the `registry` debug verb exists.
+Status: phases 1–3 implemented (2026-11-09); phases 4–5 (material checks, dependency graph) not started. Rules as built: HANDOFF §6.
 
 ## 1. Why
 

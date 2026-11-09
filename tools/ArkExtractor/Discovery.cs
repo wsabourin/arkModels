@@ -48,7 +48,8 @@ public static class Discovery
         List<MaterialInfo> Materials,
         List<string> Animations,
         List<string> Warnings,
-        List<string> MaterialSlots);
+        List<string> MaterialSlots,
+        string? MeshFrom = null); // the lineage BP the mesh was inherited from (null: the BP's own)
 
     // ------------------------------------------------------------------ paths
 
@@ -203,8 +204,12 @@ public static class Discovery
         List<(string Path, string[] Classes)> FirstWith(Func<(string Path, string[] Classes), bool> pred) =>
             lineage.Select(l => l.Imports.Where(pred).ToList()).FirstOrDefault(x => x.Count > 0) ?? [];
 
-        // mesh: prefer the one in the BP's own folder named after the dino
-        var meshes = FirstWith(i => i.Classes.Contains("SkeletalMesh")).Select(i => i.Path).ToList();
+        // mesh candidates from the whole lineage, nearest first: a subclass that imports only a
+        // saddle or gear (Boaratos_BOSS: its saddle; ScrapGolem_ClubARK: a hat) must not hide
+        // its parent's body mesh. The ordering below decides: animated first, then nearest.
+        var meshes = lineage.SelectMany(l => l.Imports.Where(i => i.Classes.Contains("SkeletalMesh")).Select(i => i.Path))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        int Level(string m) => lineage.FindIndex(l => l.Imports.Any(i => i.Path.Equals(m, StringComparison.OrdinalIgnoreCase)));
         if (meshes.Count == 0)
         {
             // No mesh import anywhere in the chain (IceKaiju loads its mesh at runtime), but
@@ -218,7 +223,11 @@ public static class Discovery
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (skeletons.Count > 0)
             {
-                var roots = lineage.Select(l => Dir(l.Path)).Concat(skeletons.Select(Dir))
+                // only the creature's own folders: never the skeleton's (a swarm that imports
+                // human clips found Human_Male_TPV and 60 hair/armour meshes there, minutes per
+                // lookup) nor the generic templates in CoreBlueprints
+                var roots = lineage.Select(l => Dir(l.Path))
+                    .Where(d => !d.Contains("/CoreBlueprints", StringComparison.OrdinalIgnoreCase))
                     .Distinct(StringComparer.OrdinalIgnoreCase).Select(d => d + "/").ToList();
                 meshes = provider.Files.Keys
                     .Where(k => k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)
@@ -234,9 +243,8 @@ public static class Discovery
         }
         if (meshes.Count == 0)
             throw new InvalidDataException($"{bpPath} imports no skeletal mesh (checked {string.Join(" -> ", lineage.Select(l => Stem(l.Path)))})");
-        if (lineage.Count > 1 && !bpImports.Any(i => i.Classes.Contains("SkeletalMesh")))
-            warnings.Add($"mesh inherited through {string.Join(" -> ", lineage.Select(l => Stem(l.Path)))}");
-        var dinoName = Stem(bpPath).Replace("_Character_BP", "", StringComparison.OrdinalIgnoreCase);
+
+        var dinoName = CreatureName(bpPath);
         // A BP also imports saddle, platform and turret meshes (Oasisaur_Platform_Skel,
         // SK_SpaceWhale_Turret_TPV). The creature's mesh is the one whose skeleton the
         // creature's clips are built for: most animation sequences wins; folder and name
@@ -256,7 +264,12 @@ public static class Discovery
         // so the exact name, then the name contained, then the shortest name wins.
         static string Core(string m) => Regex.Replace(Stem(m), @"^SK_|_Skel(etalMesh)?$", "", RegexOptions.IgnoreCase);
         var mesh = meshes
-            .OrderByDescending(m => rigs[m].Anims.Count)
+            // animated before unanimated (a saddle or hat has no clips), then the nearest BP
+            // (Desmodus' own mesh over its parent Tapejara's, which has more clips), then the
+            // most clips within that BP
+            .OrderByDescending(m => rigs[m].Anims.Count > 0)
+            .ThenBy(m => Level(m) < 0 ? int.MaxValue : Level(m))
+            .ThenByDescending(m => rigs[m].Anims.Count)
             .ThenByDescending(m => Core(m).Equals(dinoName, StringComparison.OrdinalIgnoreCase))
             .ThenByDescending(m => Core(m).Contains(dinoName, StringComparison.OrdinalIgnoreCase))
             .ThenByDescending(m => Dir(m).StartsWith(Dir(bpPath), StringComparison.OrdinalIgnoreCase))
@@ -270,6 +283,8 @@ public static class Discovery
             .ThenByDescending(m => PackageBytes(provider, m))
             .ThenBy(m => Core(m).Length)
             .First();
+        if (Level(mesh) > 0)
+            warnings.Add($"mesh inherited through {string.Join(" -> ", lineage.Take(Level(mesh) + 1).Select(l => Stem(l.Path)))}");
         var otherMeshes = meshes.Where(m => m != mesh).ToList();
         if (otherMeshes.Count > 0)
             warnings.Add($"BP imports {meshes.Count} skeletal meshes; using {Stem(mesh)} ({rigs[mesh].Anims.Count} clips; others: " +
@@ -312,12 +327,13 @@ public static class Discovery
             slots = [];
             warnings.Add($"material slot order unavailable ({ex.Message}); only needed if the mesh's slots are unnamed");
         }
-        return new Manifest(dinoName.ToLowerInvariant(), bpPath, mesh, otherMeshes, skeleton, colorSet, materials, animations, warnings, slots);
+        return new Manifest(dinoName.ToLowerInvariant(), bpPath, mesh, otherMeshes, skeleton, colorSet, materials, animations, warnings, slots,
+                            Level(mesh) > 0 ? lineage[Level(mesh)].Path : null);
     }
 
     // ------------------------------------------------------------------ listing
 
-    public sealed record Creature(string Name, string BuildArg, string Area, string Folder, string Path, string? Variant);
+    public sealed record Creature(string Name, string BuildArg, string Area, string Folder, string Path, string? Variant, string? Parent = null);
 
     private static readonly (Regex Pattern, string Reason)[] VariantRules =
     [
@@ -331,7 +347,10 @@ public static class Discovery
         (new Regex(@"^Zomb|Zombie", RegexOptions.IgnoreCase), "Zombie"),
         (new Regex(@"Corrupt", RegexOptions.IgnoreCase), "Corrupted"),
         (new Regex(@"Brute", RegexOptions.IgnoreCase), "Brute"),
-        (new Regex(@"Boss|Gauntlet", RegexOptions.IgnoreCase), "Boss"),
+        // bosses are built once (docs/PLAN-registry.md §5): the difficulty copies are variants
+        (new Regex(@"_(Easy|Med|Medium|Hard)$", RegexOptions.IgnoreCase), "boss difficulty copy"),
+        (new Regex(@"Gauntlet", RegexOptions.IgnoreCase), "Gauntlet mission"),
+        (new Regex(@"Taming$", RegexOptions.IgnoreCase), "taming-event copy"),
         (new Regex(@"Minion|Summoned", RegexOptions.IgnoreCase), "Minion/summon"),
         (new Regex(@"Chibi", RegexOptions.IgnoreCase), "Chibi"),
         (new Regex(@"Polar|Elemental|Eden", RegexOptions.IgnoreCase), "Event/biome variant"),
@@ -344,38 +363,116 @@ public static class Discovery
     ];
 
     /// <summary>
-    /// Every creature Character BP under a Dinos folder. BuildArg is what build_dino.sh
-    /// accepts: the short name when it resolves to this exact BP, otherwise the full path
-    /// (e.g. Wyvern_Character_BP_Fire). Variant is a name-based guess with its reason.
+    /// The creature's short name from its BP path: "_Character_BP" removed (Raptor,
+    /// Wyvern_Fire from Wyvern_Character_BP_Fire; unchanged for every creature listed before
+    /// the registry), else a "_Char"/"_Character" part and a trailing "_BP" (Pteroteuthis
+    /// from Pteroteuthis_Char_BP, Lamprey from Lamprey_Character).
+    /// </summary>
+    public static string CreatureName(string bpPath)
+    {
+        var stem = Stem(bpPath);
+        if (stem.Contains("_Character_BP", StringComparison.OrdinalIgnoreCase))
+            return stem.Replace("_Character_BP", "", StringComparison.OrdinalIgnoreCase);
+        var name = Regex.Replace(stem, @"_Char(acter)?(?=_|$)", "", RegexOptions.IgnoreCase);
+        return Regex.Replace(name, @"_?BP$", "", RegexOptions.IgnoreCase);
+    }
+
+    /// <summary>
+    /// Every creature blueprint in the asset registry (native parent PrimalDinoCharacter),
+    /// classified: Variant is null for a base creature, else the reason (docs/PLAN-registry.md §5):
+    /// /Game/Mods/ out of scope; name labels (Ghost, Alpha, Tek, mission copies, boss
+    /// difficulty copies, taming-event copies, …); a subclass of a creature that imports its
+    /// own mesh is a variant of it ("subclass of X"). BuildArg is what build_dino.sh accepts:
+    /// the short name when it resolves to this exact BP, otherwise the full path.
     /// </summary>
     public static List<Creature> ListCreatures(DefaultFileProvider provider)
     {
-        var rx = new Regex(@"^ShooterGame/Content/(?<area>.+?)/Dinos/(?<folder>.+)/(?<file>[^/]*_Character_BP[^/]*)\.uasset$", RegexOptions.IgnoreCase);
-        var result = new List<Creature>();
-        var matches = provider.Files.Keys.Select(k => (Key: k, M: rx.Match(k))).Where(x => x.M.Success).ToList();
-        // plain <Name>_Character_BP per folder: a suffixed BP next to one extends it (variant);
-        // a suffixed BP without one is a creature of its own (Ceratosaurus_Character_BP_ASA,
-        // Wyvern_Character_BP_Ash)
-        var plain = matches.Where(x => x.M.Groups["file"].Value.EndsWith("_Character_BP", StringComparison.OrdinalIgnoreCase))
-            .Select(x => Dir(x.Key) + "/" + x.M.Groups["file"].Value.ToLowerInvariant())
-            .ToHashSet();
-        foreach (var (key, m) in matches)
+        var registry = Registry.Load(provider);
+        var label = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var bp in registry.Creatures.Values)
         {
-            var file = m.Groups["file"].Value;
-            var path = key[..^7];
-            var name = Regex.Replace(file, "_Character_BP", "", RegexOptions.IgnoreCase);
-            var buildArg = path;
-            try { if (ResolveCharacterBp(provider, name).Equals(path, StringComparison.OrdinalIgnoreCase)) buildArg = name; }
+            var name = CreatureName(bp.Path);
+            label[bp.Path] = bp.Path.StartsWith($"{ContentRoot}Mods/", StringComparison.OrdinalIgnoreCase)
+                ? "out of scope: Mods"
+                : VariantRules.FirstOrDefault(r => r.Pattern.IsMatch(name)).Reason;
+        }
+        // Blueprint inheritance is not variance: Deinonychus extends Raptor, Maelizard extends
+        // MilkGlider, Desmodus extends Tapejara, each with its own mesh. A subclass is a variant
+        // of its parent only when the parent is a creature in its own right (unlabelled, with a
+        // mesh; Dino_Character_BP and abstract _Base parents are not) and the subclass brings
+        // neither a skeletal mesh nor a colour set of its own: it reuses the parent's look (VR,
+        // race and Life Labyrinth copies, Rubble Golem, Iceworm Queen). Its own colour set
+        // makes a creature (Chalk/Ice/Lava Golem, Yeti, Lunar Salmon); materials alone do not
+        // (VR copies import materials too).
+        var looks = new Dictionary<string, (HashSet<string> Meshes, HashSet<string> ColorSets)>(StringComparer.OrdinalIgnoreCase);
+        (HashSet<string> Meshes, HashSet<string> ColorSets) LookOf(string bpPath)
+        {
+            if (looks.TryGetValue(bpPath, out var known)) return known;
+            var imports = LoadHeader(provider, bpPath) is { } pkg ? Imports(pkg) : [];
+            var look = (imports.Where(i => i.Classes.Contains("SkeletalMesh")).Select(i => i.Path).ToHashSet(StringComparer.OrdinalIgnoreCase),
+                        imports.Where(i => Stem(i.Path).Contains("DinoColorSet", StringComparison.OrdinalIgnoreCase)).Select(i => i.Path).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            return looks[bpPath] = look;
+        }
+        bool IsVariantOf(string child, string parent)
+        {
+            if (!registry.Creatures.ContainsKey(parent) || label[parent] != null || LookOf(parent).Meshes.Count == 0) return false;
+            var (cm, cc) = LookOf(child);
+            var (pm, pc) = LookOf(parent);
+            return !cm.Except(pm, StringComparer.OrdinalIgnoreCase).Any() && !cc.Except(pc, StringComparer.OrdinalIgnoreCase).Any();
+        }
+        // A template borrows its look from a subclass: its mesh lives in a descendant's folder,
+        // not its own (Draco_Character_BP in Dragons/Base uses Eclipsar/Umbra/Umbra). A parent
+        // whose mesh is in its own folder is a creature even when a subclass shares that mesh
+        // (Bigfoot, Yeti).
+        var children = registry.Creatures.Values.Where(c => c.Parent != null)
+            .ToLookup(c => c.Parent!, c => c.Path, StringComparer.OrdinalIgnoreCase);
+        IEnumerable<string> Descendants(string bpPath) =>
+            children[bpPath].SelectMany(c => Descendants(c).Prepend(c));
+        string? TemplateFor(string bpPath)
+        {
+            var own = LookOf(bpPath).Meshes;
+            if (own.Count == 0 || own.Any(m => m.StartsWith(Dir(bpPath) + "/", StringComparison.OrdinalIgnoreCase))) return null;
+            return Descendants(bpPath).FirstOrDefault(d => own.All(m => m.StartsWith(Dir(d) + "/", StringComparison.OrdinalIgnoreCase)));
+        }
+        var result = new List<Creature>();
+        foreach (var bp in registry.Creatures.Values)
+        {
+            var name = CreatureName(bp.Path);
+            var variant = label[bp.Path];
+            if (variant == null && TemplateFor(bp.Path) is { } owner)
+                variant = $"abstract parent BP (template; its mesh lives in {CreatureName(owner)}'s folder)";
+            // by folder role, not by name: test content, and structure / skill actors that use
+            // the dino class (RemoteCamera, HelperWisp, ship-skill fish)
+            if (variant == null && Regex.IsMatch(bp.Path, @"/Test[^/]*/", RegexOptions.IgnoreCase))
+                variant = "test content";
+            if (variant == null && Regex.IsMatch(bp.Path, @"/(Structures|Skills)/", RegexOptions.IgnoreCase))
+                variant = "not a creature (structure/skill actor)";
+            // a mission copy of a creature (Gauntlet2 STA, outposts); a mission-only creature
+            // extending a generic template in CoreBlueprints (LostQueen) stays a creature (bosses once)
+            if (variant == null && bp.Path.Contains("/Missions/", StringComparison.OrdinalIgnoreCase) &&
+                bp.Parent != null && registry.Creatures.ContainsKey(bp.Parent) &&
+                !bp.Parent.Contains("/CoreBlueprints/", StringComparison.OrdinalIgnoreCase))
+                variant = $"mission copy of {CreatureName(bp.Parent)}";
+            if (variant == null && bp.Parent != null && IsVariantOf(bp.Path, bp.Parent))
+                variant = $"subclass of {Stem(bp.Parent)}";
+            var rel = bp.Path[ContentRoot.Length..];
+            var area = rel.Contains('/') ? rel[..rel.IndexOf('/')] : ""; // Mek_Character_Base_BP sits at the content root
+            var dir = rel.Contains('/') ? Dir(rel) : "";
+            var folder = Regex.Replace(dir.Length > area.Length ? dir[(area.Length + 1)..] : "", @"^Dinos/", "", RegexOptions.IgnoreCase);
+            var buildArg = bp.Path;
+            try { if (ResolveCharacterBp(provider, name).Equals(bp.Path, StringComparison.OrdinalIgnoreCase)) buildArg = name; }
             catch (Exception e) when (e is FileNotFoundException or InvalidDataException) { }
-            string? variant = VariantRules.FirstOrDefault(r => r.Pattern.IsMatch(name)).Reason;
-            var sub = Regex.Match(file, "^(?<base>.+_Character_BP)_.+$", RegexOptions.IgnoreCase);
-            if (variant == null && sub.Success && plain.Contains(Dir(key) + "/" + sub.Groups["base"].Value.ToLowerInvariant()))
-                variant = $"subclass of {sub.Groups["base"].Value}";
-            result.Add(new Creature(name, buildArg, m.Groups["area"].Value, m.Groups["folder"].Value, path, variant));
+            result.Add(new Creature(name, buildArg, area, folder, bp.Path, variant, bp.Parent));
         }
         return result.OrderBy(c => c.Area, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>
+    /// A creature name ("Raptor", "Wyvern_Fire", "Eclipsar") or a BP package path to the BP's
+    /// path. Names resolve against the registry's creature blueprints (any folder); several
+    /// matches prefer the base game (PrimalEarth) over DLC copies, mods never win, and anything
+    /// still ambiguous is an error listing the paths.
+    /// </summary>
     private static string ResolveCharacterBp(DefaultFileProvider provider, string input)
     {
         if (input.Contains('/'))
@@ -384,26 +481,15 @@ public static class Discovery
             if (!provider.Files.ContainsKey($"{path}.uasset")) throw new FileNotFoundException($"no package {path}");
             return path;
         }
-
-        // "<Name>" -> <Name>_Character_BP; "<Name>_<Suffix>" -> <Name>_Character_BP_<Suffix>
-        // when no plain BP matches (Wyvern_Fire, Ceratosaurus_ASA)
-        var candidates = new List<string> { $"/{input}_Character_BP.uasset" };
-        for (var i = input.IndexOf('_'); i > 0; i = input.IndexOf('_', i + 1))
-            candidates.Add($"/{input[..i]}_Character_BP_{input[(i + 1)..]}.uasset");
-        List<string> hits = [];
-        foreach (var file in candidates)
-        {
-            hits = provider.Files.Keys
-                .Where(k => k.EndsWith(file, StringComparison.OrdinalIgnoreCase) && k.Contains("/Dinos/", StringComparison.OrdinalIgnoreCase))
-                .Select(k => k[..^7])
-                .OrderBy(k => k, StringComparer.OrdinalIgnoreCase)
-                .ToList();
-            if (hits.Count > 0) break;
-        }
-        if (hits.Count == 0) throw new FileNotFoundException($"no */Dinos/*/{input}_Character_BP found; pass the BP path explicitly");
+        var hits = Registry.Load(provider).Creatures.Keys
+            .Where(p => CreatureName(p).Equals(input, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (hits.Count == 0) throw new FileNotFoundException($"no creature named '{input}' in the asset registry; pass the BP path explicitly");
         if (hits.Count == 1) return hits[0];
-        // the base game's copy wins over DLC/mod copies of the same name
-        var baseGame = hits.Where(h => h.StartsWith($"{ContentRoot}PrimalEarth/", StringComparison.OrdinalIgnoreCase)).ToList();
+        var notMods = hits.Where(h => !h.StartsWith($"{ContentRoot}Mods/", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (notMods.Count == 1) return notMods[0];
+        var baseGame = notMods.Where(h => h.StartsWith($"{ContentRoot}PrimalEarth/", StringComparison.OrdinalIgnoreCase)).ToList();
         if (baseGame.Count == 1) return baseGame[0];
         throw new InvalidDataException($"ambiguous dino '{input}', pass one path explicitly:\n  {string.Join("\n  ", hits)}");
     }
