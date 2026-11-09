@@ -524,6 +524,7 @@ public static class Discovery
 
         var scalars = ReadScalarParameters(provider, path, pkg);
         var vectors = ReadRegionColors(provider, path, pkg);
+        foreach (var kv in ReadVectorParameters(provider, path, pkg)) vectors.TryAdd(kv.Key, kv.Value);
 
         // An instance can be the parent of another (MoleRat_Colorize_Whiskers_MIC ->
         // MoleRat_Colorize_MIC -> MI_ASA_ABLantern_Dino): the child overrides some
@@ -610,6 +611,29 @@ public static class Discovery
             var c = Enumerable.Range(0, 4).Select(k => BitConverter.ToSingle(data, o + 13 + 4 * k)).ToArray();
             if (c.Any(x => !PlausibleFloat(x) || x < 0 || x > 50)) continue;
             result.TryAdd(name, c);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Every vector parameter override (FLinearColor or a packed 2D/4D value): records of the
+    /// VectorParameterValues array are 49 bytes apart (scalars 37), so a record with a neighbour
+    /// 49 bytes before or after it is a vector and its value is four floats (eyes: Pupil
+    /// Texcoord (0.712, 0.299), the iris point on Turkey's body texture; DinoScleraColorInner).
+    /// The scalar reader returns only a vector's first component.
+    /// </summary>
+    public static Dictionary<string, float[]> ReadVectorParameters(DefaultFileProvider provider, string path, IoPackage pkg)
+    {
+        var result = new Dictionary<string, float[]>();
+        var names = pkg.NameMap.Select(n => n.Name).ToArray();
+        var data = provider.Files[$"{path}.uasset"].Read();
+        var records = ParameterRecords(data, names);
+        var at = records.Select(r => r.Offset).ToHashSet();
+        foreach (var (o, name) in records)
+        {
+            if (o + 29 > data.Length || !(at.Contains(o + 49) || at.Contains(o - 49))) continue;
+            var v = Enumerable.Range(0, 4).Select(k => BitConverter.ToSingle(data, o + 13 + 4 * k)).ToArray();
+            if (v.All(PlausibleFloat)) result.TryAdd(name, v);
         }
         return result;
     }

@@ -106,6 +106,7 @@ grep -q "^GATE PASS" <<<"$g" || { grep -E "^GATE|Traceback|Error|^  File" <<<"$g
 step "8/8 previews"
 blender "$OUT/$NAME.blend" --python "$ROOT/scripts/render_regions.py" -- "$OUT/preview" 0 --colors | grep -c "^RENDER" | sed 's/^/  region renders: /'
 blender "$OUT/$NAME.blend" --python "$ROOT/scripts/render_clips.py" -- "$OUT/preview/clips.png" | grep "^CLIPS" || fail "render_clips"
+blender "$OUT/$NAME.blend" --python "$ROOT/scripts/render_eyes.py" -- "$OUT/preview/eye.png" | grep "^EYES" | sed 's/^/  /' || true
 python3 - "$OUT" "$WIKI" <<'EOF' || echo "  (comparison sheet skipped)"
 # side by side: our region render | wiki ASA region image, one row per defined region
 import os, sys
@@ -139,5 +140,5 @@ print(f"  blend      {out}/{name}.blend")
 print(f"  clips      {len(clips)} ({sum(1 for x in clips if x.get('additive'))} additive, {sum(1 for x in clips if x.get('layer'))} with NLA layers)")
 print(f"  regions    " + ", ".join(f"{x['Index']} {x['Name']}" for x in c["Regions"]) + f"; unused {c['UnusedRegions']}")
 print(f"  warnings   {len(r['warnings'])}" + "".join(f"\n             {w}" for w in r["warnings"]))
-print(f"  review     {out}/preview/clips.png (clip by clip against the names), {out}/preview/regions_vs_wiki.png")
+print(f"  review     {out}/preview/clips.png (clip by clip against the names), {out}/preview/regions_vs_wiki.png, {out}/preview/eye.png")
 EOF

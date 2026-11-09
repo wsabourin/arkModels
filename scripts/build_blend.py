@@ -40,7 +40,7 @@ name = os.path.basename(root)
 
 # C# records serialize PascalCase; normalise record field names to camelCase but
 # keep data-keyed dictionaries (material scalar parameter names) verbatim
-VERBATIM = {"Scalars", "PackageSha256"}
+VERBATIM = {"Scalars", "Vectors", "PackageSha256"}
 
 
 def lower_keys(o):
@@ -426,6 +426,150 @@ def normalized_gain(base, mask, opacity, pow_):
     return (REFERENCE_LEVEL / level if level > 1e-4 else 1.0), f"normalised to {REFERENCE_LEVEL} (level {level:.3f})"
 
 
+def uv_points(index, mat):
+    """Distinct UV points of set `index` on the faces of `mat` (rounded), at most 64."""
+    import numpy as np
+    me = dino.data
+    uv = np.zeros(len(me.loops) * 2)
+    me.uv_layers[index].data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    slot = next((i for i, x in enumerate(me.materials) if x == mat), None)
+    pm = np.zeros(len(me.polygons), int)
+    me.polygons.foreach_get("material_index", pm)
+    ls = np.zeros(len(me.polygons), int)
+    me.polygons.foreach_get("loop_start", ls)
+    lt = np.zeros(len(me.polygons), int)
+    me.polygons.foreach_get("loop_total", lt)
+    sel = [np.arange(a, a + b) for a, b, m in zip(ls, lt, pm) if m == slot]
+    if not sel:
+        return []
+    pts = np.unique(np.round(uv[np.concatenate(sel)], 4), axis=0)
+    return [tuple(p) for p in pts[:65]]
+
+
+def sclera(sc, vecs):
+    """The sclera colour: the DinoScleraColorInner vector (linear RGB), else a dark grey."""
+    v = vecs.get("DinoScleraColorInner") or vecs.get("ScleraColor")
+    if v and max(v[:3]) > 0:
+        return (v[0], v[1], v[2], 1.0)
+    return (0.1, 0.1, 0.1, 1.0)
+
+
+def build_eye(nt, bsdf, m, mat):
+    """The game's eye from its master's parameters (approximation: the refraction and iris
+    depth of the refractive masters become a flat iris on the eyeball surface).
+
+    Baked (MM_Dino_Eye_Refractive_Baked; Simple when it carries a UV1 point): the iris is
+    painted into the body texture (IrisColor = the body base). UV1 holds one constant point
+    per eyeball, the iris centre on that texture; UV0 is the eyeball's own layout centred on
+    0.5. Inside `Iris UV Radius` of (0.5 + DinoPupilOffset) the body texture is sampled at
+    UV1 + offset x DinoIrisUVRadius / Iris UV Radius; outside is the sclera colour.
+    Simple: the same with the iris point from the Pupil Texcoord vector (body texture or a
+    dedicated eye texture), rotated by Rotate Eye and mirrored by Flip Eye.
+    Texture (MM_Dino_Eye_Refractive_Texture, MM_Umbra_Eye, ...): a dedicated eye texture
+    with the iris centred covers the eyeball: sampled at 0.5 + (UV0 - 0.5) / (2 IrisScale),
+    flipped by Flip Iris Texture X/Y, clamped at its edge (the sclera)."""
+    sc = m.get("scalars", {})
+    master = (m.get("master") or "").rsplit("/", 1)[-1]
+    iris = next((t for t in m["textures"] if t.get("parameter") == "IrisColor"), None)
+    bsdf.inputs["Roughness"].default_value = 0.1
+    if iris is None:
+        bsdf.inputs["Base Color"].default_value = (0.05, 0.03, 0.02, 1.0)
+        print(f"WARNING material {m['name']}: eye master {master} names no IrisColor texture; dark placeholder")
+        return f"eye placeholder ({master}: no IrisColor)"
+
+    def uvmap(i):
+        n = nt.nodes.new("ShaderNodeUVMap")
+        n.uv_map = dino.data.uv_layers[i].name
+        return n.outputs[0]
+
+    def vec(op, a, b=None, scale=None):
+        n = nt.nodes.new("ShaderNodeVectorMath")
+        n.operation = op
+        for k, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, tuple):
+                n.inputs[k].default_value = (x[0], x[1], 0.0)
+            else:
+                nt.links.new(x, n.inputs[k])
+        if scale is not None:
+            n.inputs["Scale"].default_value = scale
+        return n.outputs[1] if op == "LENGTH" else n.outputs[0]
+
+    def image_node(stem, at):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = image(stem, False)
+        t.label = stem
+        t.extension = "EXTEND"
+        nt.links.new(at, t.inputs[0])
+        return t.outputs["Color"]
+
+    vecs = m.get("vectors", {})
+    # an unused UV set is a constant corner ((0,0) in UE is (0,1) after the V flip)
+    points = [p for p in uv_points(1, mat) if not (p[0] in (0.0, 1.0) and p[1] in (0.0, 1.0))] \
+        if len(dino.data.uv_layers) > 1 else []
+    baked = master.endswith("_Baked") or (master.endswith("_Simple") and 0 < len(points) <= 8)
+    if baked:
+        if not 0 < len(points) <= 8:
+            raise SystemExit(f"eye {m['name']} ({master}): UV1 should hold one iris-centre point per eyeball, "
+                             f"found {len(points)} distinct points")
+        iris_r = sc.get("Iris UV Radius", 0.2)
+        ratio = sc.get("DinoIrisUVRadius", iris_r) / iris_r
+        # glTF import flipped V, so a V offset changes sign
+        centre = (0.5 + sc.get("DinoPupilOffsetU", 0.0), 0.5 - sc.get("DinoPupilOffsetV", 0.0))
+        d = vec("SUBTRACT", uvmap(0), centre)
+        colour = image_node(iris["name"], vec("ADD", uvmap(1), vec("SCALE", d, scale=ratio)))
+        edge = nt.nodes.new("ShaderNodeMapRange")  # soft limbus
+        nt.links.new(vec("LENGTH", d), edge.inputs[0])
+        edge.inputs[1].default_value, edge.inputs[2].default_value = iris_r * 0.92, iris_r * 1.04
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        nt.links.new(edge.outputs[0], mix.inputs[0])
+        nt.links.new(colour, mix.inputs[6])
+        mix.inputs[7].default_value = sclera(sc, vecs)
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+        return f"eye baked: {iris['name']} at UV1 ({len(points)} centre point(s)), iris radius {iris_r}, ratio {ratio:.3g}"
+    if master.endswith("_Simple"):
+        # the iris point is the vector Pupil Texcoord (UE UV: on the body texture for Turkey
+        # (0.712, 0.299), the centre of a dedicated eye texture for Archelon (0.5, 0.5)),
+        # rotated by Rotate Eye (turns) and mirrored by Flip Eye
+        pt = vecs.get("Pupil Texcoord")
+        if not pt:
+            raise SystemExit(f"eye {m['name']} ({master}): no Pupil Texcoord vector and no UV1 iris point")
+        iris_r = sc.get("Iris UV Radius", 0.2)
+        r = sc.get("DinoIrisUVRadius", iris_r)
+        ratio = r / iris_r  # as the baked eye (DinoIrisUVRadius alone shows only the pupil)
+        d = vec("SUBTRACT", uvmap(0), (0.5, 0.5))
+        rot = nt.nodes.new("ShaderNodeVectorRotate")
+        rot.rotation_type = "Z_AXIS"
+        rot.inputs["Angle"].default_value = 6.283185307179586 * sc.get("Rotate Eye", 0.0)
+        nt.links.new(d, rot.inputs["Vector"])
+        flip_u = -1.0 if sc.get("Flip Eye", 0) >= 0.5 else 1.0
+        d = vec("MULTIPLY", rot.outputs[0], (flip_u * ratio, ratio))
+        colour = image_node(iris["name"], vec("ADD", d, (pt[0], 1.0 - pt[1])))
+        edge = nt.nodes.new("ShaderNodeMapRange")
+        nt.links.new(vec("LENGTH", vec("SUBTRACT", uvmap(0), (0.5, 0.5))), edge.inputs[0])
+        edge.inputs[1].default_value, edge.inputs[2].default_value = iris_r * 0.92, iris_r * 1.04
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        nt.links.new(edge.outputs[0], mix.inputs[0])
+        nt.links.new(colour, mix.inputs[6])
+        mix.inputs[7].default_value = sclera(sc, vecs)
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+        return f"eye simple: {iris['name']} at Pupil Texcoord {tuple(round(x, 3) for x in pt[:2])}, scale {ratio:.3g}"
+    scale = sc.get("IrisScale", 0.4)
+    flip = (-1.0 if sc.get("Flip Iris Texture X", 0) >= 0.5 else 1.0, -1.0 if sc.get("Flip Iris Texture Y", 0) >= 0.5 else 1.0)
+    d = vec("SUBTRACT", uvmap(0), (0.5, 0.5))
+    d = vec("MULTIPLY", d, (flip[0] / (2 * scale), flip[1] / (2 * scale)))
+    colour = image_node(iris["name"], vec("ADD", d, (0.5, 0.5)))
+    nt.links.new(colour, bsdf.inputs["Base Color"])
+    if "IrisScale" not in sc:
+        print(f"WARNING material {m['name']}: {master} has no IrisScale override; master default assumed 0.4")
+    return f"eye texture: {iris['name']} on UV0, IrisScale {scale}, flip {flip}"
+
+
+
 body_base = None
 for m in manifest["materials"]:
     if m["blendMode"] == "opaque":
@@ -469,13 +613,8 @@ for m in manifest["materials"]:
     mode = m["blendMode"]
 
     if mode == "eye":
-        # placeholder until custom eyes: the iris the body texture paints, via UV2 when the mesh maps it
-        if body_base and uv_varies(2, mat):
-            nt.links.new(tex_node(nt, body_base, 2).outputs["Color"], bsdf.inputs["Base Color"])
-        else:
-            bsdf.inputs["Base Color"].default_value = (0.05, 0.03, 0.02, 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.15
-        built.append((m["name"], "eye placeholder"))
+        kind = build_eye(nt, bsdf, m, mat)
+        built.append((m["name"], kind))
         continue
 
     opacity = pick(texs, "opacity")

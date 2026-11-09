@@ -33,7 +33,8 @@ Rex, Argentavis (`Argent --wiki Argentavis`), RockDrake (`RockDrake --wiki Rock_
   can't be recovered, the closest documented approximation is used and recorded.
 - **Commit only when the user asks.** The user reviews results in Blender; report
   honestly what is verified and what is not.
-- **Target:** latest Blender (5.2); base dinos now, variants later; eyes are the user's
+- **Target:** latest Blender (5.2); base dinos now, variants later; eyes are built from the
+  game's eye maps (user decision 2026-11-09, replacing "eyes are the user's")
   to replace.
 
 ## 3. Repository map
@@ -263,6 +264,26 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   Wrapping instead overlays every tile on the whole image (scrambled patches). Square
   textures under UVs past 1 (fur cards) keep wrapping; several rows of tiles stop the
   build. The image size is read from the PNG header (`image.size` is 0 until loaded).
+- **Eyes** (`build_eye`), from the eye master's parameters; refraction, iris depth and
+  limbus shading become a flat iris on the eyeball surface (approximation):
+  - `MM_Dino_Eye_Refractive_Baked` (145 materials): the iris is painted into the **body
+    texture** (`IrisColor` = the body base). UV1 holds one constant point per eyeball, the
+    iris centre on that texture (Raptor (0.42, 0.64) lands on the painted pupil); UV0 is the
+    eyeball's own layout, centred on 0.5. Inside `Iris UV Radius` of
+    (0.5 + `DinoPupilOffsetU`, 0.5 − `DinoPupilOffsetV`) the body texture is sampled at
+    UV1 + offset × `DinoIrisUVRadius` ÷ `Iris UV Radius`; outside is the sclera colour
+    (`DinoScleraColorInner`). No UV1 point stops the build. A constant corner is an unused set.
+  - `MM_Dino_Eye_Refractive_Simple` (8): the same, with the iris point from the
+    `Pupil Texcoord` **vector** (UE UV: Turkey (0.712, 0.299) on its body texture, Archelon
+    (0.5, 0.5) on a dedicated eye texture), rotated by `Rotate Eye` (turns), mirrored by
+    `Flip Eye`. Scaling by `DinoIrisUVRadius` alone shows only the pupil.
+  - `MM_Dino_Eye_Refractive_Texture`, `MM_Umbra_Eye`, … (≈40): a dedicated eye texture
+    with the iris centred covers the eyeball, sampled at 0.5 + (UV0 − 0.5) ÷ (2 `IrisScale`),
+    flipped by `Flip Iris Texture X/Y`, clamped at its edge.
+  - No `IrisColor`: dark placeholder with a `WARNING`.
+  - Vector parameters are read by `Discovery.ReadVectorParameters` (records 49 bytes apart;
+    the scalar reader returns only a vector's first component).
+  - Review: `preview/eye.png` (close-up of one eye) from `render_eyes.py`.
 - Normal maps: Unreal DirectX-style, so the green channel is flipped.
 - Preview exposure: sun 1.5 + world 0.12 reproduces the wiki renders at the game-given
   feather factor. The blend ships this rig (`ARK Sun`, `ARK World`, `ARK Camera`).
@@ -455,7 +476,7 @@ The add-on (`ark_colors`, Blender extension format):
   through once; authored squash produced false positives. Prefer signatures of the actual
   failure mode (systemic, constant, discontinuous).
 - **JSON from C# is PascalCase** for records. `build_blend.lower_keys` camel-cases field
-  names but must keep data-keyed dicts verbatim (`Scalars`, `PackageSha256`). Lowercasing
+  names but must keep data-keyed dicts verbatim (`Scalars`, `Vectors`, `PackageSha256`). Lowercasing
   `"Brightness Factor"` once silently disabled the gains.
 - **Scene frame range doesn't follow the active action**; the "dead space" reports came
   from that, not from the data.
