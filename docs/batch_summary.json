@@ -126,20 +126,28 @@
    ]
   },
   "Ceratosaurus_ASA": {
-   "exit": 1,
-   "seconds": 3,
-   "lastStep": "2/8 discover + extract Ceratosaurus_ASA",
-   "status": "fail",
-   "failure": "extract",
-   "error": "ERROR: InvalidDataException: ShooterGame/Content/ASA/Dinos/Ceratosaurus/Dinos/DinoColorSet_Cerato_ASA: raw colour set read disagrees with the property parse",
-   "review": [],
-   "skipped": [],
-   "warnings": [],
-   "notes": []
+   "exit": 0,
+   "seconds": 58,
+   "lastStep": "done: ceratosaurus_asa",
+   "status": "pass",
+   "review": [
+    "    ~/Code/arkModels/output/ceratosaurus_asa/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/ceratosaurus_asa/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Ceratosaurus_ASA, Dinos",
+    "AIM no full aim set, skipped"
+   ],
+   "warnings": [
+    "no plain Idle clip; opening on Ceratosaurus_Idle_ASA"
+   ],
+   "notes": [
+    "region 1: defined in the colour set but painted on no face by the region masks (1 masks); nothing to show, in the game either",
+    "region 3: defined in the colour set but painted on no face by the region masks (1 masks); nothing to show, in the game either"
+   ]
   },
   "RockDrake": {
    "exit": 0,
-   "seconds": 55,
+   "seconds": 67,
    "lastStep": "done: rockdrake",
    "status": "pass",
    "review": [
@@ -1091,16 +1099,32 @@
    ]
   },
   "GasBags": {
-   "exit": 1,
-   "seconds": 3,
-   "lastStep": "2/8 discover + extract GasBags",
-   "status": "fail",
-   "failure": "extract",
-   "error": "ERROR: InvalidDataException: ShooterGame/Content/Extinction/CoreBlueprints/DinoColorSet_GasBags: colour set definitions not found in the raw bytes",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 74,
+   "lastStep": "done: gasbags",
+   "status": "pass",
+   "review": [
+    "GasBag_Float_Hurt_Big: bone tail_01_01_Jnt length x0.04 of rest",
+    "GasBag_Idle_Death_Bak: bone Spine_01_Jnt length jumps x0.66 -> x1.45 between frames 2 and 3; bone r_antenna_01_03_Jnt length jumps x1.16 -> x1.61 between frames 0 and 1",
+    "GasBag_Idle_Death_Ctr: bone Spine_01_Jnt length jumps x1.48 -> x1.07 between frames 1 and 2",
+    "GasBag_Idle_Death_Lft: bone Spine_01_Jnt length jumps x2.1 -> x1.31 between frames 1 and 2; bone r_antenna_01_03_Jnt length jumps x0.94 -> x1.36 between frames 0 and 1",
+    "GasBag_Idle_Death_Rit: bone Spine_01_Jnt length jumps x1.82 -> x1.11 between frames 1 and 2",
+    "GasBag_Move_Fwd_Death_Ctr: bone Spine_01_Jnt length jumps x1.8 -> x2.6 between frames 0 and 1",
+    "GasBag_Move_Fwd_Death_Fwd: bone Spine_01_Jnt length jumps x2.28 -> x3.51 between frames 0 and 1",
+    "GasBag_Move_Fwd_Death_Lft: bone Spine_01_Jnt length jumps x1.73 -> x2.6 between frames 0 and 1",
+    "GasBag_Move_Fwd_Death_Rit: bone Spine_01_Jnt length jumps x3.17 -> x4 between frames 0 and 1; bone r_antenna_01_02_Jnt length jumps x1.17 -> x1.63 between frames 0 and 1; bone r_antenna_01_03_Jnt length jumps x1.7 -> x1.26 between frames 2 and 3; bone l_antenna_01_03_Jnt length jumps x0.88 -> x1.36 between frames 1 and 2",
+    "GasBag_Torpid_Idle_Death_Bak: bone r_antenna_01_03_Jnt length jumps x1.66 -> x1.23 between frames 1 and 2",
+    "GasBag_Torpid_Idle_Death_Fwd: bone Spine_01_Jnt length jumps x2.85 -> x2.2 between frames 1 and 2",
+    "    ~/Code/arkModels/output/gasbags/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/gasbags/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under GasBags, Gas_Bags, GasBag, Gas_Bag"
+   ],
    "warnings": [],
-   "notes": []
+   "notes": [
+    "region 1: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either",
+    "region 3: defined in the colour set but painted on no face by the region masks (2 masks); nothing to show, in the game either"
+   ]
   },
   "Enforcer": {
    "exit": 0,
@@ -2260,14 +2284,26 @@
    "notes": []
   },
   "Sinomacrops": {
-   "exit": 1,
-   "seconds": 3,
-   "lastStep": "2/8 discover + extract Sinomacrops",
-   "status": "fail",
-   "failure": "extract",
-   "error": "ERROR: InvalidDataException: ShooterGame/Content/LostIsland/Dinos/Sinomacrops/DinoColorSet_Sinomacrops: colour set definitions not found in the raw bytes",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 51,
+   "lastStep": "done: sinomacrops",
+   "status": "pass",
+   "review": [
+    "Sinomacrops_Hover_Ctr: bone l_ring_membrane_e1 length x5.27 of rest; bone r_ring_membrane_e1 length x5.27 of rest; bone l_ring_membrane_g1 length jumps x1.2 -> x1.78 between frames 1 and 2; bone l_ring_membrane_f2 length jumps x1.96 -> x1.48 between frames 8 and 9; bone l_ring_membrane_e1 length jumps x1.3 -> x1.96 between frames 1 and 2; bone l_ring_membrane_d1 length jumps x2.06 -> x1 between frames 8 and 9; bone l_ring_membrane_b1 length jumps x1.65 -> x1 between frames 8 and 9; bone l_ring_membrane_b2 length jumps x2.05 -> x1 between frames 8 and 9; bone r_ring_membrane_g1 length jumps x1.19 -> x1.78 between frames 1 and 2; bone r_ring_membrane_e1 length jumps x1.2 -> x1.7 between frames 1 and 2",
+    "Sinomacrops_Mounted_Eat: bone r_ring_membrane_e1 length jumps x0.59 -> x0.19 between frames 4 and 5",
+    "Sinomacrops_Mounted_Hover_Ctr: bone l_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7; bone r_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7",
+    "Sinomacrops_Mounted_Hover_Lft: bone l_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7; bone r_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7",
+    "Sinomacrops_Mounted_Hover_Rit: bone l_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7; bone r_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7",
+    "Sinomacrops_Mounted_Hover_Up: bone l_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7; bone r_ring_membrane_g1 length jumps x1.86 -> x1.26 between frames 6 and 7",
+    "Sinomacrops_Mounted_StartleAOE: bone r_ring_membrane_e1 length jumps x0.25 -> x0.69 between frames 66 and 67",
+    "Sinomacrops_Mounted_Takeoff: bone r_ring_membrane_e1 length jumps x1.23 -> x0.39 between frames 1 and 2",
+    "Sinomacrops_Poop: bone head length jumps x0.93 -> x1.4 between frames 19 and 20",
+    "    ~/Code/arkModels/output/sinomacrops/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/sinomacrops/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Sinomacrops",
+    "AIM no full aim set, skipped"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -2682,14 +2718,21 @@
    ]
   },
   "Arthro": {
-   "exit": 1,
-   "seconds": 4,
-   "lastStep": "2/8 discover + extract Arthro",
-   "status": "fail",
-   "failure": "extract",
-   "error": "ERROR: InvalidDataException: ShooterGame/Content/PrimalEarth/CoreBlueprints/DinoColorSet_Arthro: colour set definitions not found in the raw bytes",
-   "review": [],
-   "skipped": [],
+   "exit": 0,
+   "seconds": 52,
+   "lastStep": "done: arthro",
+   "status": "pass",
+   "review": [
+    "Arthropluera-Attack-Bite: bone c_jaw length jumps x1 -> x1.52 between frames 0 and 1",
+    "Arthropluera-Attack-Lunge: bone c_jaw length jumps x1.69 -> x1.01 between frames 26 and 27",
+    "Arthropluera-Attack-Spit: bone c_jaw length jumps x0.85 -> x1.27 between frames 28 and 29",
+    "Arthropluera-Attack-Spit_Corrupted: bone c_jaw length jumps x0.85 -> x1.27 between frames 28 and 29",
+    "Arthropluera-Swim-Attack-Lunge: bone c_jaw length jumps x1.69 -> x1.01 between frames 26 and 27",
+    "    ~/Code/arkModels/output/arthro/preview/clips.png (clip by clip against the names), ~/Code/arkModels/output/arthro/preview/regions_vs_wiki.png"
+   ],
+   "skipped": [
+    "reference: no ASA region images under Arthro, Arthropluera"
+   ],
    "warnings": [],
    "notes": []
   },
@@ -3221,7 +3264,7 @@
   },
   "Bigfoot": {
    "exit": 0,
-   "seconds": 70,
+   "seconds": 74,
    "lastStep": "done: bigfoot",
    "status": "pass",
    "review": [
@@ -3566,7 +3609,7 @@
   },
   "Dodo": {
    "exit": 0,
-   "seconds": 41,
+   "seconds": 33,
    "lastStep": "done: dodo",
    "status": "pass",
    "review": [
@@ -3596,7 +3639,7 @@
   },
   "Doed": {
    "exit": 0,
-   "seconds": 45,
+   "seconds": 39,
    "lastStep": "done: doed",
    "status": "pass",
    "review": [
@@ -4260,7 +4303,7 @@
   },
   "Raptor": {
    "exit": 0,
-   "seconds": 52,
+   "seconds": 53,
    "lastStep": "done: raptor",
    "status": "pass",
    "review": [
@@ -4701,7 +4744,7 @@
   },
   "Therizino": {
    "exit": 0,
-   "seconds": 72,
+   "seconds": 71,
    "lastStep": "done: therizino",
    "status": "pass",
    "review": [
@@ -5271,16 +5314,8 @@
   }
  },
  "causes": {
-  "extract :: ERROR: InvalidDataException: <path> raw colour set read disagrees with the property parse": [
-   "Ceratosaurus_ASA"
-  ],
   "suspect clips (see above) :: discover: material slot order unavailable (<path> material slot array not found in the raw bytes); only needed if the mesh's slots are unnamed": [
    "ShoulderDragon"
-  ],
-  "extract :: ERROR: InvalidDataException: <path> colour set definitions not found in the raw bytes": [
-   "GasBags",
-   "Sinomacrops",
-   "Arthro"
   ]
  }
 }

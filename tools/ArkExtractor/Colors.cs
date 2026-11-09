@@ -43,6 +43,12 @@ public static class Colors
             foreach (var (index, rawName, entries) in defs.OrderBy(d => d.Index))
             {
                 var name = rawName.Length > 0 ? rawName : $"region {index}";
+                if (rawName.Length > 64)
+                {
+                    // not a name (Arthro: a pasted colour list); the source JSON keeps it
+                    warnings.Add($"region {index}: region name is {rawName.Length} characters of free text, labelled 'region {index}'");
+                    name = $"region {index}";
+                }
                 var palette = new List<ColorEntry>();
                 foreach (var e in entries)
                     if (byName.TryGetValue(e, out var c)) palette.Add(c);
@@ -75,7 +81,11 @@ public static class Colors
     private static (string Raw, List<(int Index, string Name, List<string> Entries)> Defs) ReadColorSet(DefaultFileProvider provider, string path)
     {
         var package = provider.LoadPackage($"{path}.uasset");
-        var defs = ReadColorSetRaw(provider, path, (AbstractUePackage)package);
+        // a region with no allowed colours cannot be dyed ("none", "" on Sinomacrops and
+        // Ceratosaurus); both readings drop it, and names are compared trimmed
+        static List<(int Index, string Name, List<string> Entries)> Usable(IEnumerable<(int Index, string Name, List<string> Entries)> d) =>
+            d.Where(x => x.Entries.Count > 0).Select(x => (x.Index, x.Name.Trim(), x.Entries)).ToList();
+        var defs = Usable(ReadColorSetRaw(provider, path, (AbstractUePackage)package));
 
         string raw = "{}";
         var parsed = new List<(int Index, string Name, List<string> Entries)>();
@@ -98,6 +108,7 @@ public static class Colors
             }
         }
         catch (Exception) { /* the raw read is authoritative */ }
+        parsed = Usable(parsed);
         if (parsed.Count > 0)
         {
             string Key(IEnumerable<(int Index, string Name, List<string> Entries)> d) =>
@@ -231,9 +242,15 @@ public static class Colors
     {
         if (p + 4 > data.Length) return null;
         var len = BitConverter.ToInt32(data, p);
-        if (len < 1 || len > 128 || p + 4 + len > data.Length || data[p + 4 + len - 1] != 0) return null;
+        if (len == 0) { p += 4; return ""; } // an empty FString is serialized as length 0
+        // names are free text: a designer pasted a colour list into two Arthro region names
+        // (540 characters); GasBags ends one with a newline
+        if (len < 1 || len > 4096 || p + 4 + len > data.Length || data[p + 4 + len - 1] != 0) return null;
         for (var k = 0; k < len - 1; k++)
-            if (data[p + 4 + k] < 32 || data[p + 4 + k] > 126) return null;
+        {
+            var b = data[p + 4 + k];
+            if ((b < 32 || b > 126) && b != (byte)'\n' && b != (byte)'\r' && b != (byte)'\t') return null;
+        }
         var s = System.Text.Encoding.ASCII.GetString(data, p + 4, len - 1);
         p += 4 + len;
         return s;

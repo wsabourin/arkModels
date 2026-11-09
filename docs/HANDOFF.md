@@ -184,8 +184,12 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
   (optional: Bigfoot's regions have none), `ColorEntryNames` FName array, an optional
   float array (RockDrake; likely random weights, unused)}. Every offset is tried; the
   parse that covers the most bytes wins, and two different parses ending equally far
-  throw. Where the property parse works it must agree exactly (all 7 known sets do). An
-  empty colour set stops the build.
+  throw. Where the property parse works it must agree (compared after dropping regions
+  with no colour entries, which cannot be dyed: Sinomacrops "none", Ceratosaurus ""; names
+  trimmed). An empty colour set stops the build.
+- Region names are free text: an empty FString is length 0; names may hold newlines
+  (GasBags "main body\n") or a pasted colour list (Arthro, 479 characters). A name over
+  64 characters is labelled `region N` with a warning; the source JSON keeps it.
 - Colour names → linear RGB from the game colour table (100 colours, wiki IDs 1–100).
 - **Default colour** = the body material's `Color<i>` vector (the game's undyed colour);
   else the feather material's; else the first allowed colour. The source is recorded in
