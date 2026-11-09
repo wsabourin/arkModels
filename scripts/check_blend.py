@@ -86,17 +86,13 @@ failures += [f"clip explodes: {e}" for e in exploded]
 # named way relative to Aim-Center (a structurally valid but wrongly composed clip,
 # e.g. mesh-space offsets applied as local-space, buries the head and fails here)
 def head_pos(action):
-    """Centroid of the posed head geometry (vertices weighted mostly to the head bone).
+    """Centroid of the posed head geometry (HEAD_VERTS: weighted mostly to the head subtree).
     Unlike the head joint, it follows head turns as well as head shifts."""
     arm.animation_data.action = action
     if action.slots:
         arm.animation_data.action_slot = action.slots[0]
     scene.frame_set(int(action.frame_start))
-    hb = HEAD
-    vg = dino.vertex_groups.get(hb.name) if hb else None
-    if vg is None:
-        return arm.matrix_world @ hb.head if hb else None
-    idx = [v.index for v in dino.data.vertices if any(g.group == vg.index and g.weight > 0.5 for g in v.groups)]
+    idx = HEAD_VERTS
     ev = dino.evaluated_get(bpy.context.evaluated_depsgraph_get())
     me = ev.to_mesh()
     p = sum((ev.matrix_world @ me.vertices[i].co for i in idx), Vector()) / max(1, len(idx))
@@ -105,6 +101,17 @@ def head_pos(action):
 
 
 HEAD = find_head(arm)
+# Head geometry: vertices whose weights on the head bone and every bone below it sum past
+# one half. The head bone found by structure (jaw/eye common ancestor, e.g. Neck_Top_Jnt)
+# often carries few weights itself; its children (head, jaw, eyes) carry the head.
+HEAD_VERTS = []
+if HEAD:
+    below = {g.index for g in dino.vertex_groups
+             if g.name == HEAD.name or (g.name in arm.data.bones and
+                                         HEAD.name in {b.name for b in arm.data.bones[g.name].parent_recursive})}
+    HEAD_VERTS = [v.index for v in dino.data.vertices if sum(g.weight for g in v.groups if g.group in below) > 0.5]
+    if not HEAD_VERTS:
+        failures.append(f"aim check: no vertices weighted to the head bone {HEAD.name} or below it")
 # clip names use "-" or "_" (Doedicurus-Aim-Up, <X>_Aim_Up); layer actions are skipped
 # and spell directions either way (RockDrake-Aim-Down vs Raptor-Aim-Dwn)
 _aim = re.compile(r"[-_]Aim[-_](Center|Up|Dwn|Down|Lft|Left|Rit|Right)$", re.IGNORECASE)
@@ -118,9 +125,13 @@ elif {"Center", "Up", "Dwn", "Lft", "Rit"} <= aims.keys():
     fwd.z = 0
     fwd.normalize()
     side = Vector((-fwd.y, fwd.x, 0))
+    # threshold relative to the creature: 1 cm is 3% of a Piranha (0.36 m tall), whose
+    # Aim-Up raises the head 7 mm; 1% of the rest height scales from fish to kaiju
+    zs = [(dino.matrix_world @ v.co).z for v in dino.data.vertices]
+    tol = 0.01 * (max(zs) - min(zs))
     checks = {
-        "Up above Center": up.z > c.z + 0.01,
-        "Dwn below Center": dn.z < c.z - 0.01,
+        "Up above Center": up.z > c.z + tol,
+        "Dwn below Center": dn.z < c.z - tol,
         "Lft and Rit on opposite sides": (lf - c).dot(side) * (rt - c).dot(side) < 0,
     }
     print("AIM " + ", ".join(f"{k}: {'ok' if v else 'FAIL'}" for k, v in checks.items()))

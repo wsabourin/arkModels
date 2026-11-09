@@ -346,7 +346,11 @@ inert.
   bit-identical (switch leak).
 - **Extent:** no clip poses the mesh beyond 3× rest size (caught additive scale ×2).
 - **Aim semantics:** the head-weighted vertex centroid moves the named way, Up/Dwn/Lft/Rit
-  vs Center (caught the mesh-space bug). Clip names match with `-` or `_` and either
+  vs Center (caught the mesh-space bug; proven again by swapping Raptor's Up/Dwn). Head
+  vertices are those whose weights on the head bone **and every bone below it** sum past
+  0.5 (the structural head, e.g. `Neck_Top_Jnt`, carries few weights itself; with only its
+  own group the set was empty and 10 creatures failed). Up/Dwn must move by more than 1%
+  of the creature's height (Piranha, 0.36 m, raises its head 7 mm). Clip names match with `-` or `_` and either
   spelling (`Aim-Down`, `Aim_Left`). The head is found by structure (`scripts/ark_rig.py`:
   common ancestor of the jaw and eye bones; Doedicurus has no head bone).
 - **Colours:** rendered from **six views** (four three-quarter views, top, bottom). One
