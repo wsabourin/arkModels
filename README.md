@@ -31,6 +31,10 @@ cmake --install build/natives --config Release    # -> CUE4Parse-Natives/bin/Rel
 `config/Mappings.usmap` (type mappings for ASA's unversioned packages) must be present.
 Oodle is fetched automatically on first run.
 
+The bundled `.usmap`'s provenance is unrecorded (community dump or local dump; unknown).
+It predates ASA's engine-fork changes (HANDOFF.md §5), which is why the pipeline verifies
+property reads with self-verifying raw markers instead of trusting the mappings.
+
 Environment (all optional):
 
 | variable | default |
