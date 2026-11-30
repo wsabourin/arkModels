@@ -1,34 +1,23 @@
 # Roadmap
 
-State as of 2026-11-08: `scripts/build_dino.sh <Dino>` builds any of the six verified
-dinos (Raptor, Dodo, Megalodon, Rex, Argentavis, RockDrake) into a colourable, animated
-`.blend` with all evidence kept. How it works: [HANDOFF.md](HANDOFF.md). History and
+State as of 2026-11-30: `scripts/build_dino.sh <Dino>` builds any base creature into a
+colourable, animated `.blend` with all evidence kept; a batch run passed every gate on
+254/254 creatures (`docs/batch_summary.md`). Hand-verified: Raptor, Dodo, Megalodon,
+Rex, Argentavis, RockDrake. How it works: [HANDOFF.md](HANDOFF.md). History and
 verification record: [PLAN-generic-extractor.md](PLAN-generic-extractor.md).
 
 Each item lists what "done" means, because "looks done" has been wrong before in this
 project. Done always includes a visual review (see HANDOFF.md, *Verification
 discipline*), not just passing gates.
 
-## 1. Batch run across every base dino (next)
+## 1. Batch run across every base dino (done 2026-11-09)
 
-The best way to find the next format variants before relying on the tool. Every new
-dino type so far exposed something (Megalodon: mesh + texture recovery; Rex: root lock;
-Argentavis: texture parameter roles, material name case; RockDrake: authored
-squash/stretch).
-
-- Script a batch over all base `*_Character_BP` (exclude Ghost_, Mega*, Bone_, Bionic,
-  Tek, Alpha, Brute, Aberrant, Zombie, Polar, Corrupt, Elemental, `_BP_<suffix>` variants;
-  ~150–250 creatures), with a per-dino timeout and a summary table (exit status, failing
-  step, first error line, clip count, suspect count, warnings).
-- Triage failures by root cause, not by dino; fix causes in the extractor or CUE4Parse
-  with an explicit-handling guard, re-run the batch.
-- Known likely categories: other master materials (Scorched Earth, Extinction, Genesis,
-  mod content under `Content/Mods/`), multi-mesh creatures (saddled/attachment meshes in
-  the BP), creatures without a `DinoColorSet`, non-standard texture parameter names
-  (fall back to suffix roles today), other `EBoneTranslationRetargetingMode` values
-  (throw today), clips whose additive base is missing.
-- Done: summary table committed under `docs/`, every failure either fixed or listed with
-  its cause; spot-check contact sheets and region sheets of a sample of passing dinos.
+`scripts/batch_build.py` builds every base creature in parallel (12.6 min for all 233
+at the time; 254/254 pass on the current list) and writes `docs/batch_summary.md/.json`;
+failures were triaged by root cause and fixed as causes, not per dino (see the plan doc
+and commit history for the format variants it exposed). Remaining from this item: the
+visual review the summary calls for — region placement against the wiki sheet and clip
+contact sheets for a sample of passing creatures (HANDOFF, *Verification discipline*).
 
 ## 2. Per-dino fidelity record (Phase 5)
 
@@ -55,12 +44,15 @@ squash/stretch).
 - Done: each feature verified against wiki region images / in-game screenshots and
   removed from the fidelity approximations list.
 
-## 4. Eyes
+## 4. Eyes (built from the game's maps, 2026-11-09/30)
 
-User will provide custom eyes. Eye instances already carry `DinoIrisUVRadius`,
-`DinoPupilOffsetU/V`, `Iris UV Radius`, `PupilScale`, `DinoScleraColorInner/Outer`,
-`DepthScale` (manifest scalars) and `IrisColor` (texture parameter). The blend uses a
-placeholder (body base through UV2 where mapped).
+Eyes are reconstructed from each master's parameters (user decision 2026-11-09): baked
+eyes sample the body texture at the UV1 iris point (unwrap patches or the hemisphere
+wrap when UV0 reaches past the window), simple eyes take the `Pupil Texcoord` vector,
+texture eyes lay their dedicated texture over UV0; sclera uses the real
+`DinoScleraColorInner`. `check_eye_wrap.py` gates the wrap (grey fraction of the
+visible eyeball). Approximations left: a flat iris (no refraction or depth), and
+see-through masters stay placeholders (HANDOFF §eyes).
 
 ## 5. Variants and skins
 
@@ -79,8 +71,8 @@ own materials and its own colour set.
 
 ## 7. Housekeeping (optional)
 
-- Git history still contains ~65 MB of early raptor outputs; a history rewrite would
-  remove it (destructive, needs the user's go-ahead).
+- Git history was rewritten 2026-11-30: early raptor outputs and the Oodle binary are
+  gone from all revisions (`.git` 226 MB -> 4.5 MB); no rewrite is pending.
 - `config/raptor.json` is a legacy hand-written profile kept as an override example.
 - The ACL submodule shows as modified because `rtm` is pinned newer than ACL's pin
   (intentional; `scripts/setup_natives.sh`).

@@ -9,7 +9,8 @@ scripts/build_dino.sh Raptor
 # -> output/raptor/raptor.blend  (+ everything it was built from)
 ```
 
-Verified end to end on Raptor, Dodo, Megalodon, Rex, Argentavis and RockDrake.
+Verified end to end on Raptor, Dodo, Megalodon, Rex, Argentavis and RockDrake, then in a
+parallel batch across every base creature: 254/254 pass all gates (`docs/batch_summary.md`).
 Documentation:
 - [docs/HANDOFF.md](docs/HANDOFF.md): how it works technically (start here if you're continuing the work)
 - [docs/ROADMAP.md](docs/ROADMAP.md): what's next
@@ -23,10 +24,14 @@ Python 3 with Pillow (`python3-pil`).
 
 ```bash
 scripts/setup_natives.sh          # fetch the ACL sources (git submodule + pinned rtm)
-cmake -S third_party/CUE4Parse/CUE4Parse-Natives -B build/natives -DCMAKE_BUILD_TYPE=Release
-cmake --build build/natives -j8
-cmake --install build/natives --config Release    # -> CUE4Parse-Natives/bin/Release/
 ```
+
+That is all the natives need: the first `dotnet build` (step 1 of `build_dino.sh`)
+compiles them via cmake and copies the library into the extractor output. The manual
+equivalent is `cmake -S third_party/CUE4Parse/CUE4Parse-Natives -B build/natives`,
+`cmake --build build/natives -j8`, `cmake --install build/natives --config Release`.
+Without the submodule fetched, the build continues *without* the natives and animation
+clips fail per clip (`nAllocate`) — if you see that, run `scripts/setup_natives.sh`.
 
 The ARK install is found automatically: the default Steam path, then a remembered
 choice in `config/game_dir`, then every Steam library in `libraryfolders.vdf`; an
@@ -47,6 +52,8 @@ Environment (all optional):
 | `ARK_GAME_DIR` | `~/.local/share/Steam/steamapps/common/ARK Survival Ascended` |
 | `BLENDER` | `~/Apps/blender-5.2.3-linux-x64/blender` |
 | `ARK_USMAP` | `config/Mappings.usmap` |
+
+The `BLENDER` default is the author's install path — point it at your own Blender (4.2+).
 
 ## Build a dino
 
@@ -149,8 +156,11 @@ have no layer form: Blender cannot combine them faithfully.
 |---|---|
 | `tools/ArkExtractor/` | C# extractor (discovery, colours, mesh/texture export, animation decode) |
 | `third_party/CUE4Parse/` | vendored CUE4Parse with ASA fixes (mesh/texture recovery, additive scale) |
-| `scripts/build_dino.sh` | the one command |
-| `scripts/build_blend.py`, `check_blend.py`, `render_*.py` | Blender assembly, gates, previews |
-| `scripts/validate_anims.py`, `merge_anims.py`, `fetch_reference.py` | clip validation, merge, wiki references |
+| `scripts/build_dino.sh` | the one command (resolves the game dir via `game_dir.sh`) |
+| `scripts/setup_natives.sh`, `game_dir.sh` | natives sources; ARK install detection |
+| `scripts/build_blend.py`, `check_blend.py`, `check_eye_wrap.py`, `render_*.py` | Blender assembly, gates, previews |
+| `scripts/validate_anims.py`, `merge_anims.py`, `fetch_reference.py`, `wiki_candidates.py` | clip validation, merge, wiki references and name candidates |
+| `scripts/ark_rig.py` | rig helpers shared by the Blender scripts |
+| `scripts/batch_build.py` | builds every base creature; writes `docs/batch_summary.*` |
 | `tools/blender_addon/ark_colors/` | the ARK Blender add-on |
 | `config/` | `Mappings.usmap`; `raptor.json` is an example of an optional hand-written profile |

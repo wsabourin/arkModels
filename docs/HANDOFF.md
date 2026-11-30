@@ -42,6 +42,8 @@ Rex, Argentavis (`Argent --wiki Argentavis`), RockDrake (`RockDrake --wiki Rock_
 | path | role |
 |---|---|
 | `scripts/build_dino.sh` | orchestrates everything (see §4) |
+| `scripts/game_dir.sh` | ARK install resolution: `ARK_GAME_DIR`, default Steam path, remembered `config/game_dir`, `libraryfolders.vdf` libraries, TTY prompt (remembered); never blocks non-interactive runs |
+| `scripts/setup_natives.sh` | fetches the ACL submodule + pinned rtm the natives build needs |
 | `tools/ArkExtractor/Program.cs` | CLI verbs (`discover`, `extract`, `mesh`, `textures`, `anims`, `search`); mesh/texture export; the whole animation pipeline |
 | `tools/ArkExtractor/Discovery.cs` | asset discovery from package import tables; raw readers for material parameters; manifest; provenance |
 | `tools/ArkExtractor/Colors.cs` | colour set + game colour table + region defaults |
@@ -50,17 +52,21 @@ Rex, Argentavis (`Argent --wiki Argentavis`), RockDrake (`RockDrake --wiki Rock_
 | `tools/ArkExtractor/Profile.cs` | legacy hand-written profile JSON (`config/raptor.json`), optional override |
 | `third_party/CUE4Parse/` | vendored CUE4Parse (UE asset reader) with ASA fixes (§5.6) |
 | `third_party/.../CUE4Parse-Natives/` | C++ natives (ACL animation decompression); ACL is a git submodule |
+| `scripts/batch_build.py` | builds every base creature in parallel; writes `docs/batch_summary.md/.json` (§1) |
 | `scripts/validate_anims.py` | structural/byte validation of clip GLBs, frame counts, timing |
 | `scripts/merge_anims.py` | base GLB + all clip GLBs (+ layers) → `<name>_animated.glb` |
-| `scripts/fetch_reference.py` | ark.wiki.gg `<Wiki>_PaintRegion<N>_ASA.png` → `reference/` (cached) |
-| `scripts/build_blend.py` | Blender: assembles the `.blend` from the folder's own files |
+| `scripts/fetch_reference.py`, `wiki_candidates.py` | ark.wiki.gg `<Wiki>_PaintRegion<N>_ASA.png` → `reference/` (cached); candidate wiki names per BP |
+| `scripts/build_blend.py`, `ark_rig.py` | Blender: assembles the `.blend` from the folder's own files; rig helpers shared by the scripts (head found by structure) |
 | `scripts/check_blend.py` | Blender: gates (§9) |
-| `scripts/render_regions.py`, `render_clips.py` | Blender: review renders |
+| `scripts/check_eye_wrap.py` | Blender: gate for hemisphere-wrapped eyes (grey fraction of the visible eyeball) |
+| `scripts/render_regions.py`, `render_clips.py`, `render_eyes.py` | Blender: review renders |
 | `tools/blender_addon/ark_colors/` | Blender extension: region colour panel, timeline sync, clip info |
 | `config/Mappings.usmap` | type mappings for unversioned properties (outdated for ASA, see §5) |
 
 ## 4. Pipeline (build_dino.sh)
 
+0. Resolve the ARK install (`game_dir.sh`; see the README for the order). Non-interactive
+   runs never prompt: they fail with what was searched.
 1. `dotnet build -c Release`. **Any `error CS` stops the run.** A failed build otherwise
    leaves the old binary in place and `--no-build` runs would silently use it; this
    happened earlier in the project.
