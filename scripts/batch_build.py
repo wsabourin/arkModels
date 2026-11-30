@@ -95,6 +95,18 @@ def cause_key(r):
     return f"{r.get('failure')} :: {e[:160]}"
 
 
+def without_home(o):
+    """Summary files go in git; keep the developer's home dir out of them."""
+    home = os.path.expanduser("~")
+    if isinstance(o, str):
+        return o.replace(home, "~")
+    if isinstance(o, list):
+        return [without_home(x) for x in o]
+    if isinstance(o, dict):
+        return {k: without_home(v) for k, v in o.items()}
+    return o
+
+
 def summarise(results, creatures, changes=None):
     by = defaultdict(list)
     for name, r in results.items():
@@ -150,7 +162,7 @@ def summarise(results, creatures, changes=None):
         lines.append(f"| {name} | {r['status']} | {r.get('failure') or ''} | {err} | {r['seconds']} |")
     md = os.path.join(ROOT, "docs", "batch_summary.md")
     open(md, "w").write("\n".join(lines) + "\n")
-    json.dump({"results": results, "causes": by}, open(os.path.join(ROOT, "docs", "batch_summary.json"), "w"), indent=1)
+    json.dump(without_home({"results": results, "causes": by}), open(os.path.join(ROOT, "docs", "batch_summary.json"), "w"), indent=1)
     return md, len(passed)
 
 

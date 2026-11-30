@@ -28,6 +28,11 @@ public static class Program
     private const string DefaultGameDir =
         "~/.local/share/Steam/steamapps/common/ARK Survival Ascended";
 
+    private static string ExpandHome(string path) =>
+        path.StartsWith("~/", StringComparison.Ordinal)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[2..])
+            : path;
+
     private const float UnitScale = 0.01f; // UE centimeters -> glTF meters, matches CUE4Parse's glTF writer
 
     private static string _outRoot = "output";
@@ -157,7 +162,8 @@ public static class Program
 
     private static DefaultFileProvider BuildProvider()
     {
-        var gameDir = Environment.GetEnvironmentVariable("ARK_GAME_DIR") ?? DefaultGameDir;
+        var gameDir = Environment.GetEnvironmentVariable("ARK_GAME_DIR")
+                      ?? ExpandHome(DefaultGameDir);
         var paks = Path.Combine(gameDir, "ShooterGame", "Content", "Paks");
         if (!Directory.Exists(paks))
             throw new DirectoryNotFoundException($"Pak directory not found: {paks} (set ARK_GAME_DIR)");
@@ -425,7 +431,8 @@ public static class Program
         Console.WriteLine($"colors: {colors.Regions.Count} regions ({string.Join(", ", colors.Regions.Select(r => $"{r.Index} {r.Name}"))}), " +
                           $"unused [{string.Join(",", colors.UnusedRegions)}], table {colors.Table.Count} colours");
 
-        var gameDir = Environment.GetEnvironmentVariable("ARK_GAME_DIR") ?? DefaultGameDir;
+        var gameDir = Environment.GetEnvironmentVariable("ARK_GAME_DIR")
+                      ?? ExpandHome(DefaultGameDir);
         var sources = new[] { manifest.CharacterBp, plan.MeshPath, plan.SkeletonPath }
             .Concat(manifest.ColorSet is { } cs ? [cs] : [])
             .Concat(plan.MaterialPaths).Concat(plan.TexturePaths).Concat(plan.AnimationPaths)
