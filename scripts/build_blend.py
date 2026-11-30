@@ -464,7 +464,14 @@ def build_eye(nt, bsdf, m, mat):
     per eyeball (or a small patch), the iris centre on that texture; UV0 is the eyeball's own
     layout centred on 0.5. Inside `Iris UV Radius` of the centre the body texture is sampled at
     UV1 + (UV0 - 0.5) x DinoIrisUVRadius / Iris UV Radius + DinoPupilOffset x DinoIrisUVRadius;
-    outside is the sclera colour.
+    outside is the sclera colour. When UV0 reaches further than Iris UV Radius and UV1 is one
+    constant point per eyeball (the Raptor: 0.358 against 0.2), that window would cover only
+    the middle of the eyeball with body scales and sclera around it: the painted eye instead
+    wraps the eyeball's hemisphere, DinoIrisUVRadius landing on the UV0 rim (its silhouette)
+    along arcsine-spaced angles; the sclera then sits only on the eyeball's back, which shares
+    the planar UV0 and is inside the head. Unwrap-patch eyes (Acrocanthosaurus, Xiphactinus)
+    are painted per patch and keep the window mapping, as do eyes whose UV0 already ends at
+    the window.
     Simple: the same with the iris point from the Pupil Texcoord vector (body texture or a
     dedicated eye texture), rotated by Rotate Eye and mirrored by Flip Eye.
     Texture (MM_Dino_Eye_Refractive_Texture, MM_Umbra_Eye, ...): a dedicated eye texture
@@ -516,6 +523,9 @@ def build_eye(nt, bsdf, m, mat):
            if not (p[0] in (0.0, 1.0) and p[1] in (0.0, 1.0))]
     patch = bool(pts) and (len(pts) <= 8 or (max(p[0] for p in pts) - min(p[0] for p in pts) <= 0.1 and
                                             max(p[1] for p in pts) - min(p[1] for p in pts) <= 0.1))
+    # one iris point per eyeball rather than an unwrap patch: the wrap needs a constant anchor
+    point = bool(pts) and max(max(p[0] for p in pts) - min(p[0] for p in pts),
+                              max(p[1] for p in pts) - min(p[1] for p in pts)) <= 0.005
     own_texture = iris["name"] not in BODY_BASES  # a dedicated eye texture (Bison, Ceratosaurus)
     if master.endswith("_Baked") or (master.endswith("_Simple") and patch):
         iris_r = sc.get("Iris UV Radius", 0.2)
@@ -535,6 +545,37 @@ def build_eye(nt, bsdf, m, mat):
         else:
             raise SystemExit(f"eye {m['name']} ({master}): no iris position: UV1 is not a small patch "
                              f"({len(pts)} points) and {iris['name']} is the body texture")
+        # how far UV0 reaches from centre on this eyeball; past the iris window the window
+        # mapping shows the body texture around the painted eye, then sclera across most of
+        # the visible front (the Raptor): the painted eye instead wraps the eyeball's
+        # hemisphere, arcsine-spaced so the texture's iris radius lands on the UV0 rim
+        # (the silhouette); sclera remains only on the hidden back, which shares the planar UV0
+        e0 = uv_points(0, mat)
+        rim = max(((p[0] - 0.5) ** 2 + (p[1] - 0.5) ** 2 for p in e0), default=0.0) ** 0.5
+        if point and rim > iris_r * 1.1:
+            # Blender 5.2's Map Range has no arcsine interpolation: t = clamp(r/rim), then
+            # texture radius = arcsin(t) x DinoIrisUVRadius x 2/pi (maps rim -> r_tex with
+            # equal steps of surface angle)
+            t01 = nt.nodes.new("ShaderNodeMapRange")
+            t01.inputs[2].default_value = rim
+            t01.inputs[5].default_value = True
+            nt.links.new(vec("LENGTH", d), t01.inputs[0])
+            ang = nt.nodes.new("ShaderNodeMath")
+            ang.operation = "ARCSINE"
+            nt.links.new(t01.outputs[0], ang.inputs[0])
+            rad = nt.nodes.new("ShaderNodeMath")
+            rad.operation = "MULTIPLY"
+            rad.inputs[1].default_value = r_tex * 2.0 / 3.141592653589793
+            nt.links.new(ang.outputs[0], rad.inputs[0])
+            scl = nt.nodes.new("ShaderNodeVectorMath")
+            scl.operation = "SCALE"
+            nt.links.new(vec("NORMALIZE", d), scl.inputs[0])
+            nt.links.new(rad.outputs[0], scl.inputs["Scale"])
+            colour = image_node(iris["name"], vec("ADD", vec("ADD", scl.outputs[0], shift), at),
+                                repeat=not own_texture)
+            nt.links.new(colour, bsdf.inputs["Base Color"])
+            return (f"eye baked (hemisphere wrap): {iris['name']} at {where}, texture radius "
+                    f"{r_tex} over UV0 rim {rim:.3g}, texture shift {tuple(round(x, 3) for x in shift)}")
         look = vec("ADD", vec("SCALE", d, scale=ratio), shift)
         colour = image_node(iris["name"], vec("ADD", at, look) if not isinstance(at, tuple) else vec("ADD", look, at),
                             repeat=not own_texture)

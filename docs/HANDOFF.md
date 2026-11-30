@@ -277,7 +277,15 @@ with role `unused`; engine textures (`/Engine/...`) are skipped. File-suffix rol
     GrandTortugar's UV1 sits in a corner and (3.9, −1.95) × 0.0984 lands on its painted eye;
     Bison's 10 × 0.5 is a whole number of widths). Body textures repeat (`TA_Wrap`), eye
     textures clamp. Outside `Iris UV Radius` is the sclera (`DinoScleraColorInner`). No
-    usable centre stops the build. A constant corner is an unused UV set.
+    usable centre stops the build. A constant corner is an unused UV set. **Hemisphere
+    wrap:** when UV1 is one constant point per eyeball and UV0 reaches past the window
+    (Raptor: rim 0.358 against `Iris UV Radius` 0.2), the window would leave body scales
+    and sclera over most of the visible eyeball; the painted eye then wraps the eyeball's
+    hemisphere instead — sampled at anchor + shift + normalise(UV0 − 0.5) × `DinoIrisUVRadius`
+    × arcsine(|UV0 − 0.5| ÷ rim) × 2/π, so the texture's iris radius lands on the UV0 rim
+    (the silhouette) and the sclera sits only on the eyeball's hidden back (it shares the
+    planar UV0). Unwrap-patch eyes and eyes whose UV0 ends at the window keep the mapping
+    above; `check_eye_wrap.py` gates the result (grey fraction of the visible eyeball).
   - `MM_Dino_Eye_Refractive_Simple` (8): the same, with the iris point from the
     `Pupil Texcoord` **vector** (UE UV: Turkey (0.712, 0.299) on its body texture, Archelon
     (0.5, 0.5) on a dedicated eye texture), rotated by `Rotate Eye` (turns), mirrored by
