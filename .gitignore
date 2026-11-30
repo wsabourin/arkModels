@@ -23,3 +23,6 @@ liboodle-data-shared.so
 
 # Python bytecode
 __pycache__/
+
+# remembered ARK install path (written by scripts/game_dir.sh after a prompt)
+config/game_dir

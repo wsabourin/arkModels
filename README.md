@@ -28,6 +28,11 @@ cmake --build build/natives -j8
 cmake --install build/natives --config Release    # -> CUE4Parse-Natives/bin/Release/
 ```
 
+The ARK install is found automatically: the default Steam path, then a remembered
+choice in `config/game_dir`, then every Steam library in `libraryfolders.vdf`; an
+interactive shell is asked once (the answer is remembered). `ARK_GAME_DIR` wins over
+all of it and is what non-interactive runs (batch scripts, CI) should set.
+
 `config/Mappings.usmap` (type mappings for ASA's unversioned packages) must be present.
 Oodle is fetched automatically on first run.
 

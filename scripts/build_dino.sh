@@ -20,6 +20,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BLENDER="${BLENDER:-$HOME/Apps/blender-5.2.3-linux-x64/blender}"
 export PATH="$HOME/.dotnet:$PATH"
 
+source "$ROOT/scripts/game_dir.sh"
+ark_resolve_game_dir || exit 2
+echo "game dir: $ARK_GAME_DIR"
+
 DINO=""; WIKI=""; WIKI_GIVEN=""; KEEP=0
 while [[ $# -gt 0 ]]; do
   case "$1" in

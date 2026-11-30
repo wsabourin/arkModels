@@ -166,7 +166,7 @@ public static class Program
                       ?? ExpandHome(DefaultGameDir);
         var paks = Path.Combine(gameDir, "ShooterGame", "Content", "Paks");
         if (!Directory.Exists(paks))
-            throw new DirectoryNotFoundException($"Pak directory not found: {paks} (set ARK_GAME_DIR)");
+            throw new DirectoryNotFoundException($"Pak directory not found: {paks} (set ARK_GAME_DIR to the install, or run scripts/build_dino.sh which detects it)");
 
         // ASA containers are unencrypted; compression is Oodle + LZ4.
         // OodleHelper auto-provisions liboodle-data-shared.so on first use.
